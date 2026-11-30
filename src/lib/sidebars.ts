@@ -536,16 +536,16 @@ export const main = [
     ],
   },
   {
-    label: "Security frameworks",
+    label: "Governance frameworks",
     collapsed: false,
     items: [
       {
         label: "Overview",
-        link: "/security-frameworks",
+        link: "/governance-frameworks",
       },
       {
         label: "OWASP Top 10 for LLM Applications",
-        link: "/security-frameworks/owasp-llm-top-10",
+        link: "/governance-frameworks/owasp-llm-top-10",
       },
     ],
   },
