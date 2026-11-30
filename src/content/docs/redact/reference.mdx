@@ -36,7 +36,10 @@ type RedactOptions = {
   entities?: Array<SensitiveInfoType>;
   contextWindowSize?: number;
   detect?: (tokens: string[]) => Array<SensitiveInfoType | undefined>;
-  replace?: (detectedEntity: SensitiveInfoType) => string | undefined;
+  replace?: (
+    detectedEntity: SensitiveInfoType,
+    plaintext: string,
+  ) => string | undefined;
 };
 ```
 
@@ -96,9 +99,22 @@ call `Close` on shutdown.
 </TabItem>
 </Tabs>
 
-Each call to `redact()` numbers its replacements from `#0`, so two calls can
-produce the same replacement for different values. Only use an `unredact()`
-function on text derived from the output of the call that returned it.
+Each call to `redact()` numbers its replacements from `#0`; the placeholders
+do not identify which call created them. Two calls that redact different
+emails can both produce `<Redacted email #0>`. Applying one call's `unredact`
+function to the other call's output silently inserts the wrong email. This
+cross-call mix-up is not detected.
+
+For a conversation, redact the whole text sent to the model in one call and
+use only its paired `unredact` on the reply. If you redact turns separately,
+keep each output with its own `unredact`; do not use one turn's function on a
+combined reply containing placeholders from other turns. To restore a reply
+containing placeholders from multiple calls, use a custom `replace` function
+that returns a non-empty replacement with a distinct namespace per call and
+a counter per detected entity. Return a replacement for every entity rather
+than falling back to the default `#0` placeholders. Keep each `unredact`
+function with its namespace and apply it only to text using that call's
+replacements.
 
 ## Custom entity detection
 
@@ -143,10 +159,11 @@ that look exactly like the real ones.
 
 :::note
 If you are using `unredact()` it is important that each redacted entity is
-unique. If the same string replaces many pieces of sensitive info, then
-unredaction doesn't work correctly. If the text already contains a replacement
-that `redact` would produce, it can't be unredacted reliably, so `redact`
-throws in JavaScript and returns `redact.ErrNotReversible` in Go.
+unique for different original values. If the same string replaces different
+values, or the text already contains a replacement that `redact` would
+produce, it cannot be unredacted reliably. In JavaScript, `redact` still
+returns the redacted text but the returned `unredact` throws; in Go, `Redact`
+returns the redacted text, a nil `unredact`, and `redact.ErrNotReversible`.
 :::
 
 <Tabs syncKey="language">
