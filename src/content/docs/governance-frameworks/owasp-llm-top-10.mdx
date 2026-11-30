@@ -188,27 +188,44 @@ export async function issueRefund(
   invoiceId: string,
   amount: number,
 ) {
+  // Your code decides which invoices this user may refund. The policy only
+  // checks the amount, so look the invoice up within the user's scope first.
+  const invoice = await invoices.findRefundableByUser(user.id, invoiceId);
+  if (!invoice) {
+    return { error: "Invoice not found" };
+  }
+
   const decision = await arcjet.guard({
     label: "refund.issued",
     actor: user.id,
     inputs: {
       amount_cents: policyInput.server.integer(amount),
       approval_limit: policyInput.server.integer(user.refundLimitCents),
-      currency: policyInput.server.string("USD"),
+      currency: policyInput.server.string(invoice.currency),
     },
   });
 
-  if (decision.conclusion === "DENY" || decision.hasFailedOpen()) {
+  if (
+    decision.conclusion === "DENY" ||
+    decision.hasFailedOpen() ||
+    // Refuse unless Arcjet fully evaluated a published policy.
+    decision.policyEvaluation?.status !== "APPLIED"
+  ) {
     return { error: "Refund not allowed" };
   }
 
-  return await payments.refund(invoiceId, amount);
+  return await payments.refund(invoice.id, amount);
 }
 ```
 
 The policy for the `refund.issued` label lives in the
 [Arcjet Console](https://console.arcjet.com), so your security team can change
-the limit or add a rule without a deployment. For the policy, see
+the limit or add a rule without a deployment. Publish its rules in `LIVE` mode:
+a `DRY_RUN` rule records what it would deny but never denies. The example also
+checks `policyEvaluation.status`, because when no published policy matches the
+label, the status is `NOT_CONFIGURED` and the conclusion is `ALLOW`. For each
+status, see
+<Link.Page href="/guards/reference#policy-evaluation-status">Policy evaluation status</Link.Page>. For the policy, see
 <Link.Page href="/guards/policy-examples#keep-a-refund-inside-an-approval-limit">Keep a refund inside an approval limit</Link.Page>. For other agency controls, such as approved email domains, a database tool
 that can't run `DROP`, or a file tool confined to the workspace, see
 <Link.Page href="/guards/policy-examples">Policy examples</Link.Page>.
@@ -372,7 +389,12 @@ const decision = await arcjet.guard({
   rules: [detectPii(completion)],
 });
 
-if (decision.conclusion === "DENY" || decision.hasFailedOpen()) {
+if (
+  decision.conclusion === "DENY" ||
+  decision.hasFailedOpen() ||
+  // Without the policy, nothing screened the completion for SECRET.
+  decision.policyEvaluation?.status !== "APPLIED"
+) {
   return { error: "The response couldn't be returned" };
 }
 ```
@@ -416,7 +438,12 @@ for (const chunk of chunks) {
     rules: [detectPii(chunk.text)],
   });
 
-  if (decision.conclusion === "DENY" || decision.hasFailedOpen()) {
+  if (
+    decision.conclusion === "DENY" ||
+    decision.hasFailedOpen() ||
+    // Without the policy, nothing screened the chunk for SECRET.
+    decision.policyEvaluation?.status !== "APPLIED"
+  ) {
     continue; // Skip the chunk; don't embed it.
   }
 
