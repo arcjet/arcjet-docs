@@ -189,7 +189,7 @@ Don't also wrap these tools with `@arcjet/guard/claude-agent-sdk/v0`.
 | `metadata` | No | Capture metadata, or a function of the parsed tool arguments. |
 | `session_id` | No | Caller-owned UUID. An authored handler has no `extra.session_id`, so pass the same id you give `ClaudeAgentOptions`. Never minted. |
 | `correlation_id` | No | Caller-owned UUID. Falls back to the enclosing `arcjet_sequence`. |
-| `on_guard_error` | No | `"deny"` (default) or `"allow"`. A real `DENY` always blocks. |
+| `on_guard_error` | No | `"deny"` (default) or `"allow"`. Service denials and known live-rule denials still block. |
 
 `guard_hooks` accepts this contract:
 
@@ -206,7 +206,7 @@ Don't also wrap these tools with `@arcjet/guard/claude-agent-sdk/v0`.
 | `exclude` | No | Tools already wrapped with `guard_tool`. Pass `{"server": ..., "name": ...}` to match `mcp__{server}__{name}`, or a bare string for a built-in such as `"Bash"`. |
 | `session_id` | No | Caller-owned UUID fallback. Hook `session_id` is preferred. Never minted. |
 | `correlation_id` | No | Caller-owned UUID. Falls back to the enclosing `arcjet_sequence`. |
-| `on_guard_error` | No | `"deny"` (default) or `"allow"`. A real `DENY` always blocks. |
+| `on_guard_error` | No | `"deny"` (default) or `"allow"`. Service denials and known live-rule denials still block. |
 
 `guard_hooks` needs a tool policy (`action`, `rules`, `exclude`, or
 `tools=True`), an `inbound` policy, or both. There is no `guard_inbound`.
@@ -566,7 +566,7 @@ open is a legitimate choice on inbound `UserPromptSubmit`, because failing
 closed there stops the agent answering during an outage. Timeout already
 fail-closes the prompt (Claude Code v2.1.208+).
 
-A `DENY` conclusion always blocks, whatever the fail behavior is set to.
+Service denials and known live-rule denials still block.
 
 Direct Guard calls block by default on incomplete live checks.
 
