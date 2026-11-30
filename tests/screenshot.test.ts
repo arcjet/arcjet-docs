@@ -117,6 +117,7 @@ const PATHS_FROM_SITEMAP = [
   "/testing/",
   "/governance-frameworks/",
   "/governance-frameworks/owasp-llm-top-10/",
+  "/governance-frameworks/nist-ai-rmf/",
   "/tools-for-ai/",
   "/troubleshooting/",
   "/upgrading/sdk-migration/",

@@ -547,6 +547,10 @@ export const main = [
         label: "OWASP Top 10 for LLM Applications",
         link: "/governance-frameworks/owasp-llm-top-10",
       },
+      {
+        label: "NIST AI RMF",
+        link: "/governance-frameworks/nist-ai-rmf",
+      },
     ],
   },
   {
