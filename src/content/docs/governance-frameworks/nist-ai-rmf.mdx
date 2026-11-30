@@ -60,7 +60,7 @@ limit is the part that stays with your team.
 | [GOVERN 6.1](#govern-61-third-party-ai-risk)                    | An allow or prohibit decision per provider, and uses after a prohibition     | Intellectual property risk                                         | Partial  |
 | [MAP 1.1](#map-11-intended-purpose)                             | A documented purpose on each actor and provider                              | The purpose only, not the laws, norms, or settings around it       | Partial  |
 | [MEASURE 2.4](#measure-24-behavior-monitored-in-production)     | Whether each actor is enforced live, and by which method                     | Enforcement coverage, not model performance                        | Partial  |
-| [MANAGE 2.4](#manage-24-disengage-or-deactivate)                | Retired actors, deny rules, and uses of a prohibited provider                | Prohibited providers are detected and counted, not blocked         | Partial  |
+| [MANAGE 2.4](#manage-24-disengage-or-deactivate)                | Deny rules that stop an action, retired actors, and uses after prohibition   | Retirement and prohibition are records, not proof that a system stopped | Partial  |
 
 Other Arcjet controls produce records that support four more subcategories
 without answering them on their own, so the **Governance** page doesn't count
@@ -146,8 +146,12 @@ roles stay with your team.
 Each model provider that Discovery has seen takes an
 allow or prohibit decision. The **Providers decided** signal is the share of
 providers with a decision. Arcjet counts each observation of a prohibited
-provider at or after the decision as a use after prohibition, attributes it to
-a person, and reports it in the **Uses after prohibition** signal.
+provider at or after the decision as a use after prohibition, and reports the
+count in the **Uses after prohibition** signal. Discovery attributes a use to a
+person when an administrator has mapped the local account on the device to
+that person. A use from a shared, system, or unmapped account is counted
+without a person. For how Discovery attributes activity, see
+<Link.Page href="/shadow-ai/data-collected">What Discovery collects</Link.Page>.
 
 To decide on a provider, open it in **Discovery**, click
 **Manage governance**, and select **Approved** or **Prohibited** as the
@@ -211,20 +215,24 @@ a system.
 
 **Coverage:** Partial
 
-Arcjet supplies three ways to disengage an AI system, and records each one:
+A deny rule is the Arcjet control that stops an AI system acting. Publish a
+deny rule in a Guard policy or a coding agent policy, and Arcjet stops the
+matching action before it runs, and records the decision. You can change a
+policy in the Console without a deployment. For examples, see
+<Link.Page href="/guards/policy-examples">Policy examples</Link.Page> and
+<Link.Page href="/coding-agents/policies">Coding agent policies</Link.Page>.
 
-- Delete an actor. Arcjet deletes its keys, so the application can no longer
-  call Arcjet with them, and lists the actor as retired.
-- Publish a deny rule in a Guard policy or a coding agent policy, which stops
-  an action before it runs. You can change a policy in the Console without a
-  deployment. For examples, see
-  <Link.Page href="/guards/policy-examples">Policy examples</Link.Page> and
-  <Link.Page href="/coding-agents/policies">Coding agent policies</Link.Page>.
-- Prohibit a provider. Arcjet counts each use of it after the decision, so the
-  owner can follow up.
+Two further records are evidence for this subcategory, but neither one shows
+that a system stopped:
 
-A prohibited provider is detected and counted, not blocked. To stop people
-reaching a provider, block it in your network or device management.
+- **A retired actor.** Deleting an actor deletes its Arcjet keys, so the
+  application can no longer call Arcjet with them, and lists the actor as
+  retired. It doesn't revoke the model provider credentials that the
+  application uses. Revoke those as part of your decommissioning.
+- **Uses after prohibition.** Prohibiting a provider records your decision, and
+  Arcjet counts each use of the provider after it, so the owner can follow up.
+  A count above zero is evidence that use continued. To stop people reaching a
+  provider, block it in your network or device management.
 
 ## Supporting records
 
