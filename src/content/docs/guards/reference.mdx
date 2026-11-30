@@ -149,7 +149,7 @@ Server-enforced limits. Over a limit, that key is dropped:
 The SDK also drops keys once one request's metadata exceeds 768 KiB in total
 (keys plus JSON-encoded values, counted before compression). That ceiling
 exists so oversized metadata cannot push a request past the 1 MiB protocol
-limit, where it would be rejected and fail open.
+limit, where it would be rejected.
 
 Dropped keys are reported, not silent:
 
@@ -262,10 +262,31 @@ which program produced an answer.
 
 ## Availability and fail behavior
 
-The direct Guard client fails open when a transport, timeout, response, local
-evaluation, or remote-policy completeness error prevents a full evaluation.
-It returns `ALLOW` with an error result instead of treating the incomplete
-check as a policy denial.
+Direct Guard calls fail closed by default. A timeout, unavailable response, or
+missing or invalid verdict for a required live check returns `DENY` with reason
+`ERROR`. Completed live denials retain their enforcement reason. A dry-run
+failure stays diagnostic.
+
+A live rule needs an explicit verdict for the submitted rule and evaluation
+mode. An overall `ALLOW` with an omitted, mismatched, or unusable live result
+cannot authorize the action.
+
+### Migrating from a fail-open Guard client
+
+This is a breaking behavior change for direct Guard callers. Older clients
+could return `ALLOW` after an availability failure, and a missing rule result
+could appear as an ordinary allow. Review your direct call sites before
+upgrading. Use the decision's error results to decide whether to retry or
+stop. Keep the failed-open check in the examples below if your application
+also accepts decisions from older SDKs or custom clients. HTTP `protect()`
+retains its existing failure behavior.
+
+Framework wrappers block by default. A call site can opt into eligible
+availability failures with `onGuardError: "allow"` in JavaScript,
+`on_guard_error="allow"` in Python, or `OnGuardError: arcjet.OnGuardErrorAllow`
+in Go. A service denial, rejected credential, or known live-rule denial
+still blocks. Direct Guard callers control what their application does with
+the returned decision. The wrapper switch applies to wrapped actions.
 
 <Tabs syncKey="language">
 <TabItem label="JavaScript / TypeScript">
@@ -314,10 +335,9 @@ shortcut for code too deep to receive a handle, where
 a separate, explicit call. Free `guard()`, `capture()`, and `flush()` then
 reach the registered client.
 
-**If nothing is registered, free `guard()` fail-opens.** It returns `ALLOW`
-with an error result, so `hasFailedOpen()` / `has_failed_open()` is `true`. It
-does not throw. Treat that as "policy did not run", not as a pass. Free
-`capture()` drops the event silently, and `flush()` returns immediately.
+**If nothing is registered, free `guard()` returns `DENY` with reason `ERROR`.**
+The error result explains the missing registration. Free `capture()` drops
+the event silently, and `flush()` returns immediately.
 
 <Tabs syncKey="language">
 <TabItem label="JavaScript / TypeScript">
@@ -363,9 +383,9 @@ test("refund captures an event", async () => {
 if a client is already registered. Recording is synchronous – once the code
 under test reaches `capture()`, the event is there with no flushing.
 
-`guard()` on the test client records the call and returns a fail-open `ALLOW`,
-because no rule ran. Helpers that fail closed on a failed-open decision –
-`guardTool`, `guardAction` – therefore **deny** against this client.
+`guard()` on the JavaScript test client records the call and returns `DENY`
+with reason `ERROR` because it evaluates no rules. `guardTool` and
+`guardAction` therefore block against this client.
 
 </TabItem>
 <TabItem label="Python">
@@ -384,8 +404,8 @@ come in pairs:
 | `launch_arcjet()`      | `await guard(...)` | `await flush()` |
 | `launch_arcjet_sync()` | `guard_sync(...)`  | `flush_sync()`  |
 
-Calling the wrong pair fail-opens and reports `AJ3007` on the registered
-client's logger.
+Calling the wrong pair returns an error denial and reports `AJ3007` on the
+registered client's logger.
 
 The `_sync` suffix belongs to the free functions, not to the client. A client
 you hold has the same method names in both flavors, so a blocking client

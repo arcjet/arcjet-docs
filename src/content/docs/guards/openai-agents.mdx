@@ -198,7 +198,7 @@ Don't also wrap these tools with `@arcjet/guard/openai-agents/v0` or
 | `onDeny` | `guardTool` | Reshape the denial object the runner stringifies onto the tool result. |
 
 Inbound screening uses direct `guard()`, which takes `label` (not `action`)
-and fails open.
+and denies when required evaluation is incomplete.
 
 </TabItem>
 <TabItem label="Python">
@@ -217,8 +217,7 @@ and fails open.
 | `correlation_id` | No | Caller-owned correlation ID. Falls back to the enclosing `arcjet_sequence`. |
 | `on_guard_error` | No | `"deny"` (default) or `"allow"`. A real `DENY` always blocks. |
 
-Inbound screening uses direct `guard()`, which takes `label` (not
-`action`) and fails open.
+Inbound screening uses direct `guard()`, which takes `label`.
 
 `openai_agents_context` reads a caller-owned `correlation_id`, then
 `session_id`, then `conversation_id`, then `group_id` from the
@@ -233,8 +232,8 @@ reads `trace_id`.
 There is no inbound hook and no inbound helper. Put prompt-injection and other
 inbound rules in the application before the runner starts.
 
-A direct guard call fails open, so an `ALLOW` is not proof the rules ran. Gate
-inbound on the failed-open check if this call site must fail closed. The
+Direct Guard calls block by default on incomplete live checks. Keep the
+failed-open check when supporting older SDKs. The
 authored-tool gate already defaults to that. On `DENY`, don't start the run.
 
 <Tabs syncKey="language">
@@ -452,9 +451,8 @@ The authored-tool gate fails closed. If Guard cannot be evaluated, the tool
 handler does not run and the model receives the denial payload. Fail open only
 when you can accept running the action without a complete security decision.
 
-A `DENY` conclusion always blocks, whatever the fail behavior is set to. The
-core guard call still fails open: it returns `ALLOW` and reports that it failed
-open. The wrapper that sits around an effect fails closed.
+An explicit availability override can allow the tool to run after eligible
+failures. Service denials and known live-rule denials still block.
 
 For more information about fail-open versus fail-closed behavior, see
 <Link.Page href="/guards/reference#availability-and-fail-behavior">Availability and fail behavior</Link.Page>.
@@ -472,8 +470,7 @@ is `"allow"`.
 LangChain and CrewAI wrappers. If Guard cannot be evaluated, the
 helper calls `reject_content(...)` with JSON of
 `ArcjetDenialResult` and the tool handler does not run. The helper
-rejects any value other than `"allow"`. `has_failed_open()` returns
-`True` when the core `guard()` call failed open.
+allows eligible availability failures only when configured with `"allow"`.
 
 </TabItem>
 </Tabs>

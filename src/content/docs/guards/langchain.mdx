@@ -192,8 +192,7 @@ evaluates once per policy.
 | `onGuardError` | `guardTool`, `guardMiddleware` | `"deny"` (default) or `"allow"`. |
 | `onDeny` | `guardTool`, `guardMiddleware` | Reshape the denial payload. `guardTool` returns that object as the tool result. `guardMiddleware` JSON-stringifies it onto `ToolMessage.content`. |
 
-Inbound screening uses direct `guard()`, which takes `label` (not
-`action`) and fails open.
+Inbound screening uses direct `guard()`, which takes `label`.
 
 </TabItem>
 <TabItem label="Python">
@@ -281,9 +280,8 @@ evaluated and said no. Unavailability means the check never happened.
 ## Screen user text before the agent runs
 
 Neither adapter has an inbound hook, so put prompt-injection and other inbound
-rules in the application before the agent runs. Act on the decision yourself. A
-direct guard call fails open, so an `ALLOW` is not proof the rules ran. On
-`DENY`, don't run the agent.
+rules in the application before the agent runs. Run the agent only after the Guard decision
+permits it. Incomplete required checks return an error denial.
 
 <Tabs syncKey="language">
 <TabItem label="JavaScript / TypeScript">
@@ -643,8 +641,7 @@ The wrappers that sit around an effect fail closed. If Guard cannot be
 evaluated, the action does not run. Fail open only when you can accept running
 the action without a complete security decision, such as a read-only lookup.
 
-A `DENY` conclusion always blocks, whatever the fail behavior is set to. A
-direct guard call still fails open. For more information about fail-open versus
+A service denial or known live-rule denial always blocks. For more information about fail-open versus
 fail-closed behavior, see
 <Link.Page href="/guards/reference#availability-and-fail-behavior">Availability and fail behavior</Link.Page>.
 
@@ -668,8 +665,7 @@ These surfaces default to `on_guard_error="deny"`:
 Set `on_guard_error="allow"` only when you can accept running the action
 without a complete security decision. The helpers reject any other value.
 
-The core `guard()` call still fails open. It returns `ALLOW`, and
-`has_failed_open()` returns `True`.
+Direct Guard calls block by default on incomplete live checks.
 
 </TabItem>
 </Tabs>

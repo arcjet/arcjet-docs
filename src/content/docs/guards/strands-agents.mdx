@@ -192,8 +192,7 @@ Don't also wrap these tools with
 | `onGuardError` | `guardTool`, `guardHooks` | `"deny"` (default) or `"allow"`. |
 | `onDeny` | `guardTool`, `guardHooks` | Reshape the denial payload. `guardTool` returns that object as the tool result. `guardHooks` JSON-stringifies it onto `event.cancel`. |
 
-Inbound screening uses direct `guard()`, which takes `label` (not
-`action`) and fails open.
+Inbound screening uses direct `guard()`, which takes `label`.
 
 </TabItem>
 <TabItem label="Python">
@@ -229,8 +228,7 @@ Inbound screening uses direct `guard()`, which takes `label` (not
 | `request_id` | No | Same, when the application calls the ID a request. Ignored when `correlation_id` or `session_id` is set. |
 | `on_guard_error` | No | `"deny"` (default) or `"allow"`. A real `DENY` always blocks. |
 
-Inbound screening uses direct `guard()`, which takes `label` (not
-`action`) and fails open.
+Inbound screening uses direct `guard()`, which takes `label`.
 
 </TabItem>
 </Tabs>
@@ -288,8 +286,8 @@ Don't raise from the wrapper. A raise is swallowed into
 There is no inbound hook and no inbound helper. Put prompt-injection and other
 inbound rules in the application before you call the agent.
 
-A direct guard call fails open, so an `ALLOW` is not proof the rules ran. Gate
-inbound on the failed-open check if this call site must fail closed. The
+Direct Guard calls block by default on incomplete live checks. Keep the
+failed-open check when supporting older SDKs. The
 authored-tool wrapper and the hooks provider already default to that. On
 `DENY`, don't call the agent.
 
@@ -607,8 +605,7 @@ be evaluated, the wrapped tool does not run and the before-tool-call event
 cancels the call instead of running the tool.
 
 Fail open only when executing without a complete security decision is
-acceptable, such as a read-only lookup. A `DENY` conclusion always blocks,
-whatever the fail behavior is set to. A direct guard call still fails open.
+acceptable, such as a read-only lookup. A service denial or known live-rule denial always blocks.
 
 For more information about fail-open versus fail-closed behavior, see
 <Link.Page href="/guards/reference#availability-and-fail-behavior">Availability and fail behavior</Link.Page>.
@@ -624,7 +621,7 @@ accepted value is `"allow"`.
 
 `guard_tool` and `guard_hooks` default to
 `on_guard_error="deny"`. The helpers reject any value other than `"allow"`.
-`has_failed_open()` returns `True` when the core `guard()` call failed open.
+
 
 </TabItem>
 </Tabs>

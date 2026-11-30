@@ -780,7 +780,7 @@ refund = await guard_action(
 | --- | --- | --- |
 | `fn` | `Callable` | The action to guard, taking no arguments (required, positional) |
 | `action` | `str` | Checkpoint label, which also selects the remote policy (required) |
-| `guard` | `ArcjetGuard \| None` | The client. Defaults to the registered one. With nothing registered the call fails open into an error decision, and `on_guard_error` governs from there |
+| `guard` | `ArcjetGuard \| None` | The client. Defaults to the registered one. With nothing registered the call returns an error denial, and `on_guard_error` controls eligible availability failures |
 | `actor` | `str \| None` | Who is performing the action |
 | `inputs` | `PolicyInputMap \| None` | Values offered for remote policy evaluation |
 | `rules` | `Sequence[RuleWithInput]` | Local guard rules. Defaults to none, which still contacts the server |
@@ -1161,12 +1161,11 @@ register_arcjet(launch_arcjet(key=os.environ["ARCJET_KEY"]))
 ```
 
 Free `guard()`, `capture()`, and `flush()` then reach the registered client.
-**If nothing is registered, free `guard()` fail-opens** – `ALLOW` with
-`has_failed_open()` true. `capture()` drops the event silently.
+**If nothing is registered, free `guard()` returns `DENY` with reason `ERROR`.** `capture()` drops the event silently.
 
 `capture()` is one function for both client flavors. `guard()` / `flush()`
 must match: `await guard(...)` with `launch_arcjet()`, or `guard_sync(...)`
-with `launch_arcjet_sync()`. The wrong pair fail-opens and reports `AJ3007`.
+with `launch_arcjet_sync()`. The wrong pair returns an error denial and reports `AJ3007`.
 
 Use `arcjet.guard.testing.register_test_client()` in tests. See
 <Link.Page href="/testing#test-guard-and-capture-calls">Testing Arcjet</Link.Page>.

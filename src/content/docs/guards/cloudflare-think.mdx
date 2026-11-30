@@ -108,8 +108,7 @@ wrap these tools with `@arcjet/guard/vercel-ai/v7`.
 | `onGuardError` | `guardHooks` | `"deny"` (default) or `"allow"`. |
 | `onDeny` | `guardHooks` | Default substitute. `"block"` is real `DENY` only. Fail-closed unavailability always substitutes. |
 
-Inbound screening uses direct `guard()`, which takes `label` (not
-`action`) and fails open. See the following section.
+Inbound screening uses direct `guard()`, which takes `label`. See the following section.
 
 ## Denial payload
 
@@ -262,10 +261,8 @@ the Think turn starts (`chat()`, a messenger reply, or
 
 Direct
 `client.guard({ label, rules, ...cloudflareThinkContext({ context }) })`
-is the inbound pattern. Act on that decision. Direct `guard()`
-fails open, so an `ALLOW` isn't proof the rules ran. If this call
-site must fail closed, then gate inbound on
-`decision.hasFailedOpen()`. `guardHooks` already defaults to fail
+is the inbound pattern. Act on that decision. Direct Guard calls block by default on incomplete live checks. Keep
+`decision.hasFailedOpen()` when supporting older SDKs. `guardHooks` already defaults to fail
 closed.
 
 On `DENY`, don't start the Think turn.
@@ -556,8 +553,7 @@ to unavailability. It never throws. It never returns `void` on
 that path.
 
 Set `onGuardError: "allow"` only when executing without a complete
-security decision is acceptable, such as a read-only lookup. Direct
-`guard()` still fails open. For more information about fail-open
+security decision is acceptable, such as a read-only lookup. For more information about fail-open
 versus fail-closed behavior, see
 <Link.Page href="/guards/reference#availability-and-fail-behavior">Availability and fail behavior</Link.Page>.
 

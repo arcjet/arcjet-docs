@@ -219,8 +219,7 @@ also wrap these tools with `@arcjet/guard/google-adk/v2` or
 | `sessionId` | `guardPlugin` | Caller-owned fallback when the object you pass to `googleAdkContext` doesn't carry one. A string, or a function of the same input as `rules`. Prefer putting the ID on `runAsync` and the context helper. |
 | `onGuardError` | `guardPlugin` | `"deny"` (default) or `"allow"`. |
 
-Inbound screening uses direct `guard()`, which takes `label` (not
-`action`) and fails open.
+Inbound screening uses direct `guard()`, which takes `label`.
 
 </TabItem>
 <TabItem label="Python">
@@ -241,8 +240,7 @@ Inbound screening uses direct `guard()`, which takes `label` (not
 The tool-call envelope is the model-produced arguments plus
 `tool_name`. Read `call["recipient"]`, not `call["input"]`.
 
-Inbound screening uses direct `guard()`, which takes `label` (not
-`action`) and fails open.
+Inbound screening uses direct `guard()`, which takes `label`.
 
 </TabItem>
 </Tabs>
@@ -312,10 +310,8 @@ There is no inbound hook, so there is no inbound helper. Put
 prompt-injection and other inbound rules in the application before
 you call the runner.
 
-A direct guard call fails open, so an `ALLOW` is not proof the rules
-ran. Gate inbound on the failed-open check if this call site must
-fail closed. The Runner plugin already defaults to that. On `DENY`,
-don't call the runner.
+A direct Guard call returns `DENY` with reason `ERROR` when a required check
+is unavailable. Run the agent only after the Guard decision permits it.
 
 <Tabs syncKey="language">
 <TabItem label="JavaScript / TypeScript">
@@ -673,9 +669,7 @@ before-tool callback returns the deny dict instead of calling the
 tool.
 
 Fail open only when executing without a complete security decision
-is acceptable, such as a read-only lookup. A `DENY` conclusion
-always blocks, whatever the fail behavior is set to. A direct
-guard call still fails open.
+is acceptable, such as a read-only lookup. A service denial or known live-rule denial always blocks.
 
 For more information about fail-open versus fail-closed behavior, see
 <Link.Page href="/guards/reference#availability-and-fail-behavior">Availability and fail behavior</Link.Page>.
