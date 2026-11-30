@@ -89,6 +89,9 @@ Full documentation: https://docs.arcjet.com/mcp-server
 - **List sites** within a team.
 - **Create new sites** within a team.
 - **Get site keys** (`ARCJET_KEY`) for use in your projects.
+- **Manage projects and verify onboarding** with `list-projects`, `create-project`, `check-project-activity`, and `check-site-activity`.
+- **Inspect Discovery** inventory, people, devices, accounts, app and provider usage, and connection records.
+- **Read Console analytics** with daily request stats, period totals, path and IP breakdowns, and the most recent site activity.
 - **List requests** received by a site with optional filtering.
 - **Get request details** including headers, rules executed, and decision info.
 - **Explain decisions** to understand why requests were allowed or denied.

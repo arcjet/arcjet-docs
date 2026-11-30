@@ -23,14 +23,11 @@ coding tools that have no shell access, such as ChatGPT and Claude Desktop. It a
 built-in MCP support, such as VS Code Copilot, Windsurf, and Cursor. Use the CLI
 when you are working in a terminal session.
 
-The two transports overlap but aren't identical. Both cover teams, sites,
-keys, requests, guard decisions, traffic analysis, anomaly detection, IP
-investigation, security briefings, and remote rule management. Agent guard
-policies, session analysis, and error reports are available only as MCP tools.
-Projects and live streaming with `watch` are available only in the CLI. For a
-side-by-side comparison, see
-<Link.Page href="/tools-for-ai">Tools for AI coding agents</Link.Page>. For the
-full reference, see [Available tools](#available-tools).
+Both transports cover projects, sites, site keys, request logs, Guard logs,
+traffic analysis, and remote rules. Use MCP for Discovery, Guard policy
+authoring, and session review. Use the CLI to stream live requests and Guard
+decisions with `arcjet watch` and `arcjet guards watch`.
+<Link.Page href="/tools-for-ai">Compare the Arcjet tools for AI coding agents</Link.Page>.
 
 The MCP server is available at:
 
@@ -169,11 +166,12 @@ For more details, see the
 
 ## Available tools
 
-Once connected, the following tools are available to your AI assistant:
+Your client can discover the tools through `tools/list`. Each tool's description
+lists the permissions it requires. Feature flags can affect which tools appear.
 
 - **`list-teams`** – Lists teams the authenticated user belongs to.
-- **`list-sites`** – Lists sites within a specified team.
-- **`create-site`** – Creates a new site within a specified team.
+- **`list-sites`** – Lists sites within a team. Pass `projectId` to list the actors in one project.
+- **`create-site`** – Creates a site within a team. Pass `projectId` to create an actor in that project.
 - **`get-site-key`** – Returns the SDK key (`ARCJET_KEY`) for a specific site.
 - **`submit-feedback`** – Reports a problem the assistant hit while using the Arcjet tools, such as a confusing result or a missing tool. It doesn't change any security configuration.
 - **`list-requests`** – Lists recent requests for a site. Supports filtering by conclusion (`ALLOW`, `DENY`, `ERROR`) and pagination.
@@ -198,13 +196,80 @@ Once connected, the following tools are available to your AI assistant:
 - **`get-guard-policy`** – Returns one policy, including every declared input with its kind and exposure.
 - **`validate-guard-policy`** – Compiles a draft policy and runs its stored tests, reporting one result per test.
 - **`evaluate-guard-policy`** – Runs one sample input through the official Open Policy Agent evaluator.
-- **`describe-guard-policy`** – Turns a description in plain English into a draft policy.
 - **`suggest-guard-policies`** – Proposes policies from the input shapes the site's own traffic carries.
 - **`put-guard-policy`** – Creates or replaces a policy.
 - **`delete-guard-policy`** – Deletes a policy, immediately stopping it from being evaluated.
 - **`retry-guard-policy`** – Retries a failed publication.
 - **`get-governance-evidence`** – Returns a team's AI governance evidence against a framework, such as the NIST AI RMF: which requirements Arcjet has evidence for, each signal's value, and how live actors are enforced. It's evidence, not a statement of compliance.
 - **`list-governed-systems`** – Lists a team's actors and Discovery providers with each one's owner, purpose, review state, provider decision, and enforcement. Filters find gaps, such as no owner, a review due, or a prohibited provider still in use.
+
+### Projects and onboarding
+
+| Tool | What it does |
+| --- | --- |
+| `list-projects`, `get-project`, `get-site` | Find projects and read project or actor metadata. |
+| `create-project`, `rename-project`, `rename-site` | Create a project or change a project or actor name. |
+| `delete-project`, `delete-site` | Delete a project or actor. Project deletion requires an empty, non-default project. |
+| `check-project-activity`, `check-site-activity` | Check whether a project or actor has received a request, Guard decision, or capture. |
+
+The onboarding checks return `hasActivity` and `firstActivityAt`. When activity
+is found, the check records the first observed timestamp once. The project
+check includes the collector and its actors. The site check covers that actor. Renaming a project or deleting a project
+or actor requires the account holder's first-party session. With a delegated
+OAuth connection, use the Arcjet Console for these operations.
+
+### Project activity and reviews
+
+Use `list-project-activities`, `list-project-sequences`, or
+`list-site-decisions` to find events. Use `get-capture` or
+`get-project-guard` for an event's details. Use `get-project-session-taint` to
+inspect a session lock across a project.
+
+Use `request-session-taint-clear` to submit a request for an operator. Use
+`list-review-reports` to view the project inbox. The `update-review-report`
+tool edits a pending report during its edit window. Editing, resolving with
+`resolve-review-report`, and clearing directly with `clear-session-taint`
+require the account holder's first-party session. With a delegated OAuth
+connection, use the Arcjet Console for these operations. Approval of a report
+that clears a lock requires `session-taint:clear`.
+
+### Discovery
+
+Use a project ID from `list-projects`. Discovery reads require
+`discovery:read` when scoped permissions apply.
+<Link.Page href="/shadow-ai/data-collected">See what Discovery collects</Link.Page>.
+
+| Tool | What it does |
+| --- | --- |
+| `get-discovery-summary` | Returns enrollment and device health counts. |
+| `list-discovery-devices`, `list-discovery-device-statuses` | List enrolled devices or the most recent reports received in the seven-day lookback. |
+| `get-discovery-usage-summary` | Returns totals for a selected window, including people, devices, providers, and unidentified connections. |
+| `list-discovery-app-usage`, `list-discovery-provider-usage` | Group observed usage by app or provider. |
+| `list-discovery-people`, `list-discovery-person-devices` | List attributed usage by person or find the devices associated with one person. |
+| `list-discovery-accounts`, `list-discovery-usage` | Inspect local accounts and connection records, including source capture IDs when available. |
+
+To investigate a provider, use `list-discovery-provider-usage` to find its ID.
+Pass it to `list-discovery-people`, then use a returned person ID with
+`list-discovery-person-devices`. Use `list-discovery-accounts` or
+`list-discovery-usage` to inspect the underlying attribution. Keep the same
+filters when using a cursor from `pageInfo`. Including inactive people in
+`list-discovery-people` requires team-admin access.
+
+### Console analytics
+
+The analytics tools use the Console's site-level data and require
+`analytics:read` when scoped permissions apply.
+
+| Tool | What it does |
+| --- | --- |
+| `get-site-request-stats` | Returns daily allow, deny, challenge, and error counts through the partial current UTC day. |
+| `get-site-request-totals` | Returns counts by conclusion for the selected period and the previous period when available. |
+| `list-site-request-conclusions-by-path`, `list-site-request-conclusions-by-ip` | Break down request conclusions by path or by IP and host. |
+| `list-site-request-reasons-by-path` | Breaks down decision reasons by path. |
+| `get-site-requests-info` | Returns the most recent request, Guard decision, or capture time, plus HTTP deny and challenge counts. |
+
+The counts and breakdown tools accept `days` from 1 to 30 and default to
+seven days. The activity timestamp lookup uses the site's full retained history.
 
 ### Guard policies
 
@@ -219,10 +284,7 @@ Console compile and publish through one implementation. A typical flow:
    input with its kind and exposure. Write the `guard()` call from that
    contract, because a policy does nothing until the application sends values
    under exactly the names it declares.
-2. Call `describe-guard-policy` with a Guard label and a description of what
-   the action must refuse. The model emits a structured builder
-   specification, never policy source, and every candidate is compiled before
-   it comes back.
+2. Draft the policy using the `author-guard-policy` skill.
 3. Call `validate-guard-policy` to compile the draft and run its stored tests.
    It reports every failure at once.
 4. Call `put-guard-policy` to publish. A live rule can't publish without at
@@ -234,10 +296,6 @@ that as `executeOn`. Its inputs are the
 fixed coding agent contract, so copy a starter policy from
 <Link.Page href="/coding-agents/policies">Coding agent policies</Link.Page>
 rather than declaring inputs by hand. Publishing it is what turns it on.
-
-When authoring is rejected, the tool names `validate-guard-policy` for the
-detail rather than relaying the message. A compiler diagnostic quotes the
-author's own policy source, so it travels in a field labeled as untrusted.
 
 For the policy contract, the language, and the publication gates, see
 <Link.Page href="/guards/authoring">Author and publish policies</Link.Page>.
@@ -263,7 +321,7 @@ site. Only `rate_limit`, `bot`, `shield`, and `filter` rule types are supported
 as remote rules. Rules that need parsed request body content (`email`,
 `sensitive_info`, `prompt_injection`) require the SDK.
 
-See the [remote rules documentation](/remote-rules) for the full reference,
+See <Link.Page href="/remote-rules">Remote rules</Link.Page> for the full reference,
 including how remote rules are evaluated alongside SDK rules and when to use
 each.
 
@@ -294,8 +352,8 @@ Use the analysis tools to maintain ongoing security awareness:
   covers traffic trends, threat landscape, anomalies, dry-run readiness, quota
   status, and prioritized recommendations.
 - **Traffic analysis:** Use `analyze-traffic` to understand request patterns,
-  denial rates, top paths, and top IPs. This provides the same data as the
-  Arcjet Console analytics.
+  denial rates, top paths, and top IPs. Use the Console analytics tools for
+  daily charts and detailed breakdowns.
 - **Anomaly detection:** Use `get-anomalies` to detect unusual patterns by
   comparing current traffic to the previous period – traffic spikes, geographic
   shifts, new threat activities, or suspicious IP behavior.
@@ -358,10 +416,10 @@ authenticated, your AI assistant can securely access your account resources.
 
 ## See also
 
-- [Agent get started](/agent-get-started) – canonical entry point for setting
+- <Link.Page href="/agent-get-started">Agent get started</Link.Page> – canonical entry point for setting
   up Arcjet in an agentic workflow.
-- [Arcjet CLI](/cli) – sibling support transport for terminal-based workflows.
-- [Arcjet Plugin](/arcjet-plugin) – bundled experience for Claude Code and
+- <Link.Page href="/cli">Arcjet CLI</Link.Page> – sibling support transport for terminal-based workflows.
+- <Link.Page href="/arcjet-plugin">Arcjet plugin</Link.Page> – bundled experience for Claude Code and
   Cursor users that wires up MCP, skills, and coding rules together.
 
 ## Privacy and support
@@ -369,6 +427,6 @@ authenticated, your AI assistant can securely access your account resources.
 - **Privacy policy:** [arcjet.com/privacy](https://arcjet.com/privacy).
 - **Support:** [support@arcjet.com](mailto:support@arcjet.com) or [join our
   Discord](https://arcjet.com/discord). For more information, see the
-  [support page](/support).
+  <Link.Page href="/support">support page</Link.Page>.
 
 <Comments />
