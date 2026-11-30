@@ -536,6 +536,20 @@ export const main = [
     ],
   },
   {
+    label: "Governance frameworks",
+    collapsed: false,
+    items: [
+      {
+        label: "Overview",
+        link: "/governance-frameworks",
+      },
+      {
+        label: "OWASP Top 10 for LLM Applications",
+        link: "/governance-frameworks/owasp-llm-top-10",
+      },
+    ],
+  },
+  {
     label: "Tools for AI",
     collapsed: false,
     items: [
