@@ -47,10 +47,12 @@ Arcjet covers part of five principles and supplies supporting records for
 three more. For what each coverage level means, see
 <Link.Page href="/governance-frameworks#coverage-levels">Coverage levels</Link.Page>.
 
-The **Governance** page in the Arcjet Console maps Arcjet records to the NIST
-AI RMF, ISO/IEC 42001, and the EU AI Act. It doesn't list E-23 as a framework,
-so you map the records to E-23 yourself, using this page. The records are the
-same ones that the Governance page uses. For where they come from, see
+The **Governance** page in the
+[Arcjet Console](https://console.arcjet.com) lists all twelve principles and
+marks each one as supported or not covered. It builds its evidence from the
+records that Arcjet already keeps while it protects your applications, and
+these are the same records that it maps to every framework. For where they
+come from, see
 <Link.Page href="/governance-frameworks/nist-ai-rmf#where-the-evidence-comes-from">Where the evidence comes from</Link.Page>.
 
 ## Coverage summary
@@ -143,9 +145,10 @@ This principle asks you to identify and track every model in use, and models
 recently decommissioned, in an inventory that's accurate, current, and
 controlled. Arcjet supplies the inventory for the AI systems it observes: every
 live actor, every AI provider that Discovery has seen, and every retired actor
-with the date it was deleted. The **AI systems** signal counts them, and the
-**Discovery coverage** signal shows the share of enrolled devices that report
-as expected, so a gap in the inventory is visible.
+with the date it was deleted. The **AI systems** signal counts the live
+actors and providers, the **Retired actors** signal counts the retired ones,
+and the **Discovery coverage** signal shows the share of enrolled devices that
+report as expected, so a gap in the inventory is visible.
 
 The inventory contains only what Arcjet can see. An application that never
 calls Arcjet doesn't appear, and neither does AI that people use on a device
@@ -177,7 +180,8 @@ configured in the Console, or through rules in your code that Arcjet saw run
 in the last 30 days.
 
 For decommissioning, when you delete an actor, Arcjet keeps its record and
-marks it as retired, with the date of the deletion. Deleting an actor deletes
+marks it as retired, with the date of the deletion, and the **Retired actors**
+signal counts it. Deleting an actor deletes
 its Arcjet keys, but it doesn't revoke the model provider credentials that the
 application uses, so revoke those as part of decommissioning. Your team's
 audit log shows who deleted it.
@@ -238,12 +242,31 @@ systems that it observes:
 | Monitoring status                    | Whether the actor is enforced live, and by which method                                           |
 | Next review date                     | The review due date, 180 days after the last review                                               |
 
-To export these records, open your team in the
-[Arcjet Console](https://console.arcjet.com), click **Governance**, and
-download the **AI systems CSV**. It lists each live actor, provider, and
-retired actor with its owner, purpose, review state, decision, uses after
-prohibition, and deletion date, whichever framework is selected. Add the
-fields that Arcjet doesn't record from your own model risk management records.
+The **AI systems CSV** contains these records. For how to download it, see
+[Export the evidence](#export-the-evidence). Add the fields that Arcjet
+doesn't record from your own model risk management records.
+
+## Export the evidence
+
+The **Governance** page computes the evidence when you open it, and it can't
+show the state on a past date. An export is your record of the evidence on the
+day that you took it. To export the evidence, do the following:
+
+1. In the [Arcjet Console](https://console.arcjet.com), open your team and
+   click **Governance**.
+2. Select **OSFI Guideline E-23** as the framework.
+3. Download the files that you need:
+   - **Requirements CSV**: each principle with its coverage and signal values.
+   - **AI systems CSV**: each live actor, provider, and retired actor, with its
+     owner, purpose, review state, decision, uses after prohibition, and
+     deletion date.
+   - **JSON**: the whole response, including the records behind each signal's
+     gaps.
+4. Add the files to your model inventory, or upload them to your governance,
+   risk, and compliance (GRC) tool.
+
+The evidence covers every standard project in your team. It doesn't include
+temporary projects.
 
 ## Related
 
