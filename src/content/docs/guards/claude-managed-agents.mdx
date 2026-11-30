@@ -206,7 +206,7 @@ It answers `{ allowed: true, sent }`, or
 | `rules` | No | Bound SDK rule inputs, or a callable of the tool arguments. Omit to submit none. |
 | `metadata` | No | Capture metadata, or a callable of the tool arguments. |
 | `session_id` | No | Correlation ID your application owns. Never minted, and never an Anthropic session or event ID. |
-| `on_guard_error` | No | `"deny"` (default) or `"allow"`. A real `DENY` always blocks. |
+| `on_guard_error` | No | `"deny"` (default) or `"allow"`. Service denials and known live-rule denials still block. |
 
 Pass `run` for the hosted path. The handler it returns is called as
 `await handler(event, send=..., anthropic_session_id=...)`, where
@@ -229,7 +229,7 @@ send the success result.
 | `rules` | No | Bound SDK rule inputs, or a callable of `{"prompt": ..., "content": ..., "type": ...}`. Omit to submit none. |
 | `metadata` | No | Capture metadata, or a callable of the message arguments. |
 | `session_id` | No | Correlation ID your application owns. Never minted, and never an Anthropic session or event ID. |
-| `on_guard_error` | No | `"deny"` (default) or `"allow"`. A real `DENY` always blocks. |
+| `on_guard_error` | No | `"deny"` (default) or `"allow"`. Service denials and known live-rule denials still block. |
 
 There is no `inbound` option in Python and no inbound helper: `action`
 and `rules` sit at the top level, and the returned callable replaces
@@ -520,8 +520,7 @@ decision. `"allow"` is a legitimate choice on inbound `user.message`
 because failing closed there stops the agent answering during an
 outage.
 
-A `DENY` conclusion always blocks, regardless of `onGuardError` /
-`on_guard_error`.
+Service denials and known live-rule denials still block.
 
 Direct Guard calls and tool wrappers block by default on incomplete live checks.
 

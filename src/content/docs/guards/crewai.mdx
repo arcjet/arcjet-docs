@@ -120,7 +120,7 @@ an npm CrewAI port with these helpers.
 | `metadata` | No | Capture metadata, or a function of `(arguments, ctx)`. Crew, task, and agent names are added as metadata on your behalf. |
 | `policies` | No | Per-tool `ToolPolicy` overrides, keyed by tool name. Keys are sanitized. |
 | `tools` | No | Tool names to gate. Names are sanitized. Omit to gate every tool. |
-| `on_guard_error` | No | `"deny"` (default) or `"allow"`. A real `DENY` always blocks. |
+| `on_guard_error` | No | `"deny"` (default) or `"allow"`. Service denials and known live-rule denials still block. |
 | `correlation_id` | No | Caller-owned Sequence id. Falls back to `arcjet_sequence`. Never minted from crew, task, or agent ids. |
 
 `guard` is optional if you called `register_arcjet()`. The hook path
@@ -291,14 +291,13 @@ Set `on_guard_error="allow"` only when you can accept running the
 action without a complete security decision. The helpers reject any
 other value.
 
-A `DENY` conclusion always blocks, regardless of `on_guard_error`. The
-hook still raises `HookAborted(reason=..., source="arcjet")` so CrewAI
+Service denials and known live-rule denials still block. On denial, the
+hook raises `HookAborted(reason=..., source="arcjet")` so CrewAI
 stops the call. CrewAI swallows any other exception (fail-open), so a
 raw `ArcjetDeniedError` or `ArcjetUnavailableError` does not abort the
 tool.
 
 Direct Guard calls block by default on incomplete live checks.
-effect fail closed.
 
 `register_arcjet_hooks` records `metadata.outcome` as `success` when the
 action proceeds, including when `on_guard_error="allow"` and policy did
