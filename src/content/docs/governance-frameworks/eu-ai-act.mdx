@@ -1,0 +1,214 @@
+---
+title: "EU AI Act"
+description: "What the EU AI Act asks of providers and deployers of AI systems, which deployer obligations Arcjet records supply evidence for, and how to export that evidence."
+generateMarkdownRoute: true
+---
+
+import { Link } from "@/components/link";
+
+The EU AI Act,
+[Regulation (EU) 2024/1689](https://eur-lex.europa.eu/legal-content/EN/AUTO/?uri=CELEX:02024R1689-20260727),
+is the European Union's law on artificial intelligence. Unlike the other
+frameworks in this section, it's binding: it applies to organizations that put
+AI systems on the EU market or use them in the EU, and to organizations outside
+the EU when the output of their AI system is used in the EU. It entered into
+force on August 1, 2024, and applies in stages.
+
+The Act assigns obligations by role and by risk. The two roles that matter for
+most software teams are the provider, which develops an AI system and puts it
+on the market or into service under its own name, and the deployer, which uses
+an AI system under its own authority in a professional context. Many teams
+hold both roles for different systems: they deploy a third-party coding agent,
+and they provide the support agent that they ship in their product.
+
+Most obligations apply only to high-risk AI systems, which Article 6 and
+Annex III define by use, such as recruitment, credit scoring, and access to
+essential services. A coding agent or a chat assistant isn't high-risk on its
+own, but the same model becomes high-risk when you use it for a purpose that
+Annex III lists. Whether a system is high-risk, and which role you hold for it,
+is a legal judgment. This page explains how Arcjet records relate to the Act.
+It isn't legal advice.
+
+## Key dates
+
+Regulation (EU) 2026/1744, in force since July 27, 2026, amended the dates in
+Article 113. The following dates are from the consolidated text on EUR-Lex.
+Dates in the Act have changed before, so confirm the current text before you
+plan against one.
+
+| Date             | What applies                                                                             |
+| ---------------- | ---------------------------------------------------------------------------------------- |
+| February 2, 2025 | Definitions, AI literacy (Article 4), and prohibited practices (Article 5)               |
+| August 2, 2025   | Rules for general-purpose AI models, governance, and penalties                           |
+| August 2, 2026   | Most of the rest of the Act, including the transparency duties in Article 50             |
+| December 2, 2027 | High-risk obligations for systems in Annex III areas, including Articles 26 and 27       |
+| August 2, 2028   | High-risk obligations for AI in products covered by the EU legislation listed in Annex I |
+
+## How Arcjet relates to the Act
+
+Arcjet doesn't classify AI systems, assess them, or report to authorities. It
+protects the applications and agents that use AI, and it keeps records about
+those systems while it does so. In Arcjet, each application or agent that
+reports to Arcjet is an actor, and each AI provider that people reach from
+managed devices is a Discovery provider.
+
+Those records supply evidence for three deployer obligations in Article 26: using
+a system as instructed, assigning human oversight, and monitoring operation.
+Each of the three is partial. The Act's provider obligations ask for a risk
+management system, technical documentation, conformity assessment, and
+registration, which are work that no runtime product does for you. For what
+each coverage level means, see
+<Link.Page href="/governance-frameworks#coverage-levels">Coverage levels</Link.Page>.
+
+The **Governance** page in the
+[Arcjet Console](https://console.arcjet.com) lists the Act's main obligations,
+names the role and risk level that each one applies to, and marks each one as
+supported or not covered. It builds its evidence from the records that Arcjet
+already keeps while it protects your applications, and these are the same
+records that it maps to every framework. For where they come from, see
+<Link.Page href="/governance-frameworks/nist-ai-rmf#where-the-evidence-comes-from">Where the evidence comes from</Link.Page>.
+
+## Coverage summary
+
+The following table lists the obligations that the **Governance** page
+supports, the record behind each one, and the part of the obligation that the
+record doesn't show. All three apply to deployers of high-risk AI systems.
+
+| Obligation                                                        | Arcjet evidence                                                               | What the record doesn't show                                          | Coverage |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------- | -------- |
+| [Article 26(1)](#article-261-use-as-instructed) Use as instructed | A documented purpose on each record, and whether each actor is enforced live  | The provider's instructions for use, and whether controls follow them | Partial  |
+| [Article 26(2)](#article-262-human-oversight) Human oversight     | A named owner on each actor and provider                                      | The owner's competence, training, and authority                       | Partial  |
+| [Article 26(5)](#article-265-monitoring) Monitoring               | Whether each actor is enforced live, decision records, and Discovery coverage | Reports to providers and authorities, and suspension of use           | Partial  |
+
+Other Arcjet records support several obligations without answering them on
+their own. For those, see [Supporting records](#supporting-records).
+
+## Article 26(1): Use as instructed
+
+This paragraph asks a deployer to take technical and organizational measures
+so that it uses a high-risk system according to the provider's instructions
+for use. Arcjet supplies two records.
+
+The first is the documented purpose. You can give each actor and each provider
+a purpose, written in your own words, and the **Purpose documented** signal
+shows the share of records that have one. To document a purpose, open the
+actor's **Settings**, and then enter it in the **Purpose** field in the
+**Governance** section. For a provider, open the provider in **Discovery**,
+click **Manage governance**, and then enter the **Purpose**.
+
+The second is enforcement. The **Enforced** signal shows the share of live
+actors that Arcjet enforces, and how: through a published
+<Link.Page href="/guards/remote-policies">Guard policy</Link.Page>, through
+<Link.Page href="/remote-rules">remote rules</Link.Page> configured in the
+Console, or through `protect()` or `guard()` rules in your code that Arcjet saw
+run in the last 30 days. A Guard policy can turn part of the instructions for
+use into rules that run before each action, such as which tools an agent may
+call.
+
+The **Governance** page doesn't link a purpose to the rules that enforce it,
+and it doesn't hold the provider's instructions for use. The **Enforced**
+signal shows that a control runs on an actor, not that the control follows the
+instructions, so point from each system's instructions to the policies that
+apply to it.
+
+## Article 26(2): Human oversight
+
+This paragraph asks a deployer to assign human oversight of a high-risk system
+to people who have the competence, training, and authority to carry it out. In
+Arcjet, you can give each actor and each provider a named owner, who must be a
+member of your team. The **Owner assigned** signal shows the share of records
+with an owner and lists each record without one. When an owner leaves your
+team, Arcjet clears them as owner, so the evidence never names someone who has
+left.
+
+To assign an owner to an actor, open the actor's **Settings**, and then in the
+**Governance** section, select an **Owner**. To assign an owner to a provider,
+open the provider in **Discovery**, click **Manage governance**, and then
+select an **Owner**. Only team administrators can change an owner. After each
+change is saved, Arcjet sends it to your team's audit log.
+
+A named owner shows who is responsible. Whether that person has the
+competence, training, and authority that the paragraph asks for needs your own
+records.
+
+## Article 26(5): Monitoring
+
+This paragraph asks a deployer to monitor a high-risk system's operation
+against the instructions for use. When the deployer finds a risk or a serious
+incident, it must inform the provider and the market surveillance authority,
+and suspend use where the Act requires it.
+
+Arcjet supports the monitoring part. It records each decision that a rule or a
+policy makes, so you can see what each AI system did and what it was stopped
+from doing. The **Enforced** signal shows the share of live actors that Arcjet
+monitors in production, and the **Discovery coverage** signal shows the share
+of enrolled devices that report as expected, so a gap in monitoring is visible
+instead of hidden.
+
+Monitoring covers only what Arcjet can see. A third-party high-risk system that
+runs entirely in its provider's cloud keeps its own logs, which Arcjet doesn't
+hold. Informing the provider and the authority, and deciding to suspend use,
+are your decisions and your actions.
+
+## Supporting records
+
+Some obligations ask for more than an Arcjet record can show on its own, so the
+**Governance** page marks them as not covered or doesn't list them. Arcjet
+still produces records that you can cite for them, alongside your own
+evidence:
+
+| Obligation                                         | Applies to                                   | Supporting Arcjet records                                                                                                                                                                                                                              |
+| -------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Article 12, automatic event logging                | Providers of high-risk systems               | Decision records for each agent that you build and protect with <Link.Page href="/guards">agent guards</Link.Page>                                                                                                                                     |
+| Article 15, accuracy, robustness and cybersecurity | Providers of high-risk systems               | <Link.Page href="/prompt-injection">Prompt injection</Link.Page> detection on the text that reaches a model, and decision records that show each attack that a rule stopped                                                                            |
+| Article 19 and Article 26(6), keeping logs         | Providers and deployers of high-risk systems | Decision records, stored for 30 days by default, or for longer where an Enterprise plan includes custom retention. The Act asks for at least six months. For storage periods, see <Link.Page href="/privacy#data-retention">Data retention</Link.Page> |
+| Article 26(4), relevant input data                 | Deployers of high-risk systems               | <Link.Page href="/sensitive-info">Sensitive information</Link.Page> findings, which show which types of personal data and secrets reached each system                                                                                                  |
+| Article 72, post-market monitoring                 | Providers of high-risk systems               | Decision records for each AI system in production                                                                                                                                                                                                      |
+
+## Not covered
+
+The **Governance** page marks the following obligations as not covered. They
+ask for assessments, documents, notices, and reports that only your
+organization can produce:
+
+| Obligation         | Applies to                                    | What it asks for                                                                      |
+| ------------------ | --------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Article 4          | Providers and deployers                       | Measures to support the AI literacy of the people who use AI on your behalf           |
+| Article 5          | All operators                                 | Staying clear of prohibited practices, which is a legal assessment of each use        |
+| Articles 9 to 11   | Providers of high-risk systems                | A risk management system, data governance, and technical documentation                |
+| Articles 12 to 15  | Providers of high-risk systems                | Logging, instructions for deployers, oversight, and robustness built into the system  |
+| Articles 16 to 19  | Providers of high-risk systems                | Provider obligations, a quality management system, and keeping documentation and logs |
+| Article 26(6)      | Deployers of high-risk systems                | Keeping the system's logs for at least six months                                     |
+| Article 27         | Some deployers of high-risk systems           | A fundamental rights impact assessment                                                |
+| Article 50         | Providers and deployers of certain AI systems | Telling people that they're interacting with AI, and marking generated content        |
+| Articles 72 and 73 | Providers of high-risk systems                | Post-market monitoring, and reporting serious incidents to authorities                |
+
+## Export the evidence
+
+The **Governance** page computes the evidence when you open it, and it can't
+show the state on a past date. An export is your record of the evidence on the
+day that you took it. To export the evidence, do the following:
+
+1. In the [Arcjet Console](https://console.arcjet.com), open your team and
+   click **Governance**.
+2. Select **EU AI Act** as the framework.
+3. Download the files that you need:
+   - **Requirements CSV**: each obligation with who it applies to, its
+     coverage, and its evidence.
+   - **AI systems CSV**: each live actor, provider, and retired actor, with its
+     owner, purpose, review state, decision, uses after prohibition, and
+     deletion date.
+   - **JSON**: the whole response, including the records behind each signal's
+     gaps.
+4. Add the files to your compliance records, or upload them to your
+   governance, risk, and compliance (GRC) tool.
+
+The evidence covers every standard project in your team. It doesn't include
+temporary projects.
+
+## Related
+
+- <Link.Page href="/governance-frameworks">Governance frameworks</Link.Page>
+- <Link.Page href="/governance-frameworks/nist-ai-rmf">NIST AI Risk Management Framework</Link.Page>
+- <Link.Page href="/governance-frameworks/iso-42001">ISO/IEC 42001</Link.Page>
+- <Link.Page href="/shadow-ai">Shadow AI discovery</Link.Page>
