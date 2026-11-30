@@ -124,8 +124,7 @@ an npm CrewAI port with these helpers.
 | `correlation_id` | No | Caller-owned Sequence id. Falls back to `arcjet_sequence`. Never minted from crew, task, or agent ids. |
 
 `guard` is optional if you called `register_arcjet()`. The hook path
-needs a blocking client. A direct `guard()` call takes `label` (not
-`action`) and fails open.
+needs a blocking client. A direct `guard()` call takes `label`.
 
 `ToolPolicy` takes `action` (required), then `rules`, `actor`, `inputs`, and
 `metadata`. `ToolPolicy.rules` is a bound sequence, not a function. Match it
@@ -147,9 +146,8 @@ There is no inbound hook, so there is no inbound helper. Put
 prompt-injection and other inbound rules in the application before
 `crew.kickoff()`.
 
-A direct `guard()` call fails open, so an `ALLOW` is not proof the rules
-ran. Gate inbound on `decision.has_failed_open()` if this call site must
-fail closed. `register_arcjet_hooks` already defaults to that on
+Direct Guard calls block by default on incomplete live checks. Keep
+`decision.has_failed_open()` when supporting older SDKs. `register_arcjet_hooks` already defaults to that on
 `PRE_TOOL_CALL`.
 
 On `DENY`, don't call `kickoff()`.
@@ -299,8 +297,7 @@ stops the call. CrewAI swallows any other exception (fail-open), so a
 raw `ArcjetDeniedError` or `ArcjetUnavailableError` does not abort the
 tool.
 
-The core `guard()` call still fails open. It returns `ALLOW`, and
-`has_failed_open()` returns `True`. The wrappers that sit around an
+Direct Guard calls block by default on incomplete live checks.
 effect fail closed.
 
 `register_arcjet_hooks` records `metadata.outcome` as `success` when the

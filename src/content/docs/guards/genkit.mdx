@@ -95,7 +95,7 @@ Genkit with this adapter.
 | `onDeny` | `guardTool`, `guardMiddleware` | Reshape the denial object returned as `toolResponse.output`. |
 
 Inbound screening uses direct `guard()`, which takes `label` (not `action`)
-and fails open. See the following section.
+and denies when required evaluation is incomplete. See the following section.
 
 ## Denial payload
 
@@ -531,8 +531,7 @@ Guard cannot be evaluated, the wrapped tool does not run and
 `generate()` does not call `next()` for that tool.
 
 Set `onGuardError: "allow"` only when executing without a complete
-security decision is acceptable, such as a read-only lookup. Direct
-`guard()` still fails open. For more information about fail-open versus
+security decision is acceptable, such as a read-only lookup. For more information about fail-open versus
 fail-closed behavior, see
 <Link.Page href="/guards/reference#availability-and-fail-behavior">Availability and fail behavior</Link.Page>.
 

@@ -101,7 +101,7 @@ Code, run `/integrate-arcjet-guard-langgraph`. The skill source is
 | `onDeny` | `guardTool` | Reshape the denial object `ToolNode` wraps into a `ToolMessage`. |
 
 Inbound screening uses direct `guard()`, which takes `label` (not `action`)
-and fails open. See the following section.
+and denies when required evaluation is incomplete. See the following section.
 
 ## Screen inbound text before invoke
 
@@ -110,9 +110,8 @@ prompt-injection and other inbound rules in the application before
 `graph.invoke`, or in the graph's first node.
 
 Direct `client.guard({ label, rules, ...langgraphAgentContext(...) })` is the
-inbound pattern. Direct `guard()` fails open, so an `ALLOW` is not proof the
-rules ran. Gate on `decision.hasFailedOpen()` when this call site must fail
-closed.
+inbound pattern. Direct Guard calls block by default on incomplete live checks. Keep
+`decision.hasFailedOpen()` when supporting older SDKs.
 
 On `DENY`, don't call `graph.invoke`. `guardTool` and `guardToolNode` already
 default to fail closed. You don't need this extra check on wrapped tools.
@@ -260,10 +259,8 @@ tool does not double-call the guard.
 cannot be evaluated, the tool does not run. Policy factories are try/caught
 and follow the same default.
 
-Direct `guard()` before `invoke` still fails open. Check
-`decision.hasFailedOpen()` when that call site must fail closed. Skipping the
-graph during an outage stops the agent answering, so some applications accept
-fail-open inbound screening.
+Before invoking the graph, handle the direct `guard()` decision. An incomplete
+required check returns `DENY` with reason `ERROR`.
 
 ## Correlation
 

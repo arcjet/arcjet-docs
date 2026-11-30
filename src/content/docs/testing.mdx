@@ -85,10 +85,8 @@ Passing a client explicitly is the recommended production path.
 `launchArcjet()` / `launch_arcjet()` never registers one. Registration is a
 separate call for code too deep to receive a handle.
 
-**Free `guard()` fail-opens if no client is registered.** It returns `ALLOW`
-with an error result, so `hasFailedOpen()` / `has_failed_open()` is `true`.
-That is "policy did not run", not a pass. Free `capture()` drops the event
-silently.
+**Free `guard()` returns `DENY` with reason `ERROR` if no client is registered.**
+Free `capture()` drops the event silently.
 
 <Tabs>
 <TabItem label="JavaScript / TypeScript">
@@ -127,10 +125,8 @@ surfaces a leak from an earlier test. Each recorded capture goes through the
 same validation as a real `capture()`, so a call the real client would drop is
 not recorded. Recording is synchronous – no `flush()` is required.
 
-`guard()` on the test client records the call and returns a fail-open `ALLOW`,
-because no rule ran. It does not stub per-rule verdicts. Helpers that fail
-closed on a failed-open decision – `guardTool`, `guardAction` – therefore
-**deny** against this client.
+`guard()` on the test client records the call and returns `DENY` with reason
+`ERROR` because no rule ran. The recorder does not stub per-rule verdicts.
 
 To register a real client in production:
 
@@ -182,8 +178,8 @@ register_arcjet(launch_arcjet(key=os.environ["ARCJET_KEY"]))
 
 `capture()` is one function for both client flavors. `guard()` / `flush()`
 must match the registered client: `await guard(...)` with `launch_arcjet()`,
-or `guard_sync(...)` with `launch_arcjet_sync()`. The wrong pair fail-opens
-and reports `AJ3007`.
+or `guard_sync(...)` with `launch_arcjet_sync()`. The wrong pair returns an error
+denial and reports `AJ3007`.
 
 </TabItem>
 </Tabs>

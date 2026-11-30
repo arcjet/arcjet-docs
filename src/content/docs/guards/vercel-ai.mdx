@@ -221,9 +221,8 @@ When Guard is unavailable and `onGuardError` is `"deny"`, the model receives
 ## Screen inbound text before `generateText`
 
 There is no `guardInbound`. Put prompt-injection and other inbound rules in the
-application before `generateText`. Direct `guard()` fails open, so an `ALLOW` is
-not proof the rules ran. Gate on `decision.hasFailedOpen()` when this call site
-must fail closed.
+application before `generateText`. Direct Guard calls block by default on incomplete live checks. Keep
+`decision.hasFailedOpen()` when supporting older SDKs.
 
 ```ts
 import { detectPromptInjection } from "@arcjet/guard";
@@ -413,8 +412,7 @@ For more information about input types and supported policy rules, see
 be evaluated, the wrapped function does not run.
 
 Set `onGuardError: "allow"` only when executing without a complete security
-decision is acceptable, such as a read-only lookup. Direct `guard()` still fails
-open. For more information about fail-open versus fail-closed behavior, see
+decision is acceptable, such as a read-only lookup. For more information about fail-open versus fail-closed behavior, see
 <Link.Page href="/guards/reference#availability-and-fail-behavior">Availability and fail behavior</Link.Page>.
 
 ## Correlation

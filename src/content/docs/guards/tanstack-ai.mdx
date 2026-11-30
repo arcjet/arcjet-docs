@@ -93,8 +93,7 @@ Don't use this adapter for TanStack Start HTTP `protect()`.
 | `onGuardError` | `guardMiddleware` | `"deny"` (default) or `"allow"`. |
 | `onDeny` | `guardMiddleware` | Omit for the default skip. Set `"abort"` to stop the chat run with `{ type: "abort", reason }`. |
 
-Inbound screening uses direct `guard()`, which takes `label` (not
-`action`) and fails open. See the following section.
+Inbound screening uses direct `guard()`, which takes `label`. See the following section.
 
 ## Denial payload
 
@@ -238,10 +237,8 @@ only.
 
 Direct
 `client.guard({ label, rules, ...tanstackAiContext({ context }) })`
-is the inbound pattern. Act on that decision. Direct `guard()`
-fails open, so an `ALLOW` isn't proof the rules ran. If this call
-site must fail closed, then gate inbound on
-`decision.hasFailedOpen()`. `guardMiddleware` already defaults to
+is the inbound pattern. Act on that decision. Direct Guard calls block by default on incomplete live checks. Keep
+`decision.hasFailedOpen()` when supporting older SDKs. `guardMiddleware` already defaults to
 fail closed.
 
 On `DENY`, don't call `chat()`.
@@ -546,8 +543,7 @@ instead of calling it. `onDeny: "abort"` applies to a policy
 `DENY`, not to that unavailable path.
 
 Set `onGuardError: "allow"` only when executing without a complete
-security decision is acceptable, such as a read-only lookup. Direct
-`guard()` still fails open. For more information about fail-open
+security decision is acceptable, such as a read-only lookup. For more information about fail-open
 versus fail-closed behavior, see
 <Link.Page href="/guards/reference#availability-and-fail-behavior">Availability and fail behavior</Link.Page>.
 

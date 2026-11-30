@@ -568,8 +568,7 @@ fail-closes the prompt (Claude Code v2.1.208+).
 
 A `DENY` conclusion always blocks, whatever the fail behavior is set to.
 
-The core guard call still fails open. It returns `ALLOW` and reports that it
-failed open. The wrappers that sit around an effect fail closed.
+Direct Guard calls block by default on incomplete live checks.
 
 <Tabs syncKey="language">
 <TabItem label="JavaScript / TypeScript">
@@ -590,7 +589,6 @@ Set `on_guard_error="allow"` only when you can accept running the
 action without a complete security decision. The helpers reject any
 other value.
 
-`has_failed_open()` returns `True` when the core `guard()` call failed open.
 
 </TabItem>
 </Tabs>

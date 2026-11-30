@@ -55,7 +55,7 @@ The direct client is available in JavaScript, Python, and Go.
 | Reads `ARCJET_KEY` | No | No | Yes, when `Key` is empty |
 | Process-wide registry | `registerArcjet()`, then free `guard()` | `register_arcjet()`, then free `guard()` or `guard_sync()` | None. Pass the client |
 | Rule mode | Defaults to `LIVE` | Defaults to `LIVE` | `Mode` is required. An empty `Mode` returns `ErrInvalidMode` |
-| Incomplete check | Fails open. Check `decision.hasFailedOpen()` | Fails open. Check `decision.has_failed_open()` | Fails open. Check `decision.HasFailedOpen()` |
+| Incomplete check | `DENY` with reason `ERROR` | `DENY` with reason `ERROR` | `DENY` with reason `ERROR` |
 
 ### Framework helpers
 
@@ -250,12 +250,10 @@ When Guard is unavailable and `onGuardError` is `"deny"`, the payload uses
 
 ## Denials and availability
 
-The direct client and the framework helpers answer an incomplete check
-differently.
-
-A direct `guard()` call fails open. It returns `ALLOW` with an error result, so
-`hasFailedOpen()`, `has_failed_open()`, or `HasFailedOpen()` reports `true`.
-Check it at any call site that must fail closed.
+Direct Guard calls and framework helpers block by default when a required
+live check cannot finish. Direct Guard calls return `DENY` with reason
+`ERROR`. Callers using older or custom Guard clients can also check
+`hasFailedOpen()`, `has_failed_open()`, or `HasFailedOpen()`.
 
 Every framework helper fails closed. The tool does not run, and the model
 receives the same `ArcjetDenialResult` it would receive for a policy denial,
@@ -263,7 +261,8 @@ carrying `reason: "ERROR"`, `retryable: true`, and `retryAfterSeconds: 5`, in
 that framework's envelope. Set `onGuardError: "allow"` in JavaScript,
 `on_guard_error="allow"` in Python, or `OnGuardError: arcjet.OnGuardErrorAllow`
 in Go only when running the action without a complete security decision is
-acceptable.
+acceptable. The override covers eligible availability failures. Service
+denials and known live-rule denials still block.
 
 Inbound screening is the case where `"allow"` is often the right choice,
 because failing closed on a user's first message stops the agent answering at
