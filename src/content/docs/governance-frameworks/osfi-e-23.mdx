@@ -139,6 +139,11 @@ refund above an approval limit. For examples, see
 a model is conceptually suited to its purpose is a question for your model
 development and review.
 
+The **Governance** page doesn't link a purpose to the rules that enforce it.
+The **Enforced** signal shows that a control runs on an actor, not that the
+control matches the actor's purpose, so point from each purpose to the
+policies that apply to that actor.
+
 ## Principle 2.1: Model identification and tracking
 
 This principle asks you to identify and track every model in use, and models
@@ -221,26 +226,29 @@ Principle 3.4 asks for.
 ## Inventory fields in Appendix 1
 
 Appendix 1 lists the information that an institution should track for each
-model. The following table shows which fields Arcjet records for the AI
-systems that it observes:
+model. Arcjet records describe AI systems, not models: an actor can call
+several models, and Discovery identifies a provider from its network traffic,
+not from the model used. The following table shows which fields Arcjet records
+for each AI system, so that you can link each one to the models in your own
+inventory:
 
-| Appendix 1 field                     | Arcjet record                                                                                     |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------- |
-| Model ID                             | The actor or provider ID                                                                          |
-| Model name and description of use    | The actor or provider name, and its documented purpose                                            |
-| Model risk rating                    | Not recorded                                                                                      |
-| Model owner                          | The named owner                                                                                   |
-| Model developer                      | Not recorded                                                                                      |
-| Model origin                         | Actors are applications and agents that your team runs. Discovery providers are third parties     |
-| Model version                        | Not recorded                                                                                      |
-| Date of deployment into production   | Not recorded                                                                                      |
-| Model reviewer and approver          | Not recorded                                                                                      |
-| Model dependencies and data sources  | Not recorded                                                                                      |
-| Approved uses                        | The documented purpose                                                                            |
-| Model limitations                    | Not recorded                                                                                      |
-| Date of most recent review           | The date of the last review of the governance record                                              |
-| Monitoring status                    | Whether the actor is enforced live, and by which method                                           |
-| Next review date                     | The review due date, 180 days after the last review                                               |
+| Appendix 1 field                    | Arcjet record                                                                                      |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Model ID                            | Not recorded. Use the actor or provider ID as a cross-reference to the model IDs in your inventory |
+| Model name and description of use   | The actor or provider name, and its documented purpose                                             |
+| Model risk rating                   | Not recorded                                                                                       |
+| Model owner                         | The named owner                                                                                    |
+| Model developer                     | Not recorded                                                                                       |
+| Model origin                        | Not recorded. An actor that your team runs can call a third-party model                            |
+| Model version                       | Not recorded                                                                                       |
+| Date of deployment into production  | Not recorded                                                                                       |
+| Model reviewer and approver         | Not recorded                                                                                       |
+| Model dependencies and data sources | Not recorded                                                                                       |
+| Approved uses                       | Not recorded. Use the documented purpose as context, and link your approval record                 |
+| Model limitations                   | Not recorded                                                                                       |
+| Date of most recent review          | The date of the last review of the governance record                                               |
+| Monitoring status                   | Whether the actor is enforced live, and by which method                                            |
+| Next review date                    | The review due date, 180 days after the last review                                                |
 
 The **AI systems CSV** contains these records. For how to download it, see
 [Export the evidence](#export-the-evidence). Add the fields that Arcjet
