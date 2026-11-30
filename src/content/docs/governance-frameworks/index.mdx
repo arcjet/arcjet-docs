@@ -1,6 +1,6 @@
 ---
 title: "Governance frameworks"
-description: "How Arcjet controls map to industry governance frameworks for AI applications, such as the OWASP Top 10 for LLM Applications, with the coverage level of each risk."
+description: "How Arcjet controls map to governance frameworks for AI applications, such as the OWASP Top 10 for LLM Applications and the NIST AI Risk Management Framework, with the coverage level of each item."
 prev: false
 generateMarkdownRoute: true
 ---
@@ -8,45 +8,56 @@ generateMarkdownRoute: true
 import { CardGrid } from "@astrojs/starlight/components";
 import { Link } from "@/components/link";
 
-A governance framework is a published list of risks, or of controls, that
-reviewers use to check whether a system is protected. Security teams map their
-controls to a framework so that they can show which risks a control addresses,
-which risks another tool addresses, and which risks remain open.
+An AI application has to satisfy more people than the developers who build it.
+Security reviewers, auditors, and your customers' procurement teams want to
+know which risks you've considered and how you control each one. Instead of
+writing their own questions, they usually work from a published framework. A
+framework is either a list of risks, such as the OWASP Top 10 for LLM
+Applications, or a list of requirements, such as the NIST AI Risk Management
+Framework.
 
-The pages in this section map Arcjet controls to one framework each. Every
-mapping names each risk or requirement, the Arcjet control or record that
-addresses it, and the part that stays with your own code, your team, or another
-tool.
+A framework says what to control, not how. Most of its items need several
+controls that work together: some in your code, some in your organization's
+processes, and some in tools such as Arcjet. To map a framework, you go through
+it item by item and write down which control handles each item and what's left
+over.
+
+The pages in this section do that mapping for Arcjet. Each page covers one
+framework. It explains each item in plain terms, shows the Arcjet control or
+record that addresses the item, and says what you still need to handle
+yourself.
 
 ## Coverage levels
 
-Each item in a mapping, whether a risk or a requirement, has one of the
-following coverage levels:
+Each mapping rates every item with one of three coverage levels. A level
+describes how much of the item Arcjet handles, not how important the item is.
 
-| Coverage    | Meaning                                                                                                                                                                                                                                        |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Product     | An Arcjet control enforces the control that the item describes, or Arcjet records supply the evidence that the item asks for.                                                                                                                 |
-| Partial     | Arcjet covers part of the item: the point in your application that a risk passes through, such as a prompt or a tool call, or one of the records that a requirement asks for. The rest stays with your code or your team.                      |
-| Not covered | The item is outside what Arcjet does. Your application code, your build pipeline, your organization's processes, or another tool handles it.                                                                                                 |
+| Coverage    | Meaning                                                                                                                                                       |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Product     | Arcjet handles the item. A control enforces what the item describes, or Arcjet records supply the evidence that the item asks for.                            |
+| Partial     | Arcjet handles one part of the item, such as screening the prompts that a risk passes through, or keeping one of the records that a requirement asks for. You handle the rest. |
+| Not covered | Arcjet doesn't handle the item. It belongs to your code, your build pipeline, your organization's processes, or another tool.                                  |
 
-An item marked partial isn't a gap in the Arcjet control. It means that the
-framework describes more than one control or record for that item, and Arcjet
-is one of them. Each mapping lists what remains.
+Partial is the most common rating, because most framework items ask for more
+than one control. Each mapping explains what the rest of the item needs.
 
 ## Evidence for reviewers
 
-Arcjet records each decision with its outcome, the rules that produced it, and
-each rule's mode. A decision that evaluated a remote policy also records the
-policy revision. When a reviewer asks how a risk is controlled, you can show the
-decisions that the control made, alongside the mapping. Decisions appear in the
-[Arcjet Console](https://console.arcjet.com) and through the
+A reviewer rarely accepts a mapping on its own. They want to see that the
+control ran. Arcjet records each decision that it makes: whether it allowed or
+denied the action, which rules produced that outcome, and whether each rule was
+enforcing or only observing. When the decision came from a policy that you
+manage in the Arcjet Console, the record also names the version of the policy.
+You can show these records to a reviewer from the
+[Arcjet Console](https://console.arcjet.com) or through the
 <Link.Page href="/mcp-server">Arcjet MCP server</Link.Page>.
 
-A decision record doesn't always include the values that the control read.
-Sensitive information that the SDK detects is recorded as entity types and
-positions, not the matched text, and Arcjet removes a server input that its
-sensitive information detector flags. With zero data retention, Arcjet keeps
-no input values. For what Arcjet stores and for how long, see
+A decision record doesn't always contain the data that the control inspected.
+When the SDK finds sensitive information in your process, Arcjet records which
+types it found and where, not the matching text. When Arcjet's server-side
+detector flags a value, Arcjet removes the value and keeps only the finding.
+With zero data retention, Arcjet keeps no input values at all. For what Arcjet
+stores and for how long, see
 <Link.Page href="/privacy#data-retention">Data retention</Link.Page>.
 
 ## Frameworks
@@ -55,11 +66,11 @@ no input values. For what Arcjet stores and for how long, see
   <Link.Card
     title="OWASP Top 10 for LLM Applications"
     href="/governance-frameworks/owasp-llm-top-10"
-    description="The 2026 edition, mapped risk by risk to Arcjet prompt injection detection, sensitive information detection, agent guards, and token budgets."
+    description="The ten most critical security risks in applications built on large language models, and the Arcjet control for each one."
   />
   <Link.Card
     title="NIST AI Risk Management Framework"
     href="/governance-frameworks/nist-ai-rmf"
-    description="AI RMF 1.0, mapped subcategory by subcategory to the Arcjet records that supply evidence, with the evidence export for an audit."
+    description="The US framework for managing AI risk, and the Arcjet records that supply evidence for it in an audit."
   />
 </CardGrid>

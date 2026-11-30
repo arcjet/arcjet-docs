@@ -1,246 +1,253 @@
 ---
 title: "NIST AI Risk Management Framework"
-description: "How Arcjet records map to the NIST AI Risk Management Framework (AI RMF 1.0): the eight subcategories that Arcjet supplies evidence for, the records behind each one, and how to export them for an audit."
+description: "What the NIST AI Risk Management Framework (AI RMF 1.0) asks for, which of its subcategories Arcjet records supply evidence for, and how to export that evidence for an audit."
 generateMarkdownRoute: true
 ---
 
 import { Link } from "@/components/link";
 
 The [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework)
-(AI RMF 1.0) is a voluntary US framework for managing risk in AI systems. It
-has four functions, GOVERN, MAP, MEASURE, and MANAGE, which it splits into 19
-categories and 72 subcategories, such as `GOVERN 1.6` or `MEASURE 2.4`. This
-page maps the subcategories to the Arcjet records that supply evidence for
-them, shows where each record comes from, and states what each record leaves to
-your team. For what each coverage level means, see
-<Link.Page href="/governance-frameworks#coverage-levels">Coverage levels</Link.Page>.
+(AI RMF 1.0) is a voluntary framework from the US National Institute of
+Standards and Technology for managing the risks of AI systems. Organizations
+use it to structure an AI risk program, and customers and auditors ask about it
+in security reviews. The framework has four functions. GOVERN covers policies,
+roles, and accountability. MAP covers the context of each AI system. MEASURE
+covers assessing and monitoring risk. MANAGE covers responding to risk. Each
+function is divided into categories and then into subcategories, 72 in all,
+each with an identifier such as `GOVERN 1.6`.
 
-Most of the AI RMF is organizational work: legal review, written policy,
-training, impact assessment, and model evaluation. Arcjet supplies partial
-evidence for 8 of the 72 subcategories and doesn't cover the other 64. The
-evidence page in the [Arcjet Console](https://console.arcjet.com) lists all 72
-and marks each one as supported or not covered.
+Most of the framework asks for organizational work that no software product
+can do for you: legal review, written policy, training, impact assessments, and
+evaluation of the models themselves. Arcjet supplies evidence for 8 of the 72
+subcategories, and each of those 8 is partial. Arcjet holds a record that the
+subcategory asks for, and your team supplies the rest. The **Governance** page
+in the [Arcjet Console](https://console.arcjet.com) lists all 72 subcategories
+and marks each one as supported or not covered. For what the coverage levels
+mean, see
+<Link.Page href="/governance-frameworks#coverage-levels">Coverage levels</Link.Page>.
 
 ## Where the evidence comes from
 
-Arcjet builds its evidence from records that it already holds, so the evidence
-is current on the day you export it. The records come from the following
-sources:
+Arcjet doesn't ask you to fill in a questionnaire. It builds the evidence from
+records that it already keeps while it protects your applications, so the
+evidence is current on the day that you export it. Four kinds of record feed
+it.
 
-- **Actors.** Each application or agent that reports to Arcjet through the SDK,
-  <Link.Page href="/guards">agent guards</Link.Page>, or
-  <Link.Page href="/coding-agents">coding agent hooks</Link.Page> is an actor
-  in the Console. Actors are listed on the **Actors** page of each project.
-- **Discovery.** The <Link.Page href="/shadow-ai">Discovery endpoint agent</Link.Page>
-  records which AI providers people reach from managed macOS and Windows
-  devices.
-- **Governance records.** Each actor and each Discovery provider has an owner,
-  a purpose, and a last review date. Each provider also has an allow or
-  prohibit decision. A review is due 180 days after the last one.
-- **Decision records.** Arcjet records each decision that a rule or a Guard
-  policy makes, with the rule or policy that made it.
+The first is the list of actors. An actor is an application or an agent that
+reports to Arcjet, whether through the SDK, through
+<Link.Page href="/guards">agent guards</Link.Page>, or through the
+<Link.Page href="/coding-agents">coding agent hooks</Link.Page> that coding
+agents call before each tool use. The **Actors** page of each
+project lists them.
 
-The team **Governance** page in the Console computes the evidence from these
-records and maps it to each framework. You can also read it through the
+The second is <Link.Page href="/shadow-ai">Discovery</Link.Page>. Its endpoint
+agent runs on managed macOS and Windows devices and records which AI providers
+people reach from those devices.
+
+The third is the governance record on each actor and each provider: an owner, a
+purpose, and the date of the last review. Each provider also carries a decision
+to approve or prohibit it. A review falls due 180 days after the previous one.
+
+The fourth is decision records. Arcjet records each decision that a rule or a
+Guard policy makes, together with the rule or policy that made it.
+
+The team **Governance** page combines these records into signals, such as the
+share of actors that have an owner, and maps each signal to the subcategories
+that it supports. You can read the same evidence through the
 <Link.Page href="/mcp-server">Arcjet MCP server</Link.Page>, with the
 `get-governance-evidence` and `list-governed-systems` tools.
 
 ## Coverage summary
 
-The following subcategories have Arcjet evidence on the **Governance** page.
-Each one is partial: the record answers part of the subcategory, and the stated
-limit is the part that stays with your team.
+The following table lists the eight subcategories that the **Governance** page
+supports, the record behind each one, and the part of the subcategory that the
+record doesn't show.
 
-| Subcategory                                                    | Arcjet evidence                                                              | Stated limit                                                       | Coverage |
+| Subcategory                                                    | Arcjet evidence                                                              | What the record doesn't show                                       | Coverage |
 | -------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------ | -------- |
-| [GOVERN 1.5](#govern-15-ongoing-monitoring-and-periodic-review) | A current review on each actor and provider                                  | Reviews of each record, not of the risk management process         | Partial  |
-| [GOVERN 1.6](#govern-16-ai-system-inventory)                    | Actors and Discovery providers, with device coverage                         | Only the AI systems that Arcjet observes                           | Partial  |
-| [GOVERN 1.7](#govern-17-safe-decommissioning)                   | Retired actors, with the date each was deleted                               | Actors only, and when each was deleted, not how it was phased out  | Partial  |
-| [GOVERN 2.1](#govern-21-roles-and-responsibilities)             | A named owner on each actor and provider                                     | A named owner, not the lines of communication between roles        | Partial  |
-| [GOVERN 6.1](#govern-61-third-party-ai-risk)                    | An allow or prohibit decision per provider, and uses after a prohibition     | Intellectual property risk                                         | Partial  |
-| [MAP 1.1](#map-11-intended-purpose)                             | A documented purpose on each actor and provider                              | The purpose only, not context-specific laws, norms, or impacts     | Partial  |
-| [MEASURE 2.4](#measure-24-behavior-monitored-in-production)     | Whether each actor is enforced live, and by which method                     | Enforcement coverage, not model performance                        | Partial  |
-| [MANAGE 2.4](#manage-24-disengage-or-deactivate)                | Retired actors, and counts of observed uses after prohibition                | Records of retirement and continued use, not proof that a system stopped | Partial  |
+| [GOVERN 1.5](#govern-15-ongoing-monitoring-and-periodic-review) | A current review on each actor and provider                                  | A review of the risk management process itself                     | Partial  |
+| [GOVERN 1.6](#govern-16-ai-system-inventory)                    | Actors and Discovery providers, with device coverage                         | AI systems that Arcjet doesn't observe                             | Partial  |
+| [GOVERN 1.7](#govern-17-safe-decommissioning)                   | Retired actors, with the date each was deleted                               | How an actor was phased out, or systems other than actors          | Partial  |
+| [GOVERN 2.1](#govern-21-roles-and-responsibilities)             | A named owner on each actor and provider                                     | Lines of communication between roles                               | Partial  |
+| [GOVERN 6.1](#govern-61-third-party-ai-risk)                    | An approve or prohibit decision per provider, and uses after a prohibition   | Intellectual property risk                                         | Partial  |
+| [MAP 1.1](#map-11-intended-purpose)                             | A documented purpose on each actor and provider                              | Context-specific laws, norms, or impacts                           | Partial  |
+| [MEASURE 2.4](#measure-24-behavior-monitored-in-production)     | Whether each actor is enforced live, and by which method                     | How well the model performs                                        | Partial  |
+| [MANAGE 2.4](#manage-24-disengage-or-deactivate)                | Retired actors, and counts of observed uses after prohibition                | Proof that a system stopped                                        | Partial  |
 
-Other Arcjet controls produce records that support four more subcategories
-without answering them on their own, so the **Governance** page doesn't count
-them. For those subcategories, see
-[Supporting records](#supporting-records).
+Four more subcategories have supporting Arcjet records that the **Governance**
+page doesn't count. For those, see [Supporting records](#supporting-records).
 
 ## GOVERN
 
-GOVERN sets the policies, roles, and accountability that the other three
-functions depend on. Most of it is organizational. Arcjet supplies evidence for
-the inventory, ownership, review, decommissioning, and third-party
-subcategories.
+GOVERN is about the organization: the policies, roles, and accountability that
+the other three functions depend on. Most of its subcategories ask for
+decisions and documents that only your organization can produce. Arcjet
+supplies evidence for five of them: periodic review, the inventory,
+decommissioning, ownership, and third-party AI.
 
 ### GOVERN 1.5: Ongoing monitoring and periodic review
 
-**Coverage:** Partial
+This subcategory asks you to review your AI risk management regularly. Arcjet
+supports the part that concerns individual systems. It records when each actor
+and each provider was last reviewed, and it treats a review as overdue after
+180 days. On the **Governance** page, the **Review current** signal shows the
+share of records with a current review and lists each record that's overdue or
+that nobody has reviewed yet.
 
-Arcjet records the last review of each actor and each provider, and marks a
-review as overdue 180 days after it. The **Review current** signal on the
-**Governance** page is the share of records with a current review, and its
-gaps name each record that's overdue or never reviewed.
-
-To record a review of an actor, open the actor's **Settings** and, in the
+To record a review of an actor, open the actor's **Settings**, and then in the
 **Governance** section, click **Mark reviewed**. To record a review of a
 provider, open the provider in **Discovery**, click **Manage governance**, and
 then click **Mark reviewed**.
 
-NIST frames this subcategory around reviewing the risk management process
-itself. A review of each AI system's record is part of that. The review of the
-process stays with your team.
+NIST frames this subcategory around the risk management process as a whole.
+A review of each system's record is one input to that review, not a substitute
+for it.
 
 ### GOVERN 1.6: AI system inventory
 
-**Coverage:** Partial
+This subcategory asks for an inventory of your AI systems. Arcjet's inventory
+contains every live actor and every AI provider that Discovery has seen, across
+the standard projects in your team. The **AI systems** signal counts them. An
+inventory is only as good as its coverage, so the **Discovery coverage** signal
+shows the share of enrolled devices that report as expected. A gap in coverage
+is visible instead of hidden.
 
-The inventory is every live actor and every provider that Discovery has seen,
-across the standard projects in your team. The **AI systems** signal counts
-them, and the **Discovery coverage** signal is the share of enrolled devices
-that report as expected, so a gap in the inventory is visible.
-
-The inventory includes only the AI systems that Arcjet observes. A system that
-never reports to Arcjet, or AI used only on a device without the Discovery
-agent, isn't in it. To widen coverage, add the SDK or a guard to each
+The inventory contains only what Arcjet can see. An application that never
+calls Arcjet doesn't appear, and neither does AI that people use on a device
+without the Discovery agent. To widen coverage, add the SDK or a guard to each
 application that calls a model, install the hooks on each coding agent, and
 enroll devices in Discovery. For the endpoint agent, see
 <Link.Page href="/shadow-ai/deploy">Deploy the endpoint agent</Link.Page>.
 
 ### GOVERN 1.7: Safe decommissioning
 
-**Coverage:** Partial
+This subcategory asks you to retire AI systems safely. When you delete an
+actor, Arcjet keeps its record and marks it as retired, with the date of the
+deletion. The **Retired actors** signal counts them, and the AI systems export
+lists each one with its deletion date. Your team's audit log shows who deleted
+it.
 
-When you delete an actor, Arcjet keeps its record and shows it as retired,
-with the date it was deleted. The **Retired actors** signal counts them, and
-the AI systems export lists each one with its deletion date. The person who
-deleted an actor is in your team's audit log.
-
-The record shows when an actor was retired, not how it was phased out. Your
-decommissioning plan, such as revoking the model provider credentials that the
-application used, stays with your team.
+The record shows when a system was retired, not how. Your decommissioning
+plan, including revoking the model provider credentials that the application
+used, is what shows that the retirement was safe.
 
 ### GOVERN 2.1: Roles and responsibilities
 
-**Coverage:** Partial
+This subcategory asks you to document who is responsible for each AI system.
+In Arcjet, each actor and each provider has a named owner, who must be a member
+of your team. The **Owner assigned** signal shows the share of records with an
+owner and lists each record without one. When an owner leaves your team, Arcjet
+clears them as owner, so the evidence never names someone who has left.
 
-Each actor and each provider has a named owner, who is a member of your team.
-The **Owner assigned** signal is the share of records with an owner, and its
-gaps name each record without one. When an owner leaves your team, Arcjet
-clears them as owner, so the evidence never names someone who has gone.
+To assign an owner to an actor, open the actor's **Settings**, and then in the
+**Governance** section, select an **Owner**. To assign an owner to a provider,
+open the provider in **Discovery**, click **Manage governance**, and then
+select an **Owner**.
 
-To assign an owner to an actor, open the actor's **Settings** and select an
-**Owner** in the **Governance** section. To assign an owner to a provider, open
-the provider in **Discovery**, click **Manage governance**, and select an
-**Owner**. Only team administrators can change an owner. After each change is
-saved, Arcjet sends it to your team's audit log. Delivery is best effort, so
-treat the evidence export as the authoritative record of the current state.
-
-A named owner is one part of this subcategory. Lines of communication between
-roles stay with your team.
+Only team administrators can change an owner. After each change is saved,
+Arcjet sends it to your team's audit log. Delivery is best effort, so treat the
+evidence export as the authoritative record of who owns what. The subcategory
+also asks how the people in these roles communicate, which a named owner
+doesn't show.
 
 ### GOVERN 6.1: Third-party AI risk
 
-**Coverage:** Partial
+This subcategory asks for policies on third-party AI, such as which model
+providers people may use. For each provider that Discovery has seen, you record
+a decision to approve or prohibit it. The **Providers decided** signal shows
+the share of providers with a decision.
 
-Each model provider that Discovery has seen takes an
-allow or prohibit decision. The **Providers decided** signal is the share of
-providers with a decision. Arcjet counts each observation of a prohibited
-provider at or after the decision as a use after prohibition, and reports the
-count in the **Uses after prohibition** signal. Discovery attributes a use to a
-person when an administrator has mapped the local account on the device to
-that person. A use from a shared, system, or unmapped account is counted
-without a person. For how Discovery attributes activity, see
+A decision is useful only if you can see whether people follow it. Arcjet
+counts each time that Discovery observes a prohibited provider on or after the
+date of the decision, and reports the total in the **Uses after prohibition**
+signal. Discovery can name the person behind a use only when an administrator
+has mapped the local account on that device to a person. Uses from shared,
+system, or unmapped accounts are counted without a name. For how Discovery
+attributes activity, see
 <Link.Page href="/shadow-ai/data-collected">What Discovery collects</Link.Page>.
 
-To decide on a provider, open it in **Discovery**, click
-**Manage governance**, and select **Approved** or **Prohibited** as the
+To record a decision, open the provider in **Discovery**, click
+**Manage governance**, and then select **Approved** or **Prohibited** as the
 **Decision**.
 
-Decisions cover the provider, not the terms on which you use it. Intellectual
-property risk, such as rights in a model's training data or outputs, stays with
-your team.
+A decision covers whether people may use a provider, not the terms of that use.
+Intellectual property risk, such as the rights in a model's training data or in
+its output, needs your own review.
 
 ## MAP
 
-MAP establishes the context of each AI system: what it's for, who it affects,
-and what its components are. Arcjet supplies evidence for the documented
-purpose.
+MAP establishes the context of each AI system: what it's for, whom it affects,
+and what it's built from. Arcjet supplies evidence for one of its
+subcategories, the documented purpose.
 
 ### MAP 1.1: Intended purpose
 
-**Coverage:** Partial
-
-Each actor and each provider has a documented purpose, written as free text.
-The **Purpose documented** signal is the share of records with a purpose.
+This subcategory asks you to document what each AI system is for. Each actor
+and each provider in Arcjet has a purpose, written in your own words. The
+**Purpose documented** signal shows the share of records that have one.
 
 To document a purpose, enter it in the **Purpose** field in the actor's
-**Governance** settings, or in the **Manage governance** dialog of a provider.
+**Governance** settings, or in the **Manage governance** dialog for a provider.
 
-This subcategory also asks for the context-specific laws, norms, expectations,
-and impacts of the system. That context stays with your team.
+The subcategory also asks for the laws, norms, expectations, and impacts that
+are specific to the system's context. A purpose statement doesn't cover those.
 
 ## MEASURE
 
-MEASURE assesses and monitors risk. Most of it is model evaluation: validity,
-safety, fairness, and explainability. Arcjet supplies evidence for production
-monitoring.
+MEASURE assesses and monitors risk. Most of it is evaluation of the model
+itself, such as its validity, safety, fairness, and explainability, which
+belongs in your evaluation tooling. Arcjet supplies evidence for one of its
+subcategories, monitoring in production.
 
 ### MEASURE 2.4: Behavior monitored in production
 
-**Coverage:** Partial
-
-The **Enforced** signal is the share of live actors that Arcjet enforces in
-production, broken down by method:
+This subcategory asks you to monitor how AI systems behave in production. The
+**Enforced** signal shows the share of live actors that Arcjet enforces, and
+how. An actor counts as enforced when it has any of the following:
 
 - A published <Link.Page href="/guards/remote-policies">Guard policy</Link.Page>.
-- Rules configured in the Console, as <Link.Page href="/remote-rules">remote rules</Link.Page>.
+- Rules configured in the Console, called <Link.Page href="/remote-rules">remote rules</Link.Page>.
 - `protect()` or `guard()` rules in your code that Arcjet saw run in the last
   30 days.
 
-An actor with none of these is listed as not enforced. To enforce an actor,
-add a rule or a guard to it. For agents, see
+An actor with none of these is listed as not enforced. To enforce it, add a
+rule or a guard. For agents, start with the
 <Link.Page href="/guards/quick-start">Agent guards quick start</Link.Page>.
 
-The signal measures whether monitoring is in place. Model performance, such as
-accuracy or drift in a model's output, stays with your evaluation tooling.
+The signal shows that monitoring is in place. It doesn't measure how well the
+model performs, such as its accuracy or changes in its output over time.
 
 ## MANAGE
 
-MANAGE prioritizes and responds to risk. Most of it is risk treatment
-decisions. Arcjet supplies evidence for the ability to disengage or deactivate
-a system.
+MANAGE prioritizes risks and responds to them. Most of it is risk treatment
+decisions that your organization makes. Arcjet supplies evidence for one of its
+subcategories, the ability to disengage or deactivate a system.
 
 ### MANAGE 2.4: Disengage or deactivate
 
-**Coverage:** Partial
-
-The **Governance** page evidences this subcategory with retired actors and
-uses after prohibition. A deny rule is the Arcjet control that stops an AI
-system acting, but the page doesn't count it. Publish a deny rule in a Guard policy or a coding agent policy, and Arcjet stops the
-matching action before it runs, and records the decision. You can change a
-policy in the Console without a deployment. For examples, see
+This subcategory asks whether you can stop an AI system that misbehaves. The
+Arcjet control that does that is a deny rule. When you publish a deny rule in a
+Guard policy or a coding agent policy, Arcjet stops each matching action before
+it runs and records the decision. Policies live in the Console, so you can
+change one without deploying code. For examples, see
 <Link.Page href="/guards/policy-examples">Policy examples</Link.Page> and
 <Link.Page href="/coding-agents/policies">Coding agent policies</Link.Page>.
 
-Neither of the records that the **Governance** page counts shows that a system
-stopped:
-
-- **A retired actor.** Deleting an actor deletes its Arcjet keys, so the
-  application can no longer call Arcjet with them, and lists the actor as
-  retired. It doesn't revoke the model provider credentials that the
-  application uses. Revoke those as part of your decommissioning.
-- **Uses after prohibition.** Prohibiting a provider records your decision, and
-  Arcjet counts each use of the provider after it, so the owner can follow up.
-  A count above zero is evidence that use continued. To stop people reaching a
-  provider, block it in your network or device management.
+The **Governance** page doesn't count deny rules. It evidences this
+subcategory with two other records, and neither one shows that a system
+stopped. A retired actor shows that you deleted the actor, which also deletes
+its Arcjet keys, so the application can no longer call Arcjet with them.
+Deleting an actor doesn't revoke the model provider credentials that the
+application uses, so revoke those as part of decommissioning. The
+**Uses after prohibition** count shows whether people kept using a prohibited
+provider, and a count above zero is evidence that they did. To stop people
+reaching a provider, block it in your network or device management.
 
 ## Supporting records
 
-The following subcategories ask for more than an Arcjet record can show, so the
-**Governance** page marks them as not covered. The Arcjet records listed for
-each one are evidence that you can cite alongside your own:
+Four more subcategories ask for more than an Arcjet record can show on its own,
+so the **Governance** page marks them as not covered. Arcjet still produces
+records that you can cite for them, alongside your own evidence:
 
 | Subcategory  | What it asks for                         | Supporting Arcjet records                                                                                                                                                                             |
 | ------------ | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -249,56 +256,45 @@ each one are evidence that you can cite alongside your own:
 | MEASURE 2.10 | Privacy risk examined                    | <Link.Page href="/sensitive-info">Sensitive information</Link.Page> findings, by entity type                                                                                                         |
 | MANAGE 4.1   | Post-deployment monitoring               | Decision records and <Link.Page href="/guards/capture">capture events</Link.Page>, stored for 30 days by default, or for longer where an Enterprise plan includes custom retention. For storage periods, see <Link.Page href="/privacy#data-retention">Data retention</Link.Page> |
 
-For how these controls map to the security risks in LLM applications, see
+For how these controls address the security risks of LLM applications, see
 <Link.Page href="/governance-frameworks/owasp-llm-top-10">OWASP Top 10 for LLM Applications</Link.Page>.
 
 ## Not covered
 
-The **Governance** page marks the other 64 subcategories as not covered. They
-fall into the following groups:
+The remaining 64 subcategories ask for organizational decisions, documents, or
+model evaluation that Arcjet doesn't produce. The following table groups them
+by function:
 
-- **Organizational GOVERN work.** Legal and regulatory requirements
-  (`GOVERN 1.1`), written policy and process (`GOVERN 1.2` to `GOVERN 1.4`),
-  training and executive accountability (`GOVERN 2.2`, `GOVERN 2.3`), team
-  diversity and human-AI roles (`GOVERN 3.x`), culture (`GOVERN 4.x`),
-  external feedback (`GOVERN 5.x`), and contingency plans for third-party
-  failures (`GOVERN 6.2`).
-- **Context and impact work in MAP.** Mission, business value, risk tolerance,
-  and requirements (`MAP 1.2` to `MAP 1.6`), categorization (`MAP 2.x`),
-  benefits, costs, and human oversight (`MAP 3.x`), component risks
-  (`MAP 4.1`), and impact assessment (`MAP 5.x`).
-- **Model evaluation in MEASURE.** Metrics and independent assessment
-  (`MEASURE 1.x`), every evaluation in `MEASURE 2.x` except `MEASURE 2.4`,
-  tracking of emergent and hard-to-measure risks (`MEASURE 3.x`), and
-  validation of measurement (`MEASURE 4.x`).
-- **Risk treatment in MANAGE.** Whether a system proceeds (`MANAGE 1.1`), risk
-  prioritization and residual risk (`MANAGE 1.2` to `MANAGE 1.4`), resources
-  and unknown risks (`MANAGE 2.1` to `MANAGE 2.3`), third-party monitoring
-  (`MANAGE 3.x`), and improvement and incident communication (`MANAGE 4.2`,
-  `MANAGE 4.3`).
+| Function | Subcategories                                                                                                                   | What they ask for                                                                                                                                  |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GOVERN   | `GOVERN 1.1` to `GOVERN 1.4`, `GOVERN 2.2`, `GOVERN 2.3`, `GOVERN 3.x`, `GOVERN 4.x`, `GOVERN 5.x`, `GOVERN 6.2`                | Legal requirements, written policy, training, executive accountability, team diversity, culture, external feedback, and third-party contingency plans |
+| MAP      | `MAP 1.2` to `MAP 1.6`, `MAP 2.x`, `MAP 3.x`, `MAP 4.1`, `MAP 5.x`                                                              | Mission, business value, risk tolerance, requirements, categorization, benefits and costs, human oversight, component risks, and impact assessment |
+| MEASURE  | `MEASURE 1.x`, every `MEASURE 2.x` subcategory except `MEASURE 2.4`, `MEASURE 3.x`, `MEASURE 4.x`                               | Metrics, independent assessment, model evaluation, emerging risks, and validation of the measurements themselves                                    |
+| MANAGE   | `MANAGE 1.x`, `MANAGE 2.1` to `MANAGE 2.3`, `MANAGE 3.x`, `MANAGE 4.2`, `MANAGE 4.3`                                            | Whether a system proceeds, risk prioritization, residual risk, resources, unknown risks, third-party monitoring, improvement, and incident communication |
 
 ## Export the evidence
 
-The **Governance** page computes the evidence as of the moment you open it, so
-an export is your point-in-time record. To export the evidence for an audit,
-do the following:
+The **Governance** page computes the evidence when you open it, and it can't
+show the state on a past date. An export is your record of the evidence on the
+day that you took it. To export the evidence for an audit, do the following:
 
 1. In the [Arcjet Console](https://console.arcjet.com), open your team and
    click **Governance**.
 2. Select **NIST AI Risk Management Framework** as the framework, if it isn't
    already selected.
-3. Download the files you need:
+3. Download the files that you need:
    - **Requirements CSV**: each subcategory with its coverage and signal
      values.
    - **AI systems CSV**: each live actor, provider, and retired actor, with its
      owner, purpose, review state, decision, uses after prohibition, and
      deletion date.
-   - **JSON**: the whole response, including the gaps behind each signal.
+   - **JSON**: the whole response, including the records behind each signal's
+     gaps.
 4. Store the files with your other audit evidence, or upload them to your
    governance, risk, and compliance (GRC) tool.
 
-The evidence rolls up every standard project in your team. Temporary projects
-aren't included.
+The evidence covers every standard project in your team. It doesn't include
+temporary projects.
 
 ## Related
 
