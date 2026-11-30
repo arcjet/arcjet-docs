@@ -1,0 +1,284 @@
+---
+title: "OSFI Guideline E-23"
+description: "What Canada's OSFI Guideline E-23 on model risk management asks of federally regulated financial institutions, which of its principles Arcjet records support for AI models and agents, and how Arcjet records fill its model inventory fields."
+generateMarkdownRoute: true
+---
+
+import { Link } from "@/components/link";
+
+[Guideline E-23 – Model Risk Management](https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/guideline-e-23-model-risk-management-2027)
+is the guideline from Canada's Office of the Superintendent of Financial
+Institutions (OSFI) on how federally regulated financial institutions manage
+the risk of their models. OSFI published the final version on September 11,
+2025, and it takes effect on May 1, 2027. It applies to banks, insurers, and
+trust and loan companies, including foreign bank and insurance branches.
+
+E-23 defines a model broadly: any application of theoretical, empirical, or
+judgmental assumptions or statistical techniques that turns input data into
+results, and it names AI and machine learning methods explicitly. A credit
+scoring model is a model under E-23, and so is an AI agent that drafts
+customer responses or a large language model (LLM) that a team uses to
+summarize documents. Models from vendors and other third parties are in scope
+as well as models that you build.
+
+The guideline is principles-based. It sets three outcomes: model risk is
+understood and managed across the enterprise, it's managed with a risk-based
+approach, and governance covers each model's whole lifecycle, from design
+through review, deployment, and monitoring to decommissioning. Twelve
+principles support those outcomes, and Appendix 1 lists the information that
+an institution should track for each model. The guideline applies in
+proportion to an institution's size, complexity, and risk profile, and to the
+risk of each model.
+
+## How Arcjet relates to E-23
+
+Arcjet doesn't develop, validate, or rate models. It protects the applications
+and agents that use them, and it keeps records about those systems while it
+does so. In Arcjet, each application or agent that reports to Arcjet is an
+actor, and each AI provider that people reach from managed devices is a
+Discovery provider. For an institution that uses AI models, those records
+answer part of what E-23 asks: which AI systems are in use, who owns each one,
+what each is for, whether controls monitor it in production, and when each was
+retired.
+
+Most of E-23 is model risk management work that no runtime product does for
+you: risk ratings, development standards, independent validation, and approval.
+Arcjet covers part of five principles and supplies supporting records for
+three more. For what each coverage level means, see
+<Link.Page href="/governance-frameworks#coverage-levels">Coverage levels</Link.Page>.
+
+The **Governance** page in the
+[Arcjet Console](https://console.arcjet.com) lists all twelve principles and
+marks each one as supported or not covered. It builds its evidence from the
+records that Arcjet already keeps while it protects your applications, and
+these are the same records that it maps to every framework. For where they
+come from, see
+<Link.Page href="/governance-frameworks/nist-ai-rmf#where-the-evidence-comes-from">Where the evidence comes from</Link.Page>.
+
+## Coverage summary
+
+The following table rates each E-23 principle. A principle that Arcjet
+supports in part names the record behind it. For supporting records, see
+[Supporting records](#supporting-records).
+
+| Principle                                                          | What it asks for                                           | Arcjet records                                                            | Coverage    |
+| ------------------------------------------------------------------ | ---------------------------------------------------------- | ------------------------------------------------------------------------- | ----------- |
+| [1.1](#principle-11-governance-structure)                          | Reporting structures and resourcing for model governance   | A named owner on each actor and provider                                  | Partial     |
+| [1.2](#principle-12-the-framework-and-third-party-models)          | A framework aligned to risk appetite, covering third-party models | An approve or prohibit decision on each AI provider, and uses after a prohibition | Partial     |
+| [1.3](#principle-13-models-fit-for-their-purpose)                  | Models appropriate for their business purposes             | A documented purpose on each record, and enforcement in production        | Partial     |
+| [2.1](#principle-21-model-identification-and-tracking)             | Identify and track all models, including decommissioned ones | Actors and Discovery providers, retired actors, and device coverage    | Partial     |
+| 2.2                                                                | A model risk rating approach                               | None                                                                      | Not covered |
+| 2.3                                                                | Governance proportional to each model's risk               | None                                                                      | Not covered |
+| 3.1                                                                | Policies, procedures, and controls across the lifecycle    | Supporting records only                                                   | Not covered |
+| 3.2                                                                | Data suitable for the intended use                         | Supporting records only                                                   | Not covered |
+| 3.3                                                                | Development standards for performance and documentation    | None                                                                      | Not covered |
+| 3.4                                                                | Independent review of soundness and performance            | None                                                                      | Not covered |
+| 3.5                                                                | Deployment with quality and change control                 | Supporting records only                                                   | Not covered |
+| [3.6](#principle-36-monitoring-and-decommissioning)                | Standards for monitoring and decommissioning               | Decision records, enforcement status, and retired actors                  | Partial     |
+
+## Principle 1.1: Governance structure
+
+This principle asks senior management to set up reporting structures and
+resources for model governance, with defined roles and accountabilities. E-23
+names several roles, including the model owner, who coordinates a model's
+development, deployment, and monitoring.
+
+Arcjet supports the accountability part for AI systems. You can give each
+actor and each provider a named owner, who must be a member of your team. The
+**Owner assigned** signal on the **Governance** page shows the share of
+records with an owner and lists each record without one. When an owner leaves
+your team, Arcjet clears them as owner, so your records never name someone who
+has left.
+
+To assign an owner to an actor, open the actor's **Settings**, and then in the
+**Governance** section, select an **Owner**. To assign an owner to a provider,
+open the provider in **Discovery**, click **Manage governance**, and then
+select an **Owner**. Only team administrators can change an owner. After each
+change is saved, Arcjet sends it to your team's audit log.
+
+An owner in Arcjet corresponds to E-23's model owner. The other roles, such as
+the model developer, reviewer, and approver, and the reporting structures and
+resourcing around them, need your own governance records.
+
+## Principle 1.2: The framework and third-party models
+
+This principle asks for a model risk management framework that aligns model
+use with your strategy and risk appetite. It includes models and data from
+third parties, managed under OSFI's Guideline B-10 on third-party risk
+management.
+
+Arcjet supports the third-party part for AI providers. For each provider that
+Discovery has seen, you record a decision to approve or prohibit it, and the
+**Providers decided** signal shows the share of providers with a decision.
+Arcjet counts each observation of a prohibited provider on or after the date
+of the decision and reports the total in the **Uses after prohibition**
+signal, so you can see whether people follow the decision. A prohibited
+provider is detected and counted, not blocked.
+
+To record a decision, open the provider in **Discovery**, click
+**Manage governance**, and then select **Approved** or **Prohibited** as the
+**Decision**. The framework itself, your risk appetite, and your third-party
+due diligence under B-10 need your own records.
+
+## Principle 1.3: Models fit for their purpose
+
+This principle asks that models are appropriate for the business purposes they
+serve. Arcjet supports two parts of that for AI systems.
+
+The first is the documented purpose. You can give each actor and each provider
+a purpose, written in your own words, and the **Purpose documented** signal
+shows the share of records that have one. To document a purpose, enter it in
+the **Purpose** field in the actor's **Governance** settings, or in the
+**Manage governance** dialog for a provider.
+
+The second is keeping use within that purpose. An agent guard checks each
+action that an AI agent takes against a policy before the action runs, so a
+policy can stop an agent doing something outside its purpose, such as issuing a
+refund above an approval limit. For examples, see
+<Link.Page href="/guards/policy-examples">Policy examples</Link.Page>. Whether
+a model is conceptually suited to its purpose is a question for your model
+development and review.
+
+The **Governance** page doesn't link a purpose to the rules that enforce it.
+The **Enforced** signal shows that a control runs on an actor, not that the
+control matches the actor's purpose, so point from each purpose to the
+policies that apply to that actor.
+
+## Principle 2.1: Model identification and tracking
+
+This principle asks you to identify and track every model in use, and models
+recently decommissioned, in an inventory that's accurate, current, and
+controlled. Arcjet supplies the inventory for the AI systems it observes: every
+live actor, every AI provider that Discovery has seen, and every retired actor
+with the date it was deleted. The **AI systems** signal counts the live
+actors and providers, the **Retired actors** signal counts the retired ones,
+and the **Discovery coverage** signal shows the share of enrolled devices that
+report as expected, so a gap in the inventory is visible.
+
+The inventory contains only what Arcjet can see. An application that never
+calls Arcjet doesn't appear, and neither does AI that people use on a device
+without the Discovery agent, or a model that runs without any Arcjet
+integration, such as a traditional credit model. To widen coverage, add the
+SDK or a guard to each application that uses a model, install the hooks on each
+coding agent, and enroll devices in Discovery. For the endpoint agent, see
+<Link.Page href="/shadow-ai/deploy">Deploy the endpoint agent</Link.Page>.
+
+For how Arcjet records fill the fields that Appendix 1 lists, see
+[Inventory fields in Appendix 1](#inventory-fields-in-appendix-1).
+
+## Principle 3.6: Monitoring and decommissioning
+
+This principle asks for standards for monitoring each model in production and
+for decommissioning it. E-23's monitoring covers performance, usage, input
+data, and external dependencies, and for AI it names autonomous decisions and
+drift.
+
+Arcjet supports the usage and input monitoring for AI systems that it
+protects. It records each decision that a rule or a policy makes, so you can
+see how each AI system is used and what it was stopped from doing. Its
+detectors screen the text that reaches a model for
+<Link.Page href="/prompt-injection">prompt injection</Link.Page> and
+<Link.Page href="/sensitive-info">sensitive information</Link.Page>. The
+**Enforced** signal shows the share of live actors that Arcjet monitors in
+production, and how: through a published Guard policy, through rules
+configured in the Console, or through rules in your code that Arcjet saw run
+in the last 30 days.
+
+For decommissioning, when you delete an actor, Arcjet keeps its record and
+marks it as retired, with the date of the deletion, and the **Retired actors**
+signal counts it. Deleting an actor deletes
+its Arcjet keys, but it doesn't revoke the model provider credentials that the
+application uses, so revoke those as part of decommissioning. Your team's
+audit log shows who deleted it.
+
+Performance monitoring, such as accuracy and drift in a model's output, and
+the thresholds and escalation that E-23 asks for, need your own monitoring
+tools.
+
+## Supporting records
+
+Three principles ask for more than an Arcjet record can show, so this page
+rates them as not covered. Arcjet still produces records that you can cite for
+them, alongside your own evidence:
+
+| Principle | What it asks for                                        | Supporting Arcjet records                                                                                                                                                                                                       |
+| --------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 3.1       | Policies, procedures, and controls across the lifecycle | Agent guard policies, which enforce controls on each AI agent action, with <Link.Page href="/guards/authoring#dry-run-and-live-rules">dry run</Link.Page> before a rule goes live                                         |
+| 3.2       | Data suitable for the intended use                      | <Link.Page href="/sensitive-info">Sensitive information</Link.Page> findings, which show which types of personal data and secrets reached each system                                                                         |
+| 3.5       | Deployment with quality and change control              | A new <Link.Page href="/guards/authoring#edit-a-policy">Guard policy</Link.Page> revision for each saved change, with the change in your team's audit log, and <Link.Page href="/guards/authoring#a-live-rule-needs-a-test">stored tests</Link.Page> for live rules decided by an expression |
+
+## Not covered
+
+Four principles ask for model risk management work that Arcjet doesn't do:
+
+| Principle | What it asks for                                                                                       |
+| --------- | ------------------------------------------------------------------------------------------------------ |
+| 2.2       | A model risk rating approach, based on quantitative and qualitative criteria                           |
+| 2.3       | Governance whose scope and intensity match each model's risk rating                                     |
+| 3.3       | Development standards for performance, explainability, and documentation                              |
+| 3.4       | Independent review of each model's conceptual soundness and performance, before approval and periodically |
+
+Arcjet's review record isn't an E-23 model review. **Mark reviewed** records
+that someone reviewed the governance record of an actor or provider. It
+doesn't show the independent assessment of soundness and performance that
+Principle 3.4 asks for.
+
+## Inventory fields in Appendix 1
+
+Appendix 1 lists the information that an institution should track for each
+model. Arcjet records describe AI systems, not models: an actor can call
+several models, and Discovery identifies a provider from its network traffic,
+not from the model used. The following table shows which fields Arcjet records
+for each AI system, so that you can link each one to the models in your own
+inventory:
+
+| Appendix 1 field                    | Arcjet record                                                                                      |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Model ID                            | Not recorded. Use the actor or provider ID as a cross-reference to the model IDs in your inventory |
+| Model name and description of use   | The actor or provider name, and its documented purpose                                             |
+| Model risk rating                   | Not recorded                                                                                       |
+| Model owner                         | The named owner                                                                                    |
+| Model developer                     | Not recorded                                                                                       |
+| Model origin                        | Not recorded. An actor that your team runs can call a third-party model                            |
+| Model version                       | Not recorded                                                                                       |
+| Date of deployment into production  | Not recorded                                                                                       |
+| Model reviewer and approver         | Not recorded                                                                                       |
+| Model dependencies and data sources | Not recorded                                                                                       |
+| Approved uses                       | Not recorded. Use the documented purpose as context, and link your approval record                 |
+| Model limitations                   | Not recorded                                                                                       |
+| Date of most recent review          | The date of the last review of the governance record                                               |
+| Monitoring status                   | Whether the actor is enforced live, and by which method                                            |
+| Next review date                    | The review due date, 180 days after the last review                                                |
+
+The **AI systems CSV** contains these records. For how to download it, see
+[Export the evidence](#export-the-evidence). Add the fields that Arcjet
+doesn't record from your own model risk management records.
+
+## Export the evidence
+
+The **Governance** page computes the evidence when you open it, and it can't
+show the state on a past date. An export is your record of the evidence on the
+day that you took it. To export the evidence, do the following:
+
+1. In the [Arcjet Console](https://console.arcjet.com), open your team and
+   click **Governance**.
+2. Select **OSFI Guideline E-23** as the framework.
+3. Download the files that you need:
+   - **Requirements CSV**: each principle with its coverage and signal values.
+   - **AI systems CSV**: each live actor, provider, and retired actor, with its
+     owner, purpose, review state, decision, uses after prohibition, and
+     deletion date.
+   - **JSON**: the whole response, including the records behind each signal's
+     gaps.
+4. Add the files to your model inventory, or upload them to your governance,
+   risk, and compliance (GRC) tool.
+
+The evidence covers every standard project in your team. It doesn't include
+temporary projects.
+
+## Related
+
+- <Link.Page href="/governance-frameworks">Governance frameworks</Link.Page>
+- <Link.Page href="/governance-frameworks/nist-ai-rmf">NIST AI Risk Management Framework</Link.Page>
+- <Link.Page href="/governance-frameworks/iso-42001">ISO/IEC 42001</Link.Page>
+- <Link.Page href="/shadow-ai">Shadow AI discovery</Link.Page>

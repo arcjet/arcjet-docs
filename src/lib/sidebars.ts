@@ -555,6 +555,10 @@ export const main = [
         label: "ISO/IEC 42001",
         link: "/governance-frameworks/iso-42001",
       },
+      {
+        label: "OSFI E-23",
+        link: "/governance-frameworks/osfi-e-23",
+      },
     ],
   },
   {
