@@ -551,6 +551,10 @@ export const main = [
         label: "NIST AI RMF",
         link: "/governance-frameworks/nist-ai-rmf",
       },
+      {
+        label: "ISO/IEC 42001",
+        link: "/governance-frameworks/iso-42001",
+      },
     ],
   },
   {
