@@ -58,9 +58,9 @@ limit is the part that stays with your team.
 | [GOVERN 1.7](#govern-17-safe-decommissioning)                   | Retired actors, with the date each was deleted                               | Actors only, and when each was deleted, not how it was phased out  | Partial  |
 | [GOVERN 2.1](#govern-21-roles-and-responsibilities)             | A named owner on each actor and provider                                     | A named owner, not the lines of communication between roles        | Partial  |
 | [GOVERN 6.1](#govern-61-third-party-ai-risk)                    | An allow or prohibit decision per provider, and uses after a prohibition     | Intellectual property risk                                         | Partial  |
-| [MAP 1.1](#map-11-intended-purpose)                             | A documented purpose on each actor and provider                              | The purpose only, not the laws, norms, or settings around it       | Partial  |
+| [MAP 1.1](#map-11-intended-purpose)                             | A documented purpose on each actor and provider                              | The purpose only, not context-specific laws, norms, or impacts     | Partial  |
 | [MEASURE 2.4](#measure-24-behavior-monitored-in-production)     | Whether each actor is enforced live, and by which method                     | Enforcement coverage, not model performance                        | Partial  |
-| [MANAGE 2.4](#manage-24-disengage-or-deactivate)                | Deny rules that stop an action, retired actors, and uses after prohibition   | Retirement and prohibition are records, not proof that a system stopped | Partial  |
+| [MANAGE 2.4](#manage-24-disengage-or-deactivate)                | Retired actors, and counts of observed uses after prohibition                | Records of retirement and continued use, not proof that a system stopped | Partial  |
 
 Other Arcjet controls produce records that support four more subcategories
 without answering them on their own, so the **Governance** page doesn't count
@@ -133,8 +133,9 @@ clears them as owner, so the evidence never names someone who has gone.
 To assign an owner to an actor, open the actor's **Settings** and select an
 **Owner** in the **Governance** section. To assign an owner to a provider, open
 the provider in **Discovery**, click **Manage governance**, and select an
-**Owner**. Only team administrators can change an owner. Arcjet records each
-change in your team's audit log.
+**Owner**. Only team administrators can change an owner. After each change is
+saved, Arcjet sends it to your team's audit log. Delivery is best effort, so
+treat the evidence export as the authoritative record of the current state.
 
 A named owner is one part of this subcategory. Lines of communication between
 roles stay with your team.
@@ -177,8 +178,8 @@ The **Purpose documented** signal is the share of records with a purpose.
 To document a purpose, enter it in the **Purpose** field in the actor's
 **Governance** settings, or in the **Manage governance** dialog of a provider.
 
-This subcategory also asks for the laws, norms, expectations, and settings that
-the system operates in. That context stays with your team.
+This subcategory also asks for the context-specific laws, norms, expectations,
+and impacts of the system. That context stays with your team.
 
 ## MEASURE
 
@@ -215,15 +216,16 @@ a system.
 
 **Coverage:** Partial
 
-A deny rule is the Arcjet control that stops an AI system acting. Publish a
-deny rule in a Guard policy or a coding agent policy, and Arcjet stops the
+The **Governance** page evidences this subcategory with retired actors and
+uses after prohibition. A deny rule is the Arcjet control that stops an AI
+system acting, but the page doesn't count it. Publish a deny rule in a Guard policy or a coding agent policy, and Arcjet stops the
 matching action before it runs, and records the decision. You can change a
 policy in the Console without a deployment. For examples, see
 <Link.Page href="/guards/policy-examples">Policy examples</Link.Page> and
 <Link.Page href="/coding-agents/policies">Coding agent policies</Link.Page>.
 
-Two further records are evidence for this subcategory, but neither one shows
-that a system stopped:
+Neither of the records that the **Governance** page counts shows that a system
+stopped:
 
 - **A retired actor.** Deleting an actor deletes its Arcjet keys, so the
   application can no longer call Arcjet with them, and lists the actor as
@@ -245,7 +247,7 @@ each one are evidence that you can cite alongside your own:
 | MAP 4.2      | Internal controls for components         | <Link.Page href="/guards/policy-examples#restrict-which-mcp-servers-a-tool-can-reach">Guard policies</Link.Page> on tools, MCP servers, and destinations                                             |
 | MEASURE 2.7  | Security and resilience evaluated        | <Link.Page href="/prompt-injection">Prompt injection</Link.Page>, <Link.Page href="/shield">Shield</Link.Page>, and tool call decisions                                                              |
 | MEASURE 2.10 | Privacy risk examined                    | <Link.Page href="/sensitive-info">Sensitive information</Link.Page> findings, by entity type                                                                                                         |
-| MANAGE 4.1   | Post-deployment monitoring               | Decision records and <Link.Page href="/guards/capture">capture events</Link.Page>, stored for 30 days by default, or for longer with opt-in custom retention. For storage periods, see <Link.Page href="/privacy#data-retention">Data retention</Link.Page> |
+| MANAGE 4.1   | Post-deployment monitoring               | Decision records and <Link.Page href="/guards/capture">capture events</Link.Page>, stored for 30 days by default, or for longer where an Enterprise plan includes custom retention. For storage periods, see <Link.Page href="/privacy#data-retention">Data retention</Link.Page> |
 
 For how these controls map to the security risks in LLM applications, see
 <Link.Page href="/governance-frameworks/owasp-llm-top-10">OWASP Top 10 for LLM Applications</Link.Page>.
