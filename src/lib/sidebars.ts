@@ -556,6 +556,10 @@ export const main = [
         link: "/governance-frameworks/iso-42001",
       },
       {
+        label: "EU AI Act",
+        link: "/governance-frameworks/eu-ai-act",
+      },
+      {
         label: "OSFI E-23",
         link: "/governance-frameworks/osfi-e-23",
       },

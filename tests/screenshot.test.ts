@@ -119,6 +119,7 @@ const PATHS_FROM_SITEMAP = [
   "/governance-frameworks/owasp-llm-top-10/",
   "/governance-frameworks/nist-ai-rmf/",
   "/governance-frameworks/iso-42001/",
+  "/governance-frameworks/eu-ai-act/",
   "/governance-frameworks/osfi-e-23/",
   "/tools-for-ai/",
   "/troubleshooting/",
