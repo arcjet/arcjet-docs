@@ -121,7 +121,7 @@ constructed with the `shield(options: ShieldOptions)` function and configured by
 :::note
 When specifying multiple rules, the order of the rules is ignored. Rule
 execution ordering is automatically optimized for performance. For details of
-examining the execution results, see [decision](#decision).
+examining the execution results, see <Link.Page href="/shield/reference#decision">decision</Link.Page>.
 :::
 
 <SlotByFramework>
@@ -197,10 +197,10 @@ This example logs the full result as well as the shield rule:
 
 ## Error handling
 
-Arcjet is designed to fail open so that a service issue or misconfiguration does
-not block all requests. The SDK also times out and fails open after 2000&nbsp;ms
-by default. However, in most cases, the response time is less than 20&nbsp;ms to
-30&nbsp;ms.
+HTTP `protect()` reports a decision error if evaluation fails or times out.
+The examples below enforce denials and continue on evaluation errors. For a
+route that requires a completed check, handle the error before continuing.
+See <Link.Page href="/best-practices#implement-your-own-error-handling">HTTP error handling</Link.Page>.
 
 If there is an error condition when processing the rule, Arcjet returns an
 `ERROR` result for that rule and you can check the `message` property on the

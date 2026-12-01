@@ -514,8 +514,7 @@ tokens it wishes to withdraw from the bucket. This is done by passing a
 
 #### Token bucket example
 
-For how to specify the number of tokens to request, see the [token bucket
-request example](#token-bucket-request).
+For how to specify the number of tokens to request, see the <Link.Page href="/rate-limiting/reference#token-bucket-request">token bucket request example</Link.Page>.
 
 <SlotByFramework>
   <TokenBucketBun slot="bun" />
@@ -783,10 +782,10 @@ response headers similar to the following:
 
 ## Error handling
 
-Arcjet is designed to fail open so that a service issue or misconfiguration does
-not block all requests. The SDK also times out and fails open after 2000&nbsp;ms
-by default. However, in most cases, the response time is less than 20&nbsp;ms to
-30&nbsp;ms.
+HTTP `protect()` reports a decision error if evaluation fails or times out.
+The examples below enforce denials and continue on evaluation errors. For a
+route that requires a completed check, handle the error before continuing.
+See <Link.Page href="/best-practices#implement-your-own-error-handling">HTTP error handling</Link.Page>.
 
 If there is an error condition when processing the rule, Arcjet returns an
 `ERROR` result for that rule and you can check the `message` property on the

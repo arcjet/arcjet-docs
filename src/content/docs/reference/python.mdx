@@ -692,10 +692,9 @@ internal addresses so that the SDK works correctly locally.
 
 ### Error handling
 
-Arcjet is designed to fail open so that a service issue or misconfiguration does
-not block all requests. If there is an error condition when processing a rule,
-Arcjet returns an `ERROR` result for that rule and you can check
-`result.reason_v2.message` for more information.
+HTTP `protect()` returns an error decision when evaluation fails. You can log
+the error and continue, or block a route that requires a completed check.
+Use `result.reason_v2.message` to diagnose an errored rule.
 
 If all other rules that were run returned an `ALLOW` result, then the final
 Arcjet conclusion is `ERROR`.

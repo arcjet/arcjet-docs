@@ -245,7 +245,7 @@ Declaration order does not control which `LIVE` deny you see. The JS, Go, and
 Python SDKs sort local Protect rules in the same order: Sensitive Info, Filter,
 Shield, rate limiting, Bot, Email, then Prompt Injection. Rules with the same
 priority keep their declaration order. For details about examining the results,
-see [Decision](#decision). For the Python priority table, see
+see <Link.Page href="/bot-protection/reference#decision">Decision</Link.Page>. For the Python priority table, see
 <Link.Page href="/reference/python#multiple-rules">Multiple rules in the Python SDK reference</Link.Page>.
 
 ### Allow specific bots
@@ -254,8 +254,7 @@ Most applications want to block almost all bots. However, it is common to allow
 some bots to access your system, such as bots for search indexing or API
 access from the command line.
 
-When allowing specific bots we recommend that you also [check the verification
-status](#bot-verification) after an allow decision is returned to ensure that the bots are who they
+When allowing specific bots we recommend that you also <Link.Page href="/bot-protection/reference#bot-verification">check the verification status</Link.Page> after an allow decision is returned to ensure that the bots are who they
 say they are.
 
 Configure this behavior with an `allow` list drawn from the [full list of
@@ -395,10 +394,10 @@ available on the `decision.allowed` and `decision.denied` properties.
 
 ## Error handling
 
-Arcjet is designed to fail open so that a service issue or misconfiguration does
-not block all requests. The SDK also times out and fails open after 2000&nbsp;ms
-by default. However, in most cases, the response time is less than 20&nbsp;ms to
-30&nbsp;ms.
+HTTP `protect()` reports a decision error if evaluation fails or times out.
+The examples below enforce denials and continue on evaluation errors. For a
+route that requires a completed check, handle the error before continuing.
+See <Link.Page href="/best-practices#implement-your-own-error-handling">HTTP error handling</Link.Page>.
 
 If there is an error condition when processing the rule, Arcjet returns an
 `ERROR` result for that rule and you can check the `message` property on the
