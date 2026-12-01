@@ -43,14 +43,18 @@ letters need `@arcjet/guard` 1.14.1, `arcjet` 1.4.0 for Python, or `arcjet-go`
 v1.2.0 or later. One policy owns a label, so you can't save a policy whose
 label differs from another live policy's label only in case.
 
-Arcjet doesn't match an invalid label to a policy, so the guard doesn't run: the
-decision is `ALLOW`, and `hasFailedOpen()` / `has_failed_open()` /
-`HasFailedOpen()` is false. To catch an invalid label early, the adapter
-factories throw or raise `ArcjetInvalidLabelError` (`@arcjet/guard` 1.13.0 or
-later, `arcjet` 1.2.0 or later), or return `ErrInvalidLabel` in Go. `capture()`
-warns `AJ1023` and still sends the event. To check a label that you build
-yourself, call `validateGuardLabel` / `validate_guard_label` /
-`ValidateGuardLabel`.
+The label selects the published policy. Even a valid label can return
+`ALLOW` without a policy verdict if no published policy matches it. For an
+action that depends on a remote policy, wait for both `ALLOW` and an `APPLIED`
+policy status. In JavaScript, read `policyEvaluation?.status`. In Python and
+Go, check that `policy_evaluation` or `PolicyEvaluation` is present before
+reading its status.
+
+If you construct a label at runtime, check its format with
+`validateGuardLabel`, `validate_guard_label`, or `ValidateGuardLabel`.
+Wrapper factories can reject an invalid label early with
+`ArcjetInvalidLabelError` (JavaScript 1.13.0+ and Python 1.2.0+) or
+`ErrInvalidLabel` (Go). `capture()` reports `AJ1023` and sends the event.
 
 The Python adapters derive a default action from a snake_case tool name, so
 `send_email.invoked` is a label you can publish a policy for.
@@ -404,11 +408,10 @@ supersedes it.
 A policy revision mismatch refreshes the local projection, re-evaluates, and
 retries the guard call once.
 
-If policy evaluation is incomplete or unavailable, the direct client returns a
-decision that reports it failed open, and framework wrappers fail closed by
-default.
-For more information, see
-<Link.Page href="/guards/reference#availability-and-fail-behavior">Availability and fail behavior</Link.Page>.
+If the service denies a call because it could not evaluate the required
+policy, the wrapper honors that decision even when you have enabled an
+availability override. See
+<Link.Page href="/guards/reference#availability-and-fail-behavior">how Guard handles failed checks</Link.Page>.
 
 ## Related
 

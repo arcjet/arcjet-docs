@@ -5,6 +5,8 @@ prev: false
 next: false
 ---
 
+import { Link } from "@/components/link";
+
 import { Aside } from "@astrojs/starlight/components";
 
 [Arcjet](https://arcjet.com) is the AI agent runtime security platform.
@@ -16,7 +18,7 @@ Agents can register on behalf of the user using [agent registration](https://arc
 
 <Aside type="tip">
   This guide is designed for AI coding agents. If you are a developer, see the
-  [quick start guide](/get-started).
+  <Link.Page href="/get-started">quick start guide</Link.Page>.
 </Aside>
 
 ## Choose an integration path
@@ -26,9 +28,9 @@ projects need one.
 
 | What you're protecting                                      | Path                                                                        |
 | ----------------------------------------------------------- | --------------------------------------------------------------------------- |
-| A developer's coding agent (Claude Code, GitHub Copilot, Muse Code, OpenAI Codex, Cursor) | [Secure the coding agent](#secure-the-coding-agent). No package to install. |
-| An agent you built (tool calls, MCP servers, queue workers) | [Guard](#add-protection) with `@arcjet/guard` or `arcjet.guard`.            |
-| HTTP routes and API endpoints                               | [Protect](#add-protection) with a request SDK.                              |
+| A developer's coding agent (Claude Code, GitHub Copilot, Muse Code, OpenAI Codex, Cursor) | <Link.Page href="/agent-get-started#secure-the-coding-agent">Secure the coding agent</Link.Page>. No package to install. |
+| An agent you built (tool calls, MCP servers, queue workers) | <Link.Page href="/agent-get-started#add-protection">Guard</Link.Page> with `@arcjet/guard` or `arcjet.guard`.            |
+| HTTP routes and API endpoints                               | <Link.Page href="/agent-get-started#add-protection">Protect</Link.Page> with a request SDK.                              |
 
 Detect which one applies by reading the project manifest:
 
@@ -48,7 +50,7 @@ Detect which one applies by reading the project manifest:
 Two package names look alike and are different products. `@anthropic-ai/sdk` or
 `anthropic` calling hosted `sessions` and `events.send` is Claude Managed
 Agents. `@anthropic-ai/claude-agent-sdk` or `claude-agent-sdk` with a local
-`query()` loop is the [Claude Agent SDK](/guards/claude-agent-sdk).
+`query()` loop is the <Link.Page href="/guards/claude-agent-sdk">Claude Agent SDK</Link.Page>.
 
 ### Protect compared with Guard
 
@@ -84,9 +86,9 @@ Skills handle the SDK and rule integration in your code. To create sites,
 retrieve `ARCJET_KEY`, inspect requests, and manage remote configuration, the
 agent needs to talk to the Arcjet API. There are two transports:
 
-- **[Arcjet CLI](/cli)** for agents and humans working in a terminal (Claude
+- **<Link.Page href="/cli">Arcjet CLI</Link.Page>** for agents and humans working in a terminal (Claude
   Code, Codex, plugin tasks, CI). No editor or MCP setup required.
-- **[MCP server](/mcp-server)** for online clients without shell access
+- **<Link.Page href="/mcp-server">MCP server</Link.Page>** for online clients without shell access
   (ChatGPT, Claude Desktop) and clients with built-in MCP support (Claude Code,
   Codex CLI, Cursor, VS Code with Copilot, Windsurf).
 
@@ -95,8 +97,8 @@ remote rules, traffic analysis, request inspection, and guard decisions.
 **Agent guard policies
 are MCP-only**, so an agent that has to author or publish a policy needs the
 MCP server. For the full surface, see the
-[CLI command reference](/cli#command-reference) and the
-[MCP tool list](/mcp-server#available-tools).
+<Link.Page href="/cli#command-reference">CLI command reference</Link.Page> and the
+<Link.Page href="/mcp-server#available-tools">MCP tool list</Link.Page>.
 
 If the user doesn't have an Arcjet account, direct them to
 [console.arcjet.com](https://console.arcjet.com) to create one or register on
@@ -105,7 +107,7 @@ authenticate as that user, so don't prompt them for a token or an API key.
 
 ### Path A: Connect with the CLI
 
-The [Arcjet CLI](/cli) manages sites, keys, and rules from the terminal:
+The <Link.Page href="/cli">Arcjet CLI</Link.Page> manages sites, keys, and rules from the terminal:
 
 ```bash
 npx -y @arcjet/cli@latest auth login
@@ -116,12 +118,12 @@ npx -y @arcjet/cli@latest sites get-key --site-id site_01abc123
 
 `auth login` uses a browser-based device flow. For frequent use, install the
 binary so you can run `arcjet <command>` directly. See
-[CLI install paths](/cli#install).
+<Link.Page href="/cli#install">CLI install paths</Link.Page>.
 
 ### Path B: Connect with the MCP server
 
 The Arcjet MCP server manages your account from an AI coding tool. For the
-per-client configuration steps, see [MCP server setup](/mcp-server#setup).
+per-client configuration steps, see <Link.Page href="/mcp-server#setup">MCP server setup</Link.Page>.
 
 Authentication uses OAuth on first connection. Claude Code and ChatGPT open a
 browser automatically. Cursor, Codex CLI, and VS Code prompt you to
@@ -150,7 +152,7 @@ mode, which allows the private and loopback IP addresses that are normal on a
 developer machine. It's read by the JavaScript and Python SDKs and ignored by
 the Go SDK, which has no development mode. It has nothing to do with the CLI or
 the MCP connection. For more information, see
-[Environment variables](/environment#arcjet-env).
+<Link.Page href="/environment#arcjet-env">Environment variables</Link.Page>.
 
 ## Install Arcjet
 
@@ -161,11 +163,11 @@ package at all.
 
 Enforce security policies on developer coding agents. There is no package to
 install, and no code changes. An administrator configures the hooks the agent
-already fires. See [Claude Code](/coding-agents/claude-code),
-[GitHub Copilot](/coding-agents/copilot),
-[Muse Code](/coding-agents/muse-code),
-[OpenAI Codex](/coding-agents/codex), and
-[Cursor](/coding-agents/cursor).
+already fires. See <Link.Page href="/coding-agents/claude-code">Claude Code</Link.Page>,
+<Link.Page href="/coding-agents/copilot">GitHub Copilot</Link.Page>,
+<Link.Page href="/coding-agents/muse-code">Muse Code</Link.Page>,
+<Link.Page href="/coding-agents/codex">OpenAI Codex</Link.Page>, and
+<Link.Page href="/coding-agents/cursor">Cursor</Link.Page>.
 
 ### AI agent frameworks
 
@@ -196,8 +198,8 @@ CrewAI is Python-only, and has no `arcjet[crewai]` extra, so install CrewAI
 yourself. LangChain splits its extras: `arcjet[langchain]` covers `guard_tool`
 and the capture handlers, and `arcjet[langchain-agents]` covers
 `ArcjetMiddleware` and `ToolPolicy`. Claude Managed Agents needs the extra
-steps in [Claude Managed Agents](#claude-managed-agents). For every adapter,
-see [Guards](/guards).
+steps in <Link.Page href="/agent-get-started#claude-managed-agents">Claude Managed Agents</Link.Page>. For every adapter,
+see <Link.Page href="/guards">Guards</Link.Page>.
 
 Import paths are versioned. `@arcjet/guard/vercel-ai/v7` resolves and
 `@arcjet/guard/vercel-ai` does not, which is deliberate: an unversioned import
@@ -260,7 +262,7 @@ Anthropic runs built-in tools and the default is `always_allow`, so there's no
 pre-execution hook for bash or file tools. `always_ask` with
 `user.tool_confirmation` is opt-in human confirmation, not policy. For MCP, put
 Guard on servers you host. For more information, see
-[Claude Managed Agents agent guard](/guards/claude-managed-agents).
+<Link.Page href="/guards/claude-managed-agents">Claude Managed Agents agent guard</Link.Page>.
 
 ## Add protection
 
@@ -282,7 +284,7 @@ and check whether the decision was denied.
   **Do not** create a new Arcjet instance per request, which defeats caching,
   and **do not** call `protect()` more than once for the same request. Prefer a
   route handler over middleware, because the handler has the full request
-  context. For more information, see [Best practices](/best-practices).
+  context. For more information, see <Link.Page href="/best-practices">Best practices</Link.Page>.
 </Aside>
 
 In Go, log the `err` from `Protect` and deny only when `IsDenied()` is true. A
@@ -323,7 +325,7 @@ export async function lookupOrder(userId: string, orderNumber: string) {
 
   // Deny when any rule denies, and fail closed when Arcjet couldn't complete
   // a check. Arcjet denies prompt text over 128 KiB.
-  if (decision.conclusion === "DENY" || decision.hasFailedOpen()) {
+  if (decision.conclusion !== "ALLOW") {
     throw new Error(`Denied: ${decision.reason}`);
   }
 
@@ -348,7 +350,7 @@ decision = await aj.guard(
 
 # Deny when any rule denies, and fail closed when Arcjet couldn't complete
 # a check. Arcjet denies prompt text over 128 KiB.
-if decision.conclusion == "DENY" or decision.has_failed_open():
+if decision.conclusion != "ALLOW":
     raise RuntimeError(f"Denied: {decision.reason}")
 ```
 
@@ -398,7 +400,7 @@ The hooks Claude Code, GitHub Copilot, Muse Code, OpenAI Codex, and Cursor alrea
 every tool call, with no SDK and no code change. An administrator installs one
 hook entry per event and publishes the policies to enforce. For the hook
 configuration and the starter policies, see
-[Secure coding agents](/coding-agents).
+<Link.Page href="/coding-agents">Secure coding agents</Link.Page>.
 
 ## Configure an agent guard policy
 
@@ -423,14 +425,14 @@ doesn't compile.
 A coding agent policy is selected by what it executes on rather than by a
 label, and its inputs are fixed. Pass `describe-guard-policy` a draft that
 already carries the contract and the execute-on setting, or copy a starter
-policy from [Coding agent policies](/coding-agents/policies).
+policy from <Link.Page href="/coding-agents/policies">Coding agent policies</Link.Page>.
 
 A policy's conditions are Rego over the declared inputs, and they can read
 Arcjet's own detector findings as facts. A policy with a live expression rule
 needs at least one stored test before it can publish. A policy whose rules are
 all dry run can be saved without tests, and detector-backed rules are exempt.
 For more information, see
-[Author and publish policies](/guards/authoring).
+<Link.Page href="/guards/authoring">Author and publish policies</Link.Page>.
 
 Every framework adapter takes `actor` and `inputs`, in both JavaScript and
 Python, each as a value or a function resolved per call. Build each input with
@@ -448,7 +450,7 @@ inputs: {
 and only a SHA-256 digest is sent. Derive `actor` from an authenticated
 server-side identity and never from user-controlled input, because a policy can
 be conditioned on it. For what a resolver receives in each adapter, see
-[Send an actor and policy inputs](/guards/framework-integrations#send-an-actor-and-policy-inputs).
+<Link.Page href="/guards/framework-integrations#send-an-actor-and-policy-inputs">Send an actor and policy inputs</Link.Page>.
 
 ## Verify
 
@@ -535,28 +537,28 @@ and either the CLI or the MCP server connected:
 
 ## Reference
 
-- [Quick start guide](/get-started) for framework-specific setup with full code
+- <Link.Page href="/get-started">Quick start guide</Link.Page> for framework-specific setup with full code
   examples
-- [Guards](/guards) to protect tool calls, queues, and agentic pipelines
+- <Link.Page href="/guards">Guards</Link.Page> to protect tool calls, queues, and agentic pipelines
   without an HTTP request
-- [Claude Managed Agents agent guard](/guards/claude-managed-agents) for
+- <Link.Page href="/guards/claude-managed-agents">Claude Managed Agents agent guard</Link.Page> for
   inbound `user.message` and custom tools in Anthropic's hosted harness
-- [Arcjet CLI](/cli) to manage sites, keys, and rules from the terminal
-- [MCP server](/mcp-server) for the full MCP tool reference and client setup
-- [Arcjet plugin](/arcjet-plugin), a bundled install that wires up MCP, skills,
+- <Link.Page href="/cli">Arcjet CLI</Link.Page> to manage sites, keys, and rules from the terminal
+- <Link.Page href="/mcp-server">MCP server</Link.Page> for the full MCP tool reference and client setup
+- <Link.Page href="/arcjet-plugin">Arcjet plugin</Link.Page>, a bundled install that wires up MCP, skills,
   and coding rules together for Claude Code and Cursor users. It's an
   alternative to the steps in this guide, not an additional step.
 - [llms.txt](/llms.txt), a short machine-readable index for AI agents
 - [llms-full.txt](/llms-full.txt), the full machine-readable reference with all
   framework examples, rule parameters, and the decision API
-- [Request remote rules](/remote-rules) to manage request rules from the
+- <Link.Page href="/remote-rules">Request remote rules</Link.Page> to manage request rules from the
   Console or the MCP server without code changes
-- [Policy contract](/guards/remote-policies) for labels, actors, typed inputs,
+- <Link.Page href="/guards/remote-policies">Policy contract</Link.Page> for labels, actors, typed inputs,
   detectors, and rules
-- [Write policies in Rego](/guards/rego) for the input document, the supported
+- <Link.Page href="/guards/rego">Write policies in Rego</Link.Page> for the input document, the supported
   language subset, and what it excludes
-- [Policy examples](/guards/policy-examples) for worked policies covering
+- <Link.Page href="/guards/policy-examples">Policy examples</Link.Page> for worked policies covering
   email, refunds, web fetch, databases, files, and budgets
-- [Observe agent activity](/observe) to ingest agent activity with no code
+- <Link.Page href="/observe">Observe agent activity</Link.Page> to ingest agent activity with no code
   change
-- [Best practices](/best-practices) for recommended patterns and anti-patterns
+- <Link.Page href="/best-practices">Best practices</Link.Page> for recommended patterns and anti-patterns

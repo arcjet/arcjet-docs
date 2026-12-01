@@ -1,5 +1,11 @@
 import { launchArcjet, moderateContent } from "@arcjet/guard";
-import { BadRequestException, Body, Controller, Post } from "@nestjs/common";
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Post,
+  ServiceUnavailableException,
+} from "@nestjs/common";
 
 const arcjet = launchArcjet({ key: process.env.ARCJET_KEY! });
 const moderate = moderateContent();
@@ -13,13 +19,12 @@ export class MessagesController {
       rules: [moderate(body.message)],
     });
 
-    // Deny harmful content, text over 128 KiB, and checks that Arcjet couldn't
-    // complete. Arcjet moderates the first 60 KB and adds an AJ1142 warning to
-    // decision.warnings for longer text. To moderate all of it, split it up.
-    if (decision.conclusion === "DENY" || decision.hasFailedOpen()) {
-      throw new BadRequestException(
-        "Harmful content detected – rephrase your message",
-      );
+    if (decision.reason === "ERROR") {
+      throw new ServiceUnavailableException("Content check could not complete");
+    }
+
+    if (decision.conclusion !== "ALLOW") {
+      throw new BadRequestException("Message blocked by policy");
     }
 
     return { ok: true };

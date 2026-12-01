@@ -88,12 +88,12 @@ forwarding header into `ip_src`.
 The Arcjet Python SDK has two entrypoints. Pick the one that matches the surface
 you need to protect:
 
-- **[Arcjet Protect](#protect)** – `arcjet` (async) and `arcjet_sync` (sync).
+- **<Link.Page href="/reference/python#protect">Arcjet Protect</Link.Page>** – `arcjet` (async) and `arcjet_sync` (sync).
   Protect HTTP request handlers in FastAPI, Flask, Django, and other Python
   web frameworks. You pass the framework `request` object to `protect()` and
   get an `ArcjetDecision` back. This is what you want for route handlers and
   API endpoints.
-- **[Arcjet Guard](#guard)** – `arcjet.guard` (with `launch_arcjet` /
+- **<Link.Page href="/reference/python#guard">Arcjet Guard</Link.Page>** – `arcjet.guard` (with `launch_arcjet` /
   `launch_arcjet_sync`). Apply security rules where HTTP middleware can't
   reach: AI agent tool calls, MCP servers, queue consumers, and background
   jobs. There is no request object – you pass inputs directly to `guard()`.
@@ -157,8 +157,7 @@ The following fields are optional:
 - `proxies` (`list[str]`) – A list of one or more trusted proxies. Arcjet
   excludes these addresses when it determines the client IP address. This is
   useful if you are behind a load balancer or proxy that sets the client IP
-  address in a header. For an example, see [Load balancers and
-  proxies](#load-balancers-and-proxies).
+  address in a header. For an example, see <Link.Page href="/reference/python#load-balancers-and-proxies">Load balancers and proxies</Link.Page>.
 - `environment` (`str | None`) – Explicit development/production mode
   (`"development"` or `"production"`). When `None` (default), falls back to
   the
@@ -423,7 +422,7 @@ client mode:
 | `email`                            | `str`                  | Email validation         |
 | `filter_local`                     | `Mapping[str, str]`    | Request filters (`local.*` fields) |
 | `extra`                            | `Mapping[str, str]`    | SDK-derived request context forwarded as a flat string map. Prefer `metadata` for application data. |
-| `metadata`                         | `Metadata \| None`     | Nested JSON for correlation and analytics. See [Metadata](#metadata). |
+| `metadata`                         | `Metadata \| None`     | Nested JSON for correlation and analytics. See <Link.Page href="/reference/python#metadata">Metadata</Link.Page>. |
 | `ip_src`                           | `str`                  | Manual IP override (advanced) |
 | `correlation_id`                   | `str`                  | Correlates this decision with a guard call, workflow run, or agent trace. A dedicated, indexable field – not `extra` or `metadata` – and does not affect the decision or its cache key (`arcjet` >= 0.9.0) |
 
@@ -478,7 +477,7 @@ decision = await aj.protect(
 )
 ```
 
-See [Metadata](#metadata) for limits, `AJ1017` drop warnings, and the
+See <Link.Page href="/reference/python#metadata">Metadata</Link.Page> for limits, `AJ1017` drop warnings, and the
 difference between Guard and `protect()` warning channels.
 
 ### Decision
@@ -495,7 +494,7 @@ following properties:
 - `results` – A list of per-rule result objects. There is one for each
   configured rule, so you can inspect the individual results.
 - `ip` / `ip_details` – Objects containing Arcjet's analysis of the client IP
-  address. For more information, see [IP analysis](#ip-analysis).
+  address. For more information, see <Link.Page href="/reference/python#ip-analysis">IP analysis</Link.Page>.
 
 #### Conclusion
 
@@ -519,7 +518,7 @@ The `reason_v2` property of the `ArcjetDecision` object describes the
 conclusion. It always reflects the highest-priority rule that produced that
 conclusion; to inspect other rules, iterate over the `results` property on the
 decision. Local evaluation ranks rules as described in
-[Multiple rules](#multiple-rules).
+<Link.Page href="/reference/python#multiple-rules">Multiple rules</Link.Page>.
 
 Switch on `reason_v2.type` to map each rule kind to a response. Only branch on
 reasons that produce a different response – a branch that returns 403 for
@@ -693,10 +692,10 @@ internal addresses so that the SDK works correctly locally.
 
 ### Error handling
 
-Arcjet is designed to fail open so that a service issue or misconfiguration does
-not block all requests. If there is an error condition when processing a rule,
-Arcjet returns an `ERROR` result for that rule and you can check
-`result.reason_v2.message` for more information.
+When `protect()` cannot finish an HTTP evaluation, the SDK reports a decision
+error. If the route can safely continue, log the error and serve the request.
+If it requires a completed check, return an error before doing that work. Use
+`result.reason_v2.message` to diagnose an errored rule.
 
 If all other rules that were run returned an `ALLOW` result, then the final
 Arcjet conclusion is `ERROR`.
@@ -739,7 +738,7 @@ Both take the same parameters:
 | `timeout_ms` | `int` | Request timeout. Defaults to 2000 |
 | `base_url` | `str \| None` | Override the Arcjet endpoint |
 | `logger` | `Logger \| None` | Receives `AJxxxx` diagnostics. Without one, local failures are coalesced |
-| `sensitive_info_backend` | `Backend \| None` | Rampart backend for sensitive information rules in remote policies – see [Sensitive information in remote policies](#sensitive-information-in-remote-policies) |
+| `sensitive_info_backend` | `Backend \| None` | Rampart backend for sensitive information rules in remote policies – see <Link.Page href="/reference/python#sensitive-information-in-remote-policies">Sensitive information in remote policies</Link.Page> |
 
 <Code code={Guard} title="main.py" lang="py" />
 
@@ -780,7 +779,7 @@ refund = await guard_action(
 | --- | --- | --- |
 | `fn` | `Callable` | The action to guard, taking no arguments (required, positional) |
 | `action` | `str` | Checkpoint label, which also selects the remote policy (required) |
-| `guard` | `ArcjetGuard \| None` | The client. Defaults to the registered one. With nothing registered the call fails open into an error decision, and `on_guard_error` governs from there |
+| `guard` | `ArcjetGuard \| None` | The client. Defaults to the registered one. With nothing registered the call returns an error denial, and `on_guard_error` controls eligible availability failures |
 | `actor` | `str \| None` | Who is performing the action |
 | `inputs` | `PolicyInputMap \| None` | Values offered for remote policy evaluation |
 | `rules` | `Sequence[RuleWithInput]` | Local guard rules. Defaults to none, which still contacts the server |
@@ -882,7 +881,7 @@ typed per-rule result accessors (for example,
 `user_limit.denied_result(decision)`).
 All rules accept keyword-only arguments. Every rule accepts `mode` (`"LIVE"`
 or `"DRY_RUN"`), `label` (an observability label that appears in the
-dashboard), and `metadata` (nested JSON – see [Metadata](#metadata)).
+dashboard), and `metadata` (nested JSON – see <Link.Page href="/reference/python#metadata">Metadata</Link.Page>).
 
 #### Rate limiting
 
@@ -1026,22 +1025,19 @@ bound rule inputs, and optional metadata:
 | `rules`     | `Sequence[RuleWithInput]` | Bound rule inputs. Defaults to empty, which still contacts Guard so a remote policy selected by `label` can apply |
 | `actor`     | `str \| None`             | Trusted, application-asserted identity. The SDK never derives it from a request or from tool arguments |
 | `inputs`    | `PolicyInputMap \| None`  | Named values built with `server_input.*` or `local_input.*` – see <Link.Page href="/guards/remote-policies">Policy contract</Link.Page> |
-| `metadata`  | `Metadata \| None`        | Nested JSON for correlation and analytics – see [Metadata](#metadata) |
+| `metadata`  | `Metadata \| None`        | Nested JSON for correlation and analytics – see <Link.Page href="/reference/python#metadata">Metadata</Link.Page> |
 | `correlation_id` | `str \| None`        | Optional ID correlating this decision with a request, workflow run, or agent trace. A dedicated field, not metadata; does not affect the decision (`arcjet` >= 0.9.0) |
 
 ### Guard decision
 
-Errors and warnings mean opposite things about how much to trust a decision. An
-**error** means the security signal may be degraded: a rule couldn't be
-evaluated, so Arcjet failed open. A **warning** means the signal is intact and
-the decision is reporting a diagnostic. The guard decision exposes the
-following:
+In `arcjet` 1.7.0, an incomplete required live check returns `DENY` with
+reason `ERROR`. Warnings report diagnostics without changing the conclusion.
 
 - `conclusion` – `"ALLOW"` or `"DENY"`. Always check before proceeding.
 - `has_failed_open()` – `True` when the conclusion is `"ALLOW"` *only* because a
   rule (or the decision itself) could not be processed – that is, the security
-  signal was degraded and Arcjet failed open. This is the fail-closed gate: deny
-  on it where a degraded signal is unacceptable (`arcjet` >= 0.9.0).
+  signal was degraded and the caller should block a sensitive action. Keep
+  this check for older or custom clients (`arcjet` >= 0.9.0).
 - `error_results()` – the errored rule results (each with a `code` / `message`)
   for logging (`arcjet` >= 0.9.0).
 - `warnings` – diagnostics about your request that don't degrade the signal
@@ -1050,8 +1046,8 @@ following:
 - `results` – per-rule outcomes.
 
 `has_error()` is **deprecated** as of `arcjet` 0.9.0 (it conflated warnings with
-rule errors and now emits a `DeprecationWarning`). Use `has_failed_open()` for
-the fail-closed gate and `warnings` for diagnostics.
+rule errors and now emits a `DeprecationWarning`). Check `conclusion` for
+enforcement and use `error_results()` and `warnings` for diagnostics.
 
 For useful error messages, branch on **which rule** denied – not just on
 `DENY`. Each rule defined at module scope exposes typed result accessors:
@@ -1060,7 +1056,7 @@ For useful error messages, branch on **which rule** denied – not just on
 - `rule.denied_result(decision)` – the result, but only if the rule denied
   the request. Returns `None` otherwise.
 - `rule.error_result(decision)` – the `RuleResultError` if this specific rule
-  errored, else `None`. The mirror of `denied_result` for the fail-open case
+  errored, else `None`. Use it to attribute errors to that rule
   (`arcjet` >= 0.9.0).
 
 ```py
@@ -1162,12 +1158,13 @@ register_arcjet(launch_arcjet(key=os.environ["ARCJET_KEY"]))
 
 Free `guard()`, `capture()`, and `flush()` then reach the registered client.
 **If nothing is registered, free `guard()` returns `DENY` with reason
-`ERROR`**. Before 1.7.0, it returned `ALLOW` with `has_failed_open()` true. `capture()` drops the event silently.
+`ERROR`**. Before 1.7.0, it returned `ALLOW` with `has_failed_open()` true.
+`capture()` drops the event silently.
 
 `capture()` is one function for both client flavors. `guard()` / `flush()`
 must match: `await guard(...)` with `launch_arcjet()`, or `guard_sync(...)`
-with `launch_arcjet_sync()`. The wrong pair returns `DENY` with reason `ERROR` (a fail-open `ALLOW` before
-1.7.0) and reports `AJ3007`.
+with `launch_arcjet_sync()`. The wrong pair returns `DENY` with reason
+`ERROR` (a fail-open `ALLOW` before 1.7.0) and reports `AJ3007`.
 
 Use `arcjet.guard.testing.register_test_client()` in tests. See
 <Link.Page href="/testing#test-guard-and-capture-calls">Testing Arcjet</Link.Page>.

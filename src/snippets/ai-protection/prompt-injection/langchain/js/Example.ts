@@ -13,7 +13,7 @@ export async function screenPrompt(conversationId: string, userText: string) {
 
   // Deny detected prompt injections, text over 128 KiB, and checks that
   // Arcjet couldn't complete.
-  if (decision.conclusion === "DENY" || decision.hasFailedOpen()) {
-    throw new Error("Prompt injection detected – rephrase your message");
+  if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
+    throw new Error("Prompt did not pass the security check");
   }
 }

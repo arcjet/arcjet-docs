@@ -14,7 +14,7 @@ async def screen_prompt(prompt: str) -> None:
 
     print("conclusion", decision.conclusion)
     print("reason", decision.reason)
-    print("failed open", decision.has_failed_open())
+    print("errors", decision.error_results())
 
     for result in decision.results:
         print("rule result", result)

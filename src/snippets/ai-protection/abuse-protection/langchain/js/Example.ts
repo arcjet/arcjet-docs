@@ -43,7 +43,7 @@ export async function runAgent(conversationId: string, userText: string) {
     ...langchainContext(config),
   });
 
-  if (decision.conclusion === "DENY" || decision.hasFailedOpen()) {
+  if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
     throw new Error("Message blocked");
   }
 

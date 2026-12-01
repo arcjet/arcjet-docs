@@ -192,8 +192,8 @@ evaluates once per policy.
 | `onGuardError` | `guardTool`, `guardMiddleware` | `"deny"` (default) or `"allow"`. |
 | `onDeny` | `guardTool`, `guardMiddleware` | Reshape the denial payload. `guardTool` returns that object as the tool result. `guardMiddleware` JSON-stringifies it onto `ToolMessage.content`. |
 
-Inbound screening uses direct `guard()`, which takes `label` (not
-`action`) and fails open.
+When you screen the prompt yourself, pass the policy label as `label` in
+the `guard()` call.
 
 </TabItem>
 <TabItem label="Python">
@@ -281,9 +281,8 @@ evaluated and said no. Unavailability means the check never happened.
 ## Screen user text before the agent runs
 
 Neither adapter has an inbound hook, so put prompt-injection and other inbound
-rules in the application before the agent runs. Act on the decision yourself. A
-direct guard call fails open, so an `ALLOW` is not proof the rules ran. On
-`DENY`, don't run the agent.
+rules in the application before the agent runs. Run the agent only after the Guard decision
+permits it. Incomplete required checks return an error denial.
 
 <Tabs syncKey="language">
 <TabItem label="JavaScript / TypeScript">
@@ -292,10 +291,11 @@ There is no `guardInbound`. `wrapModelCall` / `beforeModel` / `afterModel` are
 not Guard. They intercept the model call, not user text. Policy sits on
 `wrapToolCall` only.
 
-Direct `client.guard({ label, rules, ...langchainContext(config) })`
-is the inbound pattern. Gate inbound on `decision.hasFailedOpen()` if this
-call site must fail closed. `guardTool` and `guardMiddleware` already default
-to that.
+Check the user’s text with `client.guard({ label, rules,
+...langchainContext(config) })` before invoking the agent. Start the run
+only when Guard allows it. If you still accept decisions from an older SDK,
+check `decision.hasFailedOpen()` as well. For tool calls, `guardTool` and
+`guardMiddleware` already block when a required check cannot finish.
 
 ```ts
 import { detectPromptInjection } from "@arcjet/guard";
@@ -311,7 +311,7 @@ const decision = await arcjet.guard({
   ...langchainContext(config),
 });
 
-if (decision.conclusion === "DENY" || decision.hasFailedOpen()) {
+if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
   throw new Error("message blocked");
 }
 ```
@@ -639,14 +639,10 @@ call, so don't reach for it as a gate.
 
 ## Fail-closed default
 
-The wrappers that sit around an effect fail closed. If Guard cannot be
-evaluated, the action does not run. Fail open only when you can accept running
-the action without a complete security decision, such as a read-only lookup.
-
-A `DENY` conclusion always blocks, whatever the fail behavior is set to. A
-direct guard call still fails open. For more information about fail-open versus
-fail-closed behavior, see
-<Link.Page href="/guards/reference#availability-and-fail-behavior">Availability and fail behavior</Link.Page>.
+A wrapped tool waits for Guard to allow the call. If a low-risk lookup can
+safely run during an outage, opt in on that tool. The wrapper still honors
+service denials and known live-rule denials. See
+<Link.Page href="/guards/reference#availability-and-fail-behavior">how Guard handles failed checks</Link.Page>.
 
 <Tabs syncKey="language">
 <TabItem label="JavaScript / TypeScript">
@@ -667,9 +663,6 @@ These surfaces default to `on_guard_error="deny"`:
 
 Set `on_guard_error="allow"` only when you can accept running the action
 without a complete security decision. The helpers reject any other value.
-
-The core `guard()` call still fails open. It returns `ALLOW`, and
-`has_failed_open()` returns `True`.
 
 </TabItem>
 </Tabs>

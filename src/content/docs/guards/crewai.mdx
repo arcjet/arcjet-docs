@@ -120,12 +120,11 @@ an npm CrewAI port with these helpers.
 | `metadata` | No | Capture metadata, or a function of `(arguments, ctx)`. Crew, task, and agent names are added as metadata on your behalf. |
 | `policies` | No | Per-tool `ToolPolicy` overrides, keyed by tool name. Keys are sanitized. |
 | `tools` | No | Tool names to gate. Names are sanitized. Omit to gate every tool. |
-| `on_guard_error` | No | `"deny"` (default) or `"allow"`. A real `DENY` always blocks. |
+| `on_guard_error` | No | `"deny"` (default) or `"allow"`. Service denials and known live-rule denials still block. |
 | `correlation_id` | No | Caller-owned Sequence id. Falls back to `arcjet_sequence`. Never minted from crew, task, or agent ids. |
 
 `guard` is optional if you called `register_arcjet()`. The hook path
-needs a blocking client. A direct `guard()` call takes `label` (not
-`action`) and fails open.
+needs a blocking client. A direct `guard()` call takes `label`.
 
 `ToolPolicy` takes `action` (required), then `rules`, `actor`, `inputs`, and
 `metadata`. `ToolPolicy.rules` is a bound sequence, not a function. Match it
@@ -147,10 +146,10 @@ There is no inbound hook, so there is no inbound helper. Put
 prompt-injection and other inbound rules in the application before
 `crew.kickoff()`.
 
-A direct `guard()` call fails open, so an `ALLOW` is not proof the rules
-ran. Gate inbound on `decision.has_failed_open()` if this call site must
-fail closed. `register_arcjet_hooks` already defaults to that on
-`PRE_TOOL_CALL`.
+Screen the prompt before calling `crew.kickoff()` and start the crew only
+after an explicit allow. Keep `decision.has_failed_open()` if you support an
+older SDK. The registered `PRE_TOOL_CALL` hook handles incomplete checks
+when the crew invokes tools.
 
 On `DENY`, don't call `kickoff()`.
 
@@ -164,7 +163,7 @@ decision = arcjet.guard(
     label="message.received",
     rules=[inbound(user_text)],
 )
-if decision.conclusion == "DENY" or decision.has_failed_open():
+if decision.conclusion != "ALLOW" or decision.has_failed_open():
     raise RuntimeError("message blocked")
 
 crew.kickoff(inputs={"request": user_text})
@@ -283,25 +282,17 @@ There is no approval helper. Don't wrap `human_input` as Guard. Use
 
 ## Fail-closed default
 
-`register_arcjet_hooks` and `guard_tool` default to
-`on_guard_error="deny"`, matching the LangChain wrappers in
-[arcjet-py#196](https://github.com/arcjet/arcjet-py/pull/196). If Guard
-cannot be evaluated, the hook raises `HookAborted` and the tool does
-not run. `guard_tool` raises `ArcjetUnavailableError`.
+CrewAI expects a `HookAborted` exception from `PRE_TOOL_CALL` when a hook
+needs to stop execution. If Guard cannot finish the check, the registered
+hook raises that exception and leaves the tool untouched. The `guard_tool`
+wrapper raises `ArcjetUnavailableError` instead, since it runs around the
+tool itself.
 
-Set `on_guard_error="allow"` only when you can accept running the
-action without a complete security decision. The helpers reject any
-other value.
-
-A `DENY` conclusion always blocks, regardless of `on_guard_error`. The
-hook still raises `HookAborted(reason=..., source="arcjet")` so CrewAI
-stops the call. CrewAI swallows any other exception (fail-open), so a
-raw `ArcjetDeniedError` or `ArcjetUnavailableError` does not abort the
-tool.
-
-The core `guard()` call still fails open. It returns `ALLOW`, and
-`has_failed_open()` returns `True`. The wrappers that sit around an
-effect fail closed.
+Both helpers default to `on_guard_error="deny"`. Choose `"allow"` only for
+a tool that can safely run after an eligible availability failure. Service
+denials and known live-rule denials still block. If you write your own hook,
+raise `HookAborted(reason=..., source="arcjet")` to stop the call. CrewAI
+can swallow other exceptions and carry on running the tool.
 
 `register_arcjet_hooks` records `metadata.outcome` as `success` when the
 action proceeds, including when `on_guard_error="allow"` and policy did

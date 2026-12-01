@@ -131,13 +131,14 @@ The Arcjet integration is added to your `astro.config.mjs` file. Here's a basic 
 
 The following fields are required:
 
-{/* #TODO(#395): uncomment once these docs are complete */}
+{/* TODO(#395): Add links for configuring rules once the Astro docs are complete.
+  <Link.ToSdk href="/shield/reference" sdk="next">shield</Link.ToSdk>
+  <Link.ToSdk href="/rate-limiting/reference" sdk="next">rate limiting</Link.ToSdk>
+  <Link.ToSdk href="/bot-protection/reference" sdk="next">bot protection</Link.ToSdk>
+  <Link.ToSdk href="/email-validation/reference" sdk="next">email validation</Link.ToSdk>
+*/}
 
-- `rules` - The rules to apply to the request. {/* See the various sections of the */}
-  {/* docs for how to configure these, such as <Link.ToSdk href="/shield/reference" sdk="next">shield</Link.ToSdk>, [rate */}
-  {/* limiting](/rate-limiting/reference?f=next-js), [bot */}
-  {/* protection](/bot-protection/reference?f=next-js), [email */}
-  {/* validation](/email-validation/reference?f=next-js). */}
+- `rules` - The rules to apply to the request.
 
 The following fields are optional:
 
@@ -149,7 +150,7 @@ The following fields are optional:
   address. This is useful if you are behind a load balancer or proxy that sets
   the client IP address in a header. You can also pass a proxy service such as
   `cloudflare()` to read the real client IP from a service-specific header. For
-  an example, see [Load balancers and proxies](#load-balancers-and-proxies).
+  an example, see <Link.Page href="/reference/astro#load-balancers-and-proxies">Load balancers and proxies</Link.Page>.
 
 The integration validates each rule with Zod `.strict()`. Unknown fields throw
 at startup. `detectPromptInjection` accepts only `mode`. Leftover `threshold`
@@ -300,7 +301,7 @@ made by Arcjet.
 ### Pages
 
 Arcjet protects dynamic Astro pages, not static pages
-([learn more about this](#static-routes)).
+(<Link.Page href="/reference/astro#static-routes">learn more about this</Link.Page>).
 
 <Code
   code={removeTSCCommentDirectives(ProtectPageAstro)}
@@ -311,7 +312,7 @@ Arcjet protects dynamic Astro pages, not static pages
 ### Server endpoints
 
 Arcjet protects dynamic Astro server endpoints, not static ones
-([learn more about this](#static-routes)).
+(<Link.Page href="/reference/astro#static-routes">learn more about this</Link.Page>).
 
 <Tabs>
   <TabItem label="TS">
@@ -338,7 +339,7 @@ specific route patterns.
 
 :::note
 Some server Adapters, such as Vercel, only run middleware at build time for
-[Static routes](#static-routes). Only call `protect` when
+<Link.Page href="/reference/astro#static-routes">Static routes</Link.Page>. Only call `protect` when
 `context.isPrerendered === false`.
 :::
 
@@ -616,10 +617,12 @@ returns only the fields it has data for:
 
 ## Error handling
 
-Arcjet is designed to fail open so that a service issue or misconfiguration does
-not block all requests. The SDK also times out and fails open after 2000&nbsp;ms
-by default. However, in most cases, the response time is less than 20&nbsp;ms to
-30&nbsp;ms.
+A denial from `protect()` means a rule blocked the HTTP request. A decision
+error means the SDK could not finish evaluating it, for example because the
+call timed out. The examples log that error and let the request continue. If
+the route sends sensitive data or otherwise depends on a completed check,
+return a temporary error before doing that work. See
+<Link.Page href="/best-practices#implement-your-own-error-handling">HTTP error handling</Link.Page>.
 
 If there is an error condition when processing the rule, Arcjet returns an
 `ERROR` result for that rule and you can check the `message` property on the

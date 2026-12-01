@@ -53,7 +53,7 @@ The following fields are required:
 The following fields are optional:
 
 *   `characteristics` (`string[]`) – A list of [characteristics](/fingerprints#built-in-characteristics) to be used to uniquely identify clients.
-*   `proxies` (`Array<string | ProxyService>`) – A list of one or more trusted proxies. Arcjet excludes these addresses when it determines the client IP address. This is useful if you are behind a load balancer or proxy that sets the client IP address in a header. You can also pass a proxy service such as `cloudflare()` to read the real client IP from a service-specific header. For an example, see [Load balancers and proxies](#load-balancers-and-proxies).
+*   `proxies` (`Array<string | ProxyService>`) – A list of one or more trusted proxies. Arcjet excludes these addresses when it determines the client IP address. This is useful if you are behind a load balancer or proxy that sets the client IP address in a header. You can also pass a proxy service such as `cloudflare()` to read the real client IP from a service-specific header. For an example, see [Load balancers and proxies](/reference/bun#load-balancers-and-proxies).
 
 *   [TS](#tab-panel-XXX-0)
 *   [JS](#tab-panel-XXX-1)
@@ -587,7 +587,7 @@ The `protect` function function returns a `Promise` that resolves to an `ArcjetD
 *   `reason` (`ArcjetReason`) – An object containing more detailed information about the conclusion.
 *   `results` (`ArcjetRuleResult[]`) – An array of `ArcjetRuleResult` objects containing the results of each rule that was executed.
 *   `ttl` (`uint32`) – The time-to-live for the decision in seconds. This is the time that the decision is valid for. After this time, Arcjet re-evaluates the decision. The SDK automatically caches `DENY` decisions for the length of the TTL.
-*   `ip` (`ArcjetIpDetails`) – An object containing Arcjet’s analysis of the client IP address. For more information, see [IP analysis](#ip-analysis).
+*   `ip` (`ArcjetIpDetails`) – An object containing Arcjet’s analysis of the client IP address. For more information, see [IP analysis](/reference/bun#ip-analysis).
 
 ### Conclusion
 
@@ -910,7 +910,7 @@ Error handling
 
 [Section titled “Error handling”](#error-handling)
 
-Arcjet is designed to fail open so that a service issue or misconfiguration does not block all requests. The SDK also times out and fails open after 2000 ms by default. However, in most cases, the response time is less than 20 ms to 30 ms.
+A denial from `protect()` means a rule blocked the HTTP request. A decision error means the SDK could not finish evaluating it, for example because the call timed out. The examples log that error and let the request continue. If the route sends sensitive data or otherwise depends on a completed check, return a temporary error before doing that work. See [HTTP error handling](/best-practices#implement-your-own-error-handling).
 
 If there is an error condition when processing the rule, Arcjet returns an `ERROR` result for that rule and you can check the `message` property on the rule’s error result for more information.
 

@@ -20,7 +20,7 @@ func saveNote(_ context.Context, in noteArgs) (map[string]string, error) {
 }
 
 var (
-	errPHI       = errors.New("remove health identifiers from the note")
+	errPHI       = errors.New("note blocked by policy")
 	errUnchecked = errors.New("couldn't check the note for PHI, try again")
 )
 
@@ -37,13 +37,12 @@ func screenNote(ctx context.Context, guard *arcjet.GuardClient, userID, note str
 	if err != nil {
 		return err
 	}
-	if decision.IsDenied() {
-		// The note carries PHI. Ask the user to remove it.
+	if decision.IsDenied() && decision.Reason != arcjet.ReasonError {
+		// A policy blocked the note.
 		return errPHI
 	}
-	if decision.HasFailedOpen() {
-		// Arcjet couldn't complete the check, so the call failed open. Reject
-		// the note to fail closed, or log the error and continue to fail open.
+	if !decision.IsAllowed() ||
+		decision.PolicyEvaluation == nil || decision.PolicyEvaluation.Status != arcjet.GuardPolicyStatusApplied {
 		return errUnchecked
 	}
 	return nil

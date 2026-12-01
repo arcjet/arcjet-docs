@@ -192,8 +192,8 @@ Don't also wrap these tools with
 | `onGuardError` | `guardTool`, `guardHooks` | `"deny"` (default) or `"allow"`. |
 | `onDeny` | `guardTool`, `guardHooks` | Reshape the denial payload. `guardTool` returns that object as the tool result. `guardHooks` JSON-stringifies it onto `event.cancel`. |
 
-Inbound screening uses direct `guard()`, which takes `label` (not
-`action`) and fails open.
+When you screen the prompt yourself, pass the policy label as `label` in
+the `guard()` call.
 
 </TabItem>
 <TabItem label="Python">
@@ -212,7 +212,7 @@ Inbound screening uses direct `guard()`, which takes `label` (not
 | `correlation_id` | No | Caller-owned fallback when the object you pass to `strands_agent_context` has no ID. Never minted. |
 | `session_id` | No | Same, when the application calls the ID a session. Ignored when `correlation_id` is set. |
 | `request_id` | No | Same, when the application calls the ID a request. Ignored when `correlation_id` or `session_id` is set. |
-| `on_guard_error` | No | `"deny"` (default) or `"allow"`. A real `DENY` always blocks. |
+| `on_guard_error` | No | `"deny"` (default) or `"allow"`. Service denials and known live-rule denials still block. |
 
 `guard_hooks` accepts this contract:
 
@@ -227,10 +227,10 @@ Inbound screening uses direct `guard()`, which takes `label` (not
 | `correlation_id` | No | Caller-owned fallback when `invocation_state` has no ID. Never minted. |
 | `session_id` | No | Same, when the application calls the ID a session. Ignored when `correlation_id` is set. |
 | `request_id` | No | Same, when the application calls the ID a request. Ignored when `correlation_id` or `session_id` is set. |
-| `on_guard_error` | No | `"deny"` (default) or `"allow"`. A real `DENY` always blocks. |
+| `on_guard_error` | No | `"deny"` (default) or `"allow"`. Service denials and known live-rule denials still block. |
 
-Inbound screening uses direct `guard()`, which takes `label` (not
-`action`) and fails open.
+When you screen the prompt yourself, pass the policy label as `label` in
+the `guard()` call.
 
 </TabItem>
 </Tabs>
@@ -288,10 +288,10 @@ Don't raise from the wrapper. A raise is swallowed into
 There is no inbound hook and no inbound helper. Put prompt-injection and other
 inbound rules in the application before you call the agent.
 
-A direct guard call fails open, so an `ALLOW` is not proof the rules ran. Gate
-inbound on the failed-open check if this call site must fail closed. The
-authored-tool wrapper and the hooks provider already default to that. On
-`DENY`, don't call the agent.
+Check the user’s text before calling `agent.invoke` or `agent.stream`, and
+start the agent only after an explicit allow. If you support older SDKs,
+check the failed-open flag before starting the run. The tool wrapper and
+hooks provider handle incomplete checks for the calls they wrap.
 
 <Tabs syncKey="language">
 <TabItem label="JavaScript / TypeScript">
@@ -360,7 +360,7 @@ export async function runAgent(conversationId: string, userText: string) {
     ...strandsAgentContext({ invocationState }),
   });
 
-  if (decision.conclusion === "DENY" || decision.hasFailedOpen()) {
+  if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
     throw new Error("message blocked");
   }
 
@@ -397,7 +397,7 @@ async def run_agent(conversation_id: str, user_text: str):
         rules=[inbound(user_text)],
         correlation_id=derived.correlation_id,
     )
-    if decision.conclusion == "DENY" or decision.has_failed_open():
+    if decision.conclusion != "ALLOW" or decision.has_failed_open():
         raise RuntimeError("message blocked")
 
     agent = Agent(
@@ -606,9 +606,9 @@ The authored-tool wrapper and the hooks provider fail closed. If Guard cannot
 be evaluated, the wrapped tool does not run and the before-tool-call event
 cancels the call instead of running the tool.
 
-Fail open only when executing without a complete security decision is
-acceptable, such as a read-only lookup. A `DENY` conclusion always blocks,
-whatever the fail behavior is set to. A direct guard call still fails open.
+You can configure a low-risk tool to run after an eligible availability
+failure, for example if it only reads public data. The helper still honors
+service denials and known live-rule denials.
 
 For more information about fail-open versus fail-closed behavior, see
 <Link.Page href="/guards/reference#availability-and-fail-behavior">Availability and fail behavior</Link.Page>.
@@ -624,7 +624,7 @@ accepted value is `"allow"`.
 
 `guard_tool` and `guard_hooks` default to
 `on_guard_error="deny"`. The helpers reject any value other than `"allow"`.
-`has_failed_open()` returns `True` when the core `guard()` call failed open.
+
 
 </TabItem>
 </Tabs>

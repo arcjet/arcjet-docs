@@ -86,7 +86,7 @@ pip install "arcjet[google-adk]"
 ```
 
 `arcjet[google-adk]` depends on `google-adk>=2.0.0,<3`. CPython
-3.10 or later.
+3.11 or later.
 
 Import helpers from `arcjet.guard.google_adk`:
 
@@ -219,8 +219,8 @@ also wrap these tools with `@arcjet/guard/google-adk/v2` or
 | `sessionId` | `guardPlugin` | Caller-owned fallback when the object you pass to `googleAdkContext` doesn't carry one. A string, or a function of the same input as `rules`. Prefer putting the ID on `runAsync` and the context helper. |
 | `onGuardError` | `guardPlugin` | `"deny"` (default) or `"allow"`. |
 
-Inbound screening uses direct `guard()`, which takes `label` (not
-`action`) and fails open.
+When you screen the prompt yourself, pass the policy label as `label` in
+the `guard()` call.
 
 </TabItem>
 <TabItem label="Python">
@@ -241,8 +241,8 @@ Inbound screening uses direct `guard()`, which takes `label` (not
 The tool-call envelope is the model-produced arguments plus
 `tool_name`. Read `call["recipient"]`, not `call["input"]`.
 
-Inbound screening uses direct `guard()`, which takes `label` (not
-`action`) and fails open.
+When you screen the prompt yourself, pass the policy label as `label` in
+the `guard()` call.
 
 </TabItem>
 </Tabs>
@@ -312,10 +312,10 @@ There is no inbound hook, so there is no inbound helper. Put
 prompt-injection and other inbound rules in the application before
 you call the runner.
 
-A direct guard call fails open, so an `ALLOW` is not proof the rules
-ran. Gate inbound on the failed-open check if this call site must
-fail closed. The Runner plugin already defaults to that. On `DENY`,
-don't call the runner.
+Wait for an explicit allow before starting the runner. If a required check
+cannot finish, the direct Guard call returns `DENY` with reason `ERROR`, so
+the application can report an unavailable check without sending the prompt
+to the agent.
 
 <Tabs syncKey="language">
 <TabItem label="JavaScript / TypeScript">
@@ -389,7 +389,7 @@ export async function runAgent(
     ...googleAdkContext(appContext),
   });
 
-  if (decision.conclusion === "DENY" || decision.hasFailedOpen()) {
+  if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
     throw new Error("message blocked");
   }
 
@@ -485,7 +485,7 @@ async def run_agent(conversation_id: str, user_text: str):
         rules=[inbound(user_text)],
         correlation_id=derived.correlation_id,
     )
-    if decision.conclusion == "DENY" or decision.has_failed_open():
+    if decision.conclusion != "ALLOW" or decision.has_failed_open():
         raise RuntimeError("message blocked")
 
     def plugin_rules(call):
@@ -673,9 +673,7 @@ before-tool callback returns the deny dict instead of calling the
 tool.
 
 Fail open only when executing without a complete security decision
-is acceptable, such as a read-only lookup. A `DENY` conclusion
-always blocks, whatever the fail behavior is set to. A direct
-guard call still fails open.
+is acceptable, such as a read-only lookup. A service denial or known live-rule denial always blocks.
 
 For more information about fail-open versus fail-closed behavior, see
 <Link.Page href="/guards/reference#availability-and-fail-behavior">Availability and fail behavior</Link.Page>.

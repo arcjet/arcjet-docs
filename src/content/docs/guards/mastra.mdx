@@ -94,9 +94,9 @@ a tripwire. Use a separate action name for outbound text on
 `outputProcessors`. `processInputStep` screens later agentic steps so a tool
 continuation cannot skip the inbound gate.
 
-Helpers default to `onGuardError: "deny"`. `"allow"` is a legitimate choice on
-the inbound processor, because failing closed there stops the agent answering
-during an outage.
+The inbound processor keeps the prompt out of the model when a required
+check fails. Use `onGuardError: "allow"` only on a processor that can safely
+receive unchecked text.
 
 ```ts
 import { Agent } from "@mastra/core/agent";
@@ -213,10 +213,11 @@ Pass `hooks` to the `Agent` constructor (or to `generate` / `stream`).
 
 ## Fail-closed default
 
-Mastra helpers default to `onGuardError: "deny"`. If Guard cannot be evaluated,
-the tool does not run and inbound `processInput` aborts the turn. `"allow"` is
-a legitimate choice on the inbound processor because failing closed there
-stops the agent answering during an outage.
+If Guard cannot complete a required check, `processInput` aborts the turn
+and the tool hook leaves the tool untouched. You can set
+`onGuardError: "allow"` on a processor or tool that can safely continue during
+an outage. The helper still honors service denials and known live-rule
+denials.
 
 ## Correlation
 

@@ -452,12 +452,12 @@ an outage differently:
 
 | Call             | Runs                        | Protects               | If Arcjet can't complete the check                                   |
 | ---------------- | --------------------------- | ---------------------- | -------------------------------------------------------------------- |
-| Direct `guard()` | Before the model runs       | The model              | Fails open: the decision is `ALLOW`, and `hasFailedOpen()` is `true` |
+| Direct `guard()` | Before the model runs       | The model              | Returns `DENY` with reason `ERROR` |
 | Wrapped tool     | When the agent calls a tool | The tool's destination | Fails closed: the tool doesn't run                                   |
 
-A direct call to `guard()` fails open, so you choose how to handle the flow.
-Check for a `DENY` and for a failed-open decision, and decide what each one
-does. For PHI, rejecting the text in both cases keeps the check fail-closed.
+A direct call to `guard()` returns `DENY` when a required check is unavailable.
+On denial, keep the text from reaching the model. To support older clients,
+also check for a reported failed-open decision.
 
 A wrapped tool, such as one from `guardTool()`, fails closed, but you choose
 what happens in the flow. Set `onGuardError` to `"allow"` to run the tool when

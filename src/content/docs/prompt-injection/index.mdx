@@ -108,27 +108,23 @@ Omitting `mode` or passing `threshold=` raises `TypeError`.
 
 ### Errors and timeouts
 
-If Arcjet can't complete the check in time, or the text to check is missing,
-the rule returns an error result instead of a verdict. An error result doesn't
-deny, so the request is allowed. This keeps a service issue from blocking your
-AI features.
+Check the prompt before sending it to the model. If a required live Guard
+check cannot finish, the decision is `DENY` with reason `ERROR`, and Go may
+return a Go error alongside the decision. To diagnose the failure, read
+`errorResults()` in JavaScript, `error_results()` in Python, or
+`ErrorResults()` in Go. See the
+<Link.Page href="/guards/reference#availability-and-fail-behavior">Guard SDK version and migration guidance</Link.Page>.
 
-Prompt injection detection accepts up to 128&nbsp;KiB of text. Larger text
-returns an error in dry run mode and a denial in live mode. To check longer
-text, split it into parts and check each one.
+If your endpoint uses HTTP `protect()`, the SDK can report an error decision
+when a check fails. Treat both a denial and an evaluation error as a reason
+to stop when the endpoint requires a screened prompt. Look for an error with
+`isErrored()` in JavaScript, `is_error()` in Python, or `IsErrored()` and the
+returned error in Go.
 
-To detect an error result, check the decision:
-
-- With `protect()`, use `decision.isErrored()` in JavaScript,
-  `decision.is_error()` in Python, or `decision.IsErrored()` in Go.
-- With `guard()`, use `decision.hasFailedOpen()` in JavaScript,
-  `decision.has_failed_open()` in Python, or `decision.HasFailedOpen()` in Go.
-
-Log the error and deny the request, unless your application can accept an
-unchecked prompt. The quick start examples fail closed this way. In an
-<Link.Page href="/guards/remote-policies">agent guard policy</Link.Page>, a live
-rule that reads a prompt injection detector fails closed when the detector
-doesn't return a verdict.
+The detector accepts up to 128&nbsp;KiB per check. Larger inputs are denied
+in live mode and produce an error in dry run. Split longer text and wait for
+a successful check on every part before using it. If a live rule in an
+<Link.Page href="/guards/remote-policies">agent guard policy</Link.Page> depends on this detector, the policy blocks when the verdict is unavailable.
 
 ## Data handling
 

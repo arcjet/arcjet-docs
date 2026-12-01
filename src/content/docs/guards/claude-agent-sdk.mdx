@@ -189,7 +189,7 @@ Don't also wrap these tools with `@arcjet/guard/claude-agent-sdk/v0`.
 | `metadata` | No | Capture metadata, or a function of the parsed tool arguments. |
 | `session_id` | No | Caller-owned UUID. An authored handler has no `extra.session_id`, so pass the same id you give `ClaudeAgentOptions`. Never minted. |
 | `correlation_id` | No | Caller-owned UUID. Falls back to the enclosing `arcjet_sequence`. |
-| `on_guard_error` | No | `"deny"` (default) or `"allow"`. A real `DENY` always blocks. |
+| `on_guard_error` | No | `"deny"` (default) or `"allow"`. Service denials and known live-rule denials still block. |
 
 `guard_hooks` accepts this contract:
 
@@ -206,7 +206,7 @@ Don't also wrap these tools with `@arcjet/guard/claude-agent-sdk/v0`.
 | `exclude` | No | Tools already wrapped with `guard_tool`. Pass `{"server": ..., "name": ...}` to match `mcp__{server}__{name}`, or a bare string for a built-in such as `"Bash"`. |
 | `session_id` | No | Caller-owned UUID fallback. Hook `session_id` is preferred. Never minted. |
 | `correlation_id` | No | Caller-owned UUID. Falls back to the enclosing `arcjet_sequence`. |
-| `on_guard_error` | No | `"deny"` (default) or `"allow"`. A real `DENY` always blocks. |
+| `on_guard_error` | No | `"deny"` (default) or `"allow"`. Service denials and known live-rule denials still block. |
 
 `guard_hooks` needs a tool policy (`action`, `rules`, `exclude`, or
 `tools=True`), an `inbound` policy, or both. There is no `guard_inbound`.
@@ -228,8 +228,8 @@ model sees the prompt.
 On `DENY`, `UserPromptSubmit` returns a block decision and Claude Code erases
 the prompt. The model never sees it.
 
-Helpers fail closed by default. Failing open on inbound is a legitimate choice,
-because failing closed there stops the agent answering during an outage.
+Helpers fail closed by default. Allow an unavailable inbound check only if
+your application can safely send unchecked text to the model.
 Timeout already fail-closes the prompt (Claude Code v2.1.208+).
 
 <Tabs syncKey="language">
@@ -560,16 +560,12 @@ authored `@tool` handlers you own, or `PreToolUse` through
 
 ## Fail-closed default
 
-Claude Agent SDK helpers fail closed by default. If Guard cannot be evaluated,
-the tool does not run and inbound `UserPromptSubmit` blocks the prompt. Failing
-open is a legitimate choice on inbound `UserPromptSubmit`, because failing
-closed there stops the agent answering during an outage. Timeout already
-fail-closes the prompt (Claude Code v2.1.208+).
-
-A `DENY` conclusion always blocks, whatever the fail behavior is set to.
-
-The core guard call still fails open. It returns `ALLOW` and reports that it
-failed open. The wrappers that sit around an effect fail closed.
+On a tool call, the helper leaves the tool untouched if Guard cannot obtain
+a required verdict. On `UserPromptSubmit`, it blocks the prompt before the
+model sees it. Claude Code v2.1.208 and later also blocks the prompt when the
+hook itself times out. An eligible availability failure can be overridden
+for a handler that can safely continue. Service denials and known live-rule
+denials still prevent execution.
 
 <Tabs syncKey="language">
 <TabItem label="JavaScript / TypeScript">
@@ -590,7 +586,6 @@ Set `on_guard_error="allow"` only when you can accept running the
 action without a complete security decision. The helpers reject any
 other value.
 
-`has_failed_open()` returns `True` when the core `guard()` call failed open.
 
 </TabItem>
 </Tabs>

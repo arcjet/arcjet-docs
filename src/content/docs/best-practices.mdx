@@ -295,12 +295,15 @@ adding to them, so include the full current list plus the new range:
 
 ## Implement your own error handling
 
-Calls to `protect()` don't throw an error. Arcjet is designed to fail open so
-that a service issue or misconfiguration does not block all requests.
+Decide what the route should do when Arcjet is temporarily unavailable. A route
+that needs a completed check can return a temporary error. For ordinary
+traffic, the examples below show how to log the evaluation error and continue
+while still honoring any denial. In Go, the `Protect` call can also return a
+Go error, which gives you more information about what failed.
 
-If there is an error condition when processing the rule, Arcjet returns an
-`ERROR` result for that rule and you can check the error message on the rule's
-error result for more information. For example:
+Guard is the API for protecting actions such as tool calls or background jobs.
+When a required live check cannot finish, Guard denies the action. See
+<Link.Page href="/guards/reference#availability-and-fail-behavior">how Guard reports incomplete checks</Link.Page>.
 
 <Tabs syncKey="language">
 <TabItem label="JavaScript / TypeScript">
@@ -308,8 +311,11 @@ error result for more information. For example:
 ```ts
 const decision = await aj.protect(req);
 
+if (decision.isDenied()) {
+  return blockRequest(decision);
+}
 if (decision.isErrored()) {
-  // Fail open: log the error and allow the request
+  // This route can continue without a complete check.
   console.error("Arcjet error", decision.reason.message);
 }
 ```
@@ -320,8 +326,10 @@ if (decision.isErrored()) {
 ```py
 decision = await aj.protect(request)
 
+if decision.is_denied():
+    return block_request(decision)
 if decision.is_error():
-    # Fail open: log the error and allow the request
+    # This route can continue without a complete check.
     logger.error("Arcjet error: %s", decision.reason_v2.message)
 ```
 

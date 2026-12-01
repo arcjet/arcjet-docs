@@ -9,10 +9,8 @@ app = FastAPI()
 arcjet = launch_arcjet(key=os.environ["ARCJET_KEY"])
 moderate = ModerateContent()
 
-
 class MessageRequest(BaseModel):
     message: str
-
 
 @app.post("/messages")
 async def create_message(body: MessageRequest):
@@ -20,12 +18,13 @@ async def create_message(body: MessageRequest):
         label="message.received",
         rules=[moderate(body.message)],
     )
-    # Deny harmful content, text over 128 KiB, and checks that Arcjet couldn't
-    # complete. Arcjet moderates the first 60 KB and adds an AJ1142 warning to
-    # decision.warnings for longer text. To moderate all of it, split it up.
-    if decision.conclusion == "DENY" or decision.has_failed_open():
+
+    if decision.reason == "ERROR":
+        raise HTTPException(status_code=503, detail="Content check could not complete")
+
+    if decision.conclusion != "ALLOW":
         raise HTTPException(
             status_code=400,
-            detail="Harmful content detected – rephrase your message",
+            detail="Message blocked by policy",
         )
     return {"ok": True}

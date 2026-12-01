@@ -146,7 +146,7 @@ The following fields are required:
 The following fields are optional:
 
 *   `characteristics` (`string[]`) – A list of [characteristics](/fingerprints#built-in-characteristics) to be used to uniquely identify clients.
-*   `proxies` (`Array<string | ProxyService>`) – A list of one or more trusted proxies. Arcjet excludes these addresses when it determines the client IP address. This is useful if you are behind a load balancer or proxy that sets the client IP address in a header. You can also pass a proxy service such as `cloudflare()` to read the real client IP from a service-specific header. For an example, see [Load balancers and proxies](#load-balancers-and-proxies).
+*   `proxies` (`Array<string | ProxyService>`) – A list of one or more trusted proxies. Arcjet excludes these addresses when it determines the client IP address. This is useful if you are behind a load balancer or proxy that sets the client IP address in a header. You can also pass a proxy service such as `cloudflare()` to read the real client IP from a service-specific header. For an example, see [Load balancers and proxies](/reference/astro#load-balancers-and-proxies).
 
 The integration validates each rule with Zod `.strict()`. Unknown fields throw at startup. `detectPromptInjection` accepts only `mode`. Leftover `threshold` in this config throws; the core JS SDK ignores it instead.
 
@@ -407,7 +407,7 @@ For limits, drop behavior, and language-specific notes, see [Guard metadata](/gu
 
 [Section titled “Pages”](#pages)
 
-Arcjet protects dynamic Astro pages, not static pages ([learn more about this](#static-routes)).
+Arcjet protects dynamic Astro pages, not static pages ([learn more about this](/reference/astro#static-routes)).
 
 src/pages/protected.astro
 
@@ -437,7 +437,7 @@ if (decision.isDenied()) {
 
 [Section titled “Server endpoints”](#server-endpoints)
 
-Arcjet protects dynamic Astro server endpoints, not static ones ([learn more about this](#static-routes)).
+Arcjet protects dynamic Astro server endpoints, not static ones ([learn more about this](/reference/astro#static-routes)).
 
 *   [TS](#tab-panel-XXX-0)
 *   [JS](#tab-panel-XXX-1)
@@ -501,7 +501,7 @@ Arcjet can be used in Astro middleware to protect multiple routes at once. This 
 
 Note
 
-Some server Adapters, such as Vercel, only run middleware at build time for [Static routes](#static-routes). Only call `protect` when `context.isPrerendered === false`.
+Some server Adapters, such as Vercel, only run middleware at build time for [Static routes](/reference/astro#static-routes). Only call `protect` when `context.isPrerendered === false`.
 
 *   [TS](#tab-panel-XXX-0)
 *   [JS](#tab-panel-XXX-1)
@@ -1043,7 +1043,7 @@ Error handling
 
 [Section titled “Error handling”](#error-handling)
 
-Arcjet is designed to fail open so that a service issue or misconfiguration does not block all requests. The SDK also times out and fails open after 2000 ms by default. However, in most cases, the response time is less than 20 ms to 30 ms.
+A denial from `protect()` means a rule blocked the HTTP request. A decision error means the SDK could not finish evaluating it, for example because the call timed out. The examples log that error and let the request continue. If the route sends sensitive data or otherwise depends on a completed check, return a temporary error before doing that work. See [HTTP error handling](/best-practices#implement-your-own-error-handling).
 
 If there is an error condition when processing the rule, Arcjet returns an `ERROR` result for that rule and you can check the `message` property on the rule’s error result for more information.
 

@@ -196,9 +196,9 @@ To pick an adapter and see how each SDK reports a denial, see
 
 ## Limitations
 
-- The direct `guard()` call fails open. If Arcjet can't complete the check, it
-  returns `ALLOW` marked as failed open, so check for that before a sensitive
-  action. Framework integrations fail closed by default.
+- Framework wrappers block by default when a required check cannot finish.
+  For direct calls and per-wrapper availability options, see
+  <Link.Page href="/guards/reference#availability-and-fail-behavior">Guard failure handling</Link.Page>.
 - A policy reads only what the call sends. A label that matches no published
   policy evaluates no policy. A missing required input fails a live rule
   closed, and an input the policy doesn't declare is dropped with a warning.

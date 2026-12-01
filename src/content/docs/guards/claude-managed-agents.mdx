@@ -206,7 +206,7 @@ It answers `{ allowed: true, sent }`, or
 | `rules` | No | Bound SDK rule inputs, or a callable of the tool arguments. Omit to submit none. |
 | `metadata` | No | Capture metadata, or a callable of the tool arguments. |
 | `session_id` | No | Correlation ID your application owns. Never minted, and never an Anthropic session or event ID. |
-| `on_guard_error` | No | `"deny"` (default) or `"allow"`. A real `DENY` always blocks. |
+| `on_guard_error` | No | `"deny"` (default) or `"allow"`. Service denials and known live-rule denials still block. |
 
 Pass `run` for the hosted path. The handler it returns is called as
 `await handler(event, send=..., anthropic_session_id=...)`, where
@@ -229,7 +229,7 @@ send the success result.
 | `rules` | No | Bound SDK rule inputs, or a callable of `{"prompt": ..., "content": ..., "type": ...}`. Omit to submit none. |
 | `metadata` | No | Capture metadata, or a callable of the message arguments. |
 | `session_id` | No | Correlation ID your application owns. Never minted, and never an Anthropic session or event ID. |
-| `on_guard_error` | No | `"deny"` (default) or `"allow"`. A real `DENY` always blocks. |
+| `on_guard_error` | No | `"deny"` (default) or `"allow"`. Service denials and known live-rule denials still block. |
 
 There is no `inbound` option in Python and no inbound helper: `action`
 and `rules` sit at the top level, and the returned callable replaces
@@ -249,10 +249,9 @@ the model sees the prompt.
 
 On `DENY`, don't send the event. The model never sees the prompt.
 
-Helpers default to `onGuardError: "deny"` /
-`on_guard_error="deny"`. `"allow"` is a legitimate choice on
-inbound, because failing closed there stops the agent answering during
-an outage.
+Helpers block by default when evaluation cannot complete. Set
+`onGuardError: "allow"` or `on_guard_error="allow"` only on an inbound handler
+that can safely accept unchecked text.
 
 Correlate on an ID your application owns, such as a conversation ID.
 Don't mint one per call, and don't reuse the Anthropic session `id`.
@@ -510,21 +509,12 @@ deny the call from this adapter.
 
 ## Fail-closed default
 
-Claude Managed Agents helpers default to `onGuardError: "deny"` /
-`on_guard_error="deny"`. If Guard cannot be evaluated, inbound
-`user.message` is not sent and the custom-tool handler does not run.
-
-Set `onGuardError: "allow"` or `on_guard_error="allow"` only when
-you can accept running the action without a complete security
-decision. `"allow"` is a legitimate choice on inbound `user.message`
-because failing closed there stops the agent answering during an
-outage.
-
-A `DENY` conclusion always blocks, regardless of `onGuardError` /
-`on_guard_error`.
-
-The core `guard()` call still fails open. The wrappers that sit
-around an effect fail closed.
+When Guard cannot finish a required check, the adapter holds the inbound
+`user.message` event and leaves the custom-tool handler untouched. For a
+specific event or tool that can safely proceed during an outage, set
+`onGuardError: "allow"` or `on_guard_error="allow"` on its handler. The
+adapter can continue after an eligible availability failure, while service
+denials and known live-rule denials still prevent the action.
 
 For more information about fail-open versus fail-closed behavior, see
 <Link.Page href="/guards/reference#availability-and-fail-behavior">Availability and fail behavior</Link.Page>.

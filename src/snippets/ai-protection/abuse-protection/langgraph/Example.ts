@@ -1,4 +1,8 @@
-import { launchArcjet, detectPromptInjection, tokenBucket } from "@arcjet/guard";
+import {
+  launchArcjet,
+  detectPromptInjection,
+  tokenBucket,
+} from "@arcjet/guard";
 import { guardTool, langgraphAgentContext } from "@arcjet/guard/langgraph/v1";
 import { tool } from "@langchain/core/tools";
 import { z } from "zod";
@@ -15,14 +19,11 @@ const inbound = detectPromptInjection();
 
 export const lookupOrder = guardTool(
   arcjet,
-  tool(
-    async ({ orderId }) => ({ orderId, status: "shipped" }),
-    {
-      name: "lookup_order",
-      description: "Look up an order by ID",
-      schema: z.object({ orderId: z.string() }),
-    },
-  ),
+  tool(async ({ orderId }) => ({ orderId, status: "shipped" }), {
+    name: "lookup_order",
+    description: "Look up an order by ID",
+    schema: z.object({ orderId: z.string() }),
+  }),
   {
     action: "order.looked-up",
     rules: (input) => [lookupLimit({ key: input.orderId, requested: 5 })],
@@ -41,7 +42,7 @@ export async function runAgent(
     ...langgraphAgentContext(config),
   });
 
-  if (decision.conclusion === "DENY" || decision.hasFailedOpen()) {
+  if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
     throw new Error("Message blocked");
   }
 

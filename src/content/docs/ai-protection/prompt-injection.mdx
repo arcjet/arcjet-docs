@@ -465,7 +465,7 @@ export async function fetchTool({ url }: { url: string }, userId: string) {
 
   // Deny detected prompt injections, text over 128 KiB, and checks that
   // Arcjet couldn't complete.
-  if (decision.conclusion === "DENY" || decision.hasFailedOpen()) {
+  if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
     // Return a safe placeholder rather than the injected content
     return { content: "[Content blocked: prompt injection detected]" };
   }
@@ -500,7 +500,7 @@ async def fetch_tool(url: str, user_id: str) -> dict:
 
     # Deny detected prompt injections, text over 128 KiB, and checks that
     # Arcjet couldn't complete.
-    if decision.conclusion == "DENY" or decision.has_failed_open():
+    if decision.conclusion != "ALLOW" or decision.has_failed_open():
         # Return a safe placeholder rather than the injected content
         return {"content": "[Content blocked: prompt injection detected]"}
 

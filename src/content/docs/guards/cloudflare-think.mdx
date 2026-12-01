@@ -108,8 +108,8 @@ wrap these tools with `@arcjet/guard/vercel-ai/v7`.
 | `onGuardError` | `guardHooks` | `"deny"` (default) or `"allow"`. |
 | `onDeny` | `guardHooks` | Default substitute. `"block"` is real `DENY` only. Fail-closed unavailability always substitutes. |
 
-Inbound screening uses direct `guard()`, which takes `label` (not
-`action`) and fails open. See the following section.
+When you screen the prompt yourself, pass the policy label as `label` in
+the `guard()` call.
 
 ## Denial payload
 
@@ -247,7 +247,7 @@ export async function screenInbound(
     ...cloudflareThinkContext({ context: appContext }),
   });
 
-  if (decision.conclusion === "DENY" || decision.hasFailedOpen()) {
+  if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
     throw new Error("message blocked");
   }
 }
@@ -261,12 +261,11 @@ the Think turn starts (`chat()`, a messenger reply, or
 `submitMessages()`).
 
 Direct
-`client.guard({ label, rules, ...cloudflareThinkContext({ context }) })`
-is the inbound pattern. Act on that decision. Direct `guard()`
-fails open, so an `ALLOW` isn't proof the rules ran. If this call
-site must fail closed, then gate inbound on
-`decision.hasFailedOpen()`. `guardHooks` already defaults to fail
-closed.
+Call `client.guard({ label, rules, ...cloudflareThinkContext({ context }) })`
+before starting the Think turn. A required check that cannot finish denies
+the turn. If you accept decisions from an older client, also check
+`decision.hasFailedOpen()` before passing the prompt to the agent. The
+`guardHooks` helper applies the same default at the tool boundary.
 
 On `DENY`, don't start the Think turn.
 
@@ -284,7 +283,7 @@ const decision = await arcjet.guard({
   ...cloudflareThinkContext({ context: appContext }),
 });
 
-if (decision.conclusion === "DENY" || decision.hasFailedOpen()) {
+if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
   throw new Error("message blocked");
 }
 ```
@@ -555,10 +554,9 @@ Fail closed always substitutes. `onDeny: "block"` does not apply
 to unavailability. It never throws. It never returns `void` on
 that path.
 
-Set `onGuardError: "allow"` only when executing without a complete
-security decision is acceptable, such as a read-only lookup. Direct
-`guard()` still fails open. For more information about fail-open
-versus fail-closed behavior, see
+If a Think tool can safely run without a completed check, set
+`onGuardError: "allow"` on that wrapper. A low-risk lookup can be a suitable
+case. See
 <Link.Page href="/guards/reference#availability-and-fail-behavior">Availability and fail behavior</Link.Page>.
 
 ## Related

@@ -136,11 +136,12 @@ const decision = await arcjet.guard({
   rules: [moderate(userMessage)],
 });
 
-// Deny harmful content, text over 128 KiB, and checks that Arcjet couldn't
-// complete. Arcjet moderates the first 60 KB and adds an AJ1142 warning to
-// decision.warnings for longer text. To moderate all of it, split it up.
-if (decision.conclusion === "DENY" || decision.hasFailedOpen()) {
-  throw new Error("Harmful content detected – rephrase your message");
+if (decision.reason === "ERROR" || decision.hasFailedOpen()) {
+  console.warn("Moderation did not complete", decision.id, decision.errorResults().map((result) => result.code));
+  throw new Error("Content check could not complete");
+}
+if (decision.conclusion !== "ALLOW") {
+  throw new Error("Message blocked by policy");
 }
 
 const result = moderate.result(decision);
@@ -168,11 +169,10 @@ decision = await arcjet.guard(
     rules=[moderate(text)],
 )
 
-# Deny harmful content, text over 128 KiB, and checks that Arcjet couldn't
-# complete. Arcjet moderates the first 60 KB and adds an AJ1142 warning to
-# decision.warnings for longer text. To moderate all of it, split it up.
-if decision.conclusion == "DENY" or decision.has_failed_open():
-    raise RuntimeError("Harmful content detected – rephrase your message")
+if decision.reason == "ERROR" or decision.has_failed_open():
+    raise RuntimeError("Content check could not complete")
+if decision.conclusion != "ALLOW":
+    raise RuntimeError("Message blocked by policy")
 
 result = moderate.result(decision)
 # `detected` is True when harmful content was found. Billing is None
@@ -206,8 +206,14 @@ if err != nil {
 // Deny harmful content, text over 128 KiB, and checks that Arcjet couldn't
 // complete. Arcjet moderates the first 60 KB and adds an AJ1142 warning to
 // decision.Warnings for longer text. To moderate all of it, split it up.
-if decision.IsDenied() || decision.HasFailedOpen() {
-	return errors.New("content flagged by moderation")
+if decision.HasFailedOpen() || decision.Reason == arcjet.ReasonError {
+	return errors.New("content check could not complete")
+}
+if !decision.IsAllowed() {
+	return errors.New("message blocked by policy")
+}
+if moderation.Result(decision) == nil {
+	return errors.New("missing content moderation verdict")
 }
 
 if result := moderation.Result(decision); result != nil {
@@ -236,21 +242,22 @@ to measure detections before switching to `"LIVE"`.
 
 ### Errors and timeouts
 
-If Arcjet can't complete the check in time, or the text to check is empty, the
-rule returns an error result instead of a verdict. An error result doesn't
-deny, so the call is allowed. This keeps a service issue from blocking your
-application.
+A moderation denial tells your application that policy blocked the message.
+When a required live check fails to finish, Guard also returns `DENY`, with
+reason `ERROR`. In either case, stop before storing or forwarding the text.
+The error results help you decide whether the caller should retry or correct
+the input. Use `errorResults()` in JavaScript, `error_results()` in Python,
+and `ErrorResults()` in Go. Go can also return a Go error alongside the
+decision.
 
-Content moderation evaluates the first 60&nbsp;KB of the text. For longer
-text, Arcjet adds the warning `AJ1142` to `decision.warnings`
-(`decision.Warnings` in Go), and the rest of the text isn't moderated. Text
-larger than 128&nbsp;KiB returns an error in dry run mode and a denial in live
-mode. To moderate all of the text, split it into parts and moderate each one.
+Moderation reads the first 60&nbsp;KB of a message. Longer text produces
+warning `AJ1142`, and the rest of the message goes unchecked. If you need to
+check the entire message, split it into parts and wait for an allow for each
+part before using the text. Inputs over 128&nbsp;KiB are rejected in live mode
+and produce an error in dry run.
 
-To detect an error result, use `decision.hasFailedOpen()` in JavaScript,
-`decision.has_failed_open()` in Python, or `decision.HasFailedOpen()` in Go.
-Log the error and deny the action, unless your application can accept
-unchecked text. The quick start examples fail closed this way.
+See <Link.Page href="/guards/reference#availability-and-fail-behavior">Guard failure handling</Link.Page>
+for the SDK versions that enforce this behavior and for wrapper options.
 
 ## Data handling
 

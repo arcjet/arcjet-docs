@@ -137,7 +137,7 @@ only required one.
 | `Rules` | `func(context.Context, json.RawMessage) ([]arcjet.GuardRuleInput, error)` | SDK rules bound to this call |
 | `CorrelationID` | `string` | Wins over the ID on the context and the one on the session |
 | `Metadata` | `arcjet.Metadata` | Attached to the Guard call and to the capture event |
-| `OnGuardError` | `arcjet.OnGuardError` | The zero value denies. See [Fail-closed default](#fail-closed-default) |
+| `OnGuardError` | `arcjet.OnGuardError` | The zero value denies. See <Link.Page href="/guards/microsoft-agent-framework#fail-closed-default">Fail-closed default</Link.Page> |
 | `OnDeny` | `func(arcjet.GuardDecision) any` | Replaces the result a `DENY` returns to the model |
 
 The three resolvers receive the tool call's raw JSON arguments, so one policy
@@ -417,14 +417,12 @@ agentframework.ToolPolicy{
 }
 ```
 
-That setting covers availability only. A request Arcjet could not use at all,
-such as an invalid `Action` or a rule whose key is empty, is denied whatever
-`OnGuardError` is set to, because the alternative is running the tool under a
-policy that never ran. Those errors wrap `arcjet.ErrGuardMisconfigured`. A
-`DENY` decision always blocks.
-
-For more information about fail-open versus fail-closed behavior, see
-<Link.Page href="/guards/reference#availability-and-fail-behavior">Availability and fail behavior</Link.Page>.
+The override applies when an eligible availability failure leaves the tool
+without a completed check. A configuration error, such as an invalid `Action`
+or a rule with an empty key, still blocks and wraps
+`arcjet.ErrGuardMisconfigured`. Service denials, rejected credentials, and
+known live-rule denials also prevent execution. See
+<Link.Page href="/guards/reference#availability-and-fail-behavior">how Guard handles incomplete checks</Link.Page>.
 
 ## Guard any Go function
 

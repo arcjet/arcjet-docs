@@ -173,8 +173,7 @@ allow decision for every request, but logs what the results would have been if
 they were in live mode. You can view the results in the [Arcjet
 Console](https://console.arcjet.com).
 
-Even in dry run mode Arcjet still evaluates each rule, so you can still [check
-the rule results](#check-rule-results) to see if the email address is valid or
+Even in dry run mode Arcjet still evaluates each rule, so you can still <Link.Page href="/signup-protection/reference#check-rule-results">check the rule results</Link.Page> to see if the email address is valid or
 not, or log them to your database.
 
 <SlotByFramework>
@@ -265,10 +264,12 @@ users who sign up with a free email address.
 
 ## Error handling
 
-Arcjet is designed to fail open so that a service issue or misconfiguration does
-not block all requests. The SDK also times out and fails open after 2000&nbsp;ms
-by default. However, in most cases, the response time is less than 20&nbsp;ms to
-30&nbsp;ms.
+A denial from `protect()` means a rule blocked the HTTP request. A decision
+error means the SDK could not finish evaluating it, for example because the
+call timed out. The examples log that error and let the request continue. If
+the route sends sensitive data or otherwise depends on a completed check,
+return a temporary error before doing that work. See
+<Link.Page href="/best-practices#implement-your-own-error-handling">HTTP error handling</Link.Page>.
 
 If there is an error condition when processing the rule, Arcjet returns an
 `ERROR` result for that rule and you can check the `message` property on the

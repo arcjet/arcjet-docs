@@ -11,7 +11,7 @@ export async function screenPrompt(prompt: string) {
 
   console.log("conclusion", decision.conclusion);
   console.log("reason", decision.reason);
-  console.log("failed open", decision.hasFailedOpen());
+  console.log("errors", decision.errorResults());
 
   for (const result of decision.results) {
     console.log("rule result", result);
