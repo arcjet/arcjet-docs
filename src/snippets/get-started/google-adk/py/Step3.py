@@ -32,7 +32,7 @@ async def run_agent(user: dict, user_text: str):
         label="message.received",
         correlation_id=derived.correlation_id,
     )
-    if decision.conclusion == "DENY" or decision.has_failed_open():
+    if decision.conclusion != "ALLOW":
         raise RuntimeError("Message blocked")
 
     # guard_plugin gates every tool call. Omit actor or inputs and a

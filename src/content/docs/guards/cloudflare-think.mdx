@@ -246,7 +246,7 @@ export async function screenInbound(
     ...cloudflareThinkContext({ context: appContext }),
   });
 
-  if (decision.conclusion === "DENY" || decision.hasFailedOpen()) {
+  if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
     throw new Error("message blocked");
   }
 }
@@ -281,7 +281,7 @@ const decision = await arcjet.guard({
   ...cloudflareThinkContext({ context: appContext }),
 });
 
-if (decision.conclusion === "DENY" || decision.hasFailedOpen()) {
+if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
   throw new Error("message blocked");
 }
 ```

@@ -1,4 +1,8 @@
-import { launchArcjet, detectPromptInjection, tokenBucket } from "@arcjet/guard";
+import {
+  launchArcjet,
+  detectPromptInjection,
+  tokenBucket,
+} from "@arcjet/guard";
 import {
   aiToolsContext,
   createAgentContext,
@@ -24,7 +28,7 @@ export async function runAgent(userId: string, prompt: string) {
     rules: [inbound(prompt)],
   });
 
-  if (decision.conclusion === "DENY" || decision.hasFailedOpen()) {
+  if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
     throw new Error("Message blocked");
   }
 

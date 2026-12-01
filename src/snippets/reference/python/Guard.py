@@ -28,18 +28,16 @@ async def handle_tool_call(user_id: str, message: str) -> str:
         metadata={"user_id": user_id},
     )
 
-    if decision.conclusion == "DENY":
+    if decision.reason == "ERROR" or decision.has_failed_open():
+        raise RuntimeError("Arcjet could not complete the security check")
+
+    if decision.conclusion != "ALLOW":
         # Branch on which rule denied to give the caller something actionable
         rate_limited = user_limit.denied_result(decision)
         if rate_limited:
             retry_in = max(0, rate_limited.reset_at_unix_seconds - int(time.time()))
             raise RuntimeError(f"Rate limited – retry in {retry_in}s")
         raise RuntimeError("Blocked")
-
-    # Fail closed when Arcjet couldn't complete a check, because prompt_scan
-    # protects the tool. Arcjet denies prompt text over 128 KiB.
-    if decision.has_failed_open():
-        raise RuntimeError("Arcjet couldn't check this request")
 
     # Safe to proceed with the tool call
     return "..."

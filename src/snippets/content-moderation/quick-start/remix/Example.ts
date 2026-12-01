@@ -13,14 +13,12 @@ export async function action({ request }: ActionFunctionArgs) {
     rules: [moderate(message)],
   });
 
-  // Deny harmful content, text over 128 KiB, and checks that Arcjet couldn't
-  // complete. Arcjet moderates the first 60 KB and adds an AJ1142 warning to
-  // decision.warnings for longer text. To moderate all of it, split it up.
-  if (decision.conclusion === "DENY" || decision.hasFailedOpen()) {
-    return json(
-      { error: "Harmful content detected – rephrase your message" },
-      { status: 400 },
-    );
+  if (decision.reason === "ERROR") {
+    return json({ error: "Content check could not complete" }, { status: 503 });
+  }
+
+  if (decision.conclusion !== "ALLOW") {
+    return json({ error: "Message blocked by policy" }, { status: 400 });
   }
 
   return json({ ok: true });

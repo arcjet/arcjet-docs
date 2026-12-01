@@ -1,4 +1,8 @@
-import { launchArcjet, detectPromptInjection, policyInput } from "@arcjet/guard";
+import {
+  launchArcjet,
+  detectPromptInjection,
+  policyInput,
+} from "@arcjet/guard";
 import {
   cloudflareThinkContext,
   guardHooks,
@@ -23,7 +27,7 @@ export async function runAgent(
     ...cloudflareThinkContext({ context: appContext }),
   });
 
-  if (decision.conclusion === "DENY" || decision.hasFailedOpen()) {
+  if (decision.conclusion !== "ALLOW") {
     throw new Error("Message blocked");
   }
 

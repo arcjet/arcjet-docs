@@ -154,11 +154,8 @@ const decision = await arcjet.guard({
   rules: [moderate(userMessage)],
 });
 
-// Deny harmful content, text over 128 KiB, and checks that Arcjet couldn't
-// complete. Arcjet moderates the first 60 KB and adds an AJ1142 warning to
-// decision.warnings for longer text. To moderate all of it, split it up.
-if (decision.conclusion === "DENY" || decision.hasFailedOpen()) {
-  throw new Error("Harmful content detected – rephrase your message");
+if (decision.conclusion !== "ALLOW") {
+  throw new Error("Message did not pass content moderation");
 }
 
 const result = moderate.result(decision);
@@ -187,11 +184,8 @@ decision = await arcjet.guard(
     rules=[moderate(text)],
 )
 
-# Deny harmful content, text over 128 KiB, and checks that Arcjet couldn't
-# complete. Arcjet moderates the first 60 KB and adds an AJ1142 warning to
-# decision.warnings for longer text. To moderate all of it, split it up.
-if decision.conclusion == "DENY" or decision.has_failed_open():
-    raise RuntimeError("Harmful content detected – rephrase your message")
+if decision.conclusion != "ALLOW":
+    raise RuntimeError("Message did not pass content moderation")
 
 result = moderate.result(decision)
 # `detected` is True when harmful content was found. Billing is None
@@ -223,11 +217,8 @@ decision, err := guard.Guard(ctx, arcjet.GuardRequest{
 if err != nil {
 	return err
 }
-// Deny harmful content, text over 128 KiB, and checks that Arcjet couldn't
-// complete. Arcjet moderates the first 60 KB and adds an AJ1142 warning to
-// decision.Warnings for longer text. To moderate all of it, split it up.
-if decision.IsDenied() || decision.HasFailedOpen() {
-	return errors.New("content flagged by moderation")
+if !decision.IsAllowed() {
+	return errors.New("message did not pass the required content check")
 }
 
 // Billing is optional. Content moderation usage is measured in text_units.
@@ -243,6 +234,8 @@ Set `Mode` on every Guard rule. An empty `Mode` returns `ErrInvalidMode`.
 
 Keep the response generic. Do not leak detector details or explain exactly
 what was flagged.
+
+These examples assume short messages. See <Link.Page href="/content-moderation#errors-and-timeouts">moderation limits and failure handling</Link.Page> for longer text and production responses.
 
 ## What next?
 

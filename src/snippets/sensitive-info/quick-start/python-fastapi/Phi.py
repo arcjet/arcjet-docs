@@ -14,10 +14,11 @@ async def screen_note(user_id: str, note: str) -> None:
         # Arcjet's server-side detector reads the note for PHI.
         inputs={"note": server_input.string(note)},
     )
-    if decision.conclusion == "DENY":
-        # The note carries PHI. Ask the user to remove it.
-        raise HTTPException(400, "Remove health identifiers from the note")
-    if decision.has_failed_open():
-        # Arcjet couldn't complete the check, so the call failed open. Reject
-        # the note to fail closed, or log the error and continue to fail open.
-        raise HTTPException(503, "Couldn't check the note for PHI. Try again.")
+    if decision.conclusion == "DENY" and decision.reason != "ERROR":
+        raise HTTPException(403, "Note blocked by policy")
+    if (
+        decision.conclusion != "ALLOW"
+        or decision.policy_evaluation is None
+        or decision.policy_evaluation.status != "APPLIED"
+    ):
+        raise HTTPException(503, "The note did not pass the required PHI check")

@@ -55,7 +55,7 @@ The direct client is available in JavaScript, Python, and Go.
 | Reads `ARCJET_KEY` | No | No | Yes, when `Key` is empty |
 | Process-wide registry | `registerArcjet()`, then free `guard()` | `register_arcjet()`, then free `guard()` or `guard_sync()` | None. Pass the client |
 | Rule mode | Defaults to `LIVE` | Defaults to `LIVE` | `Mode` is required. An empty `Mode` returns `ErrInvalidMode` |
-| Incomplete check | `DENY` with reason `ERROR` | `DENY` with reason `ERROR` | `DENY` with reason `ERROR` |
+| Incomplete check | `DENY` with reason `ERROR` (1.17.0+) | `DENY` with reason `ERROR` (1.7.0+) | `DENY` with reason `ERROR`; may also return a Go error |
 
 ### Framework helpers
 
@@ -74,7 +74,7 @@ Python cover the frameworks in the table below. Go covers
 | Blocking variant | None. The client is async | Every entry point has a `_sync` pair | Every call is blocking |
 
 For the shape each framework's denial takes, see
-[Denial responses](#denial-responses).
+<Link.Page href="/guards/framework-integrations#denial-responses">Denial responses</Link.Page>.
 
 ## Choose an adapter
 
@@ -250,23 +250,18 @@ When Guard is unavailable and `onGuardError` is `"deny"`, the payload uses
 
 ## Denials and availability
 
-Direct Guard calls and framework helpers block by default when a required
-live check cannot finish. Direct Guard calls return `DENY` with reason
-`ERROR`. Callers using older or custom Guard clients can also check
-`hasFailedOpen()`, `has_failed_open()`, or `HasFailedOpen()`.
+Framework helpers block by default when evaluation cannot complete. For
+version-specific direct client behavior, see
+<Link.Page href="/guards/reference#availability-and-fail-behavior">Guard failure handling</Link.Page>.
 
 Every framework helper fails closed. The tool does not run, and the model
 receives the same `ArcjetDenialResult` it would receive for a policy denial,
 carrying `reason: "ERROR"`, `retryable: true`, and `retryAfterSeconds: 5`, in
 that framework's envelope. Set `onGuardError: "allow"` in JavaScript,
 `on_guard_error="allow"` in Python, or `OnGuardError: arcjet.OnGuardErrorAllow`
-in Go only when running the action without a complete security decision is
-acceptable. The override covers eligible availability failures. Service
-denials and known live-rule denials still block.
-
-Inbound screening is the case where `"allow"` is often the right choice,
-because failing closed on a user's first message stops the agent answering at
-all.
+in Go only for actions that can safely run without complete evaluation.
+Service denials, rejected credentials, and known live-rule denials remain
+binding.
 
 Two helpers report unavailability differently from the preceding table:
 

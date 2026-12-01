@@ -43,14 +43,18 @@ letters need `@arcjet/guard` 1.14.1, `arcjet` 1.4.0 for Python, or `arcjet-go`
 v1.2.0 or later. One policy owns a label, so you can't save a policy whose
 label differs from another live policy's label only in case.
 
-Arcjet doesn't match an invalid label to a policy, so the guard doesn't run: the
-decision is `ALLOW`, and `hasFailedOpen()` / `has_failed_open()` /
-`HasFailedOpen()` is false. To catch an invalid label early, the adapter
-factories throw or raise `ArcjetInvalidLabelError` (`@arcjet/guard` 1.13.0 or
-later, `arcjet` 1.2.0 or later), or return `ErrInvalidLabel` in Go. `capture()`
-warns `AJ1023` and still sends the event. To check a label that you build
-yourself, call `validateGuardLabel` / `validate_guard_label` /
-`ValidateGuardLabel`.
+An invalid label cannot select a policy. A valid label with no matching
+published policy can return `ALLOW` without a policy verdict. If the action
+requires a remote policy, only continue when the decision allows and policy
+evaluation reports `APPLIED`. Check `policyEvaluation?.status` in JavaScript,
+`policy_evaluation.status` after checking for `None` in Python, or
+`PolicyEvaluation.Status` after checking for `nil` in Go.
+
+For early validation, wrapper factories can reject an invalid label with
+`ArcjetInvalidLabelError` (JavaScript 1.13.0+ and Python 1.2.0+) or
+`ErrInvalidLabel` (Go). `capture()` reports `AJ1023` and still sends the
+event. For a label you construct yourself, use `validateGuardLabel`,
+`validate_guard_label`, or `ValidateGuardLabel`.
 
 The Python adapters derive a default action from a snake_case tool name, so
 `send_email.invoked` is a label you can publish a policy for.

@@ -162,7 +162,7 @@ decision = arcjet.guard(
     label="message.received",
     rules=[inbound(user_text)],
 )
-if decision.conclusion == "DENY" or decision.has_failed_open():
+if decision.conclusion != "ALLOW" or decision.has_failed_open():
     raise RuntimeError("message blocked")
 
 crew.kickoff(inputs={"request": user_text})

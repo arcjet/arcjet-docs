@@ -212,22 +212,20 @@ ConnectError: [deadline_exceeded] the operation timed out
 
 This error means that the Arcjet SDK was unable to connect to the Cloud API
 within the short timeout period. This is usually caused by a network issue. The
-SDK is designed to fail open so that in the event of a network problem or
-outage, it allows requests.
+HTTP `protect()` reports a decision error. Your application can log it and
+continue or return a retryable response for a route that requires a check.
 
 If you see this error frequently,
 <Link.Page href="/support">contact us</Link.Page> so we can investigate.
 
-### Agent guard returned ALLOW but the policy was unavailable
+### Agent Guard could not complete a required check
 
-The direct Agent Guard client fails open when a transport, local evaluation,
-or remote-policy completeness error prevents a full evaluation. The decision
-has conclusion `ALLOW`, but `hasFailedOpen()` (JavaScript) or
-`has_failed_open()` (Python) returns `true` and the error is available through
-`errorResults()` / `error_results()`.
+JavaScript `@arcjet/guard` 1.17.0 and Python `arcjet` 1.7.0 return `DENY` with
+reason `ERROR` when required live evaluation fails. Inspect `errorResults()`
+or `error_results()` to decide whether to retry or fix the configuration.
 
-For sensitive actions, deny when evaluation failed open. The Vercel AI SDK and
-LangChain wrappers do this by default. See
+Go `Guard` also returns an error denial and can return a Go error. Older clients
+can return `ALLOW` after an evaluation failure. See
 <Link.Page href="/guards/reference#availability-and-fail-behavior">Agent guard availability and fail behavior</Link.Page>
 and the <Link.Page href="/guards/langchain">LangChain agent guard</Link.Page>.
 

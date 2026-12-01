@@ -203,7 +203,7 @@ Pass dynamic inputs with the following `Protect` options:
 - `WithSensitiveInfoValue(...)` for text to scan for sensitive information.
 - `WithCorrelationID(...)` to correlate a request decision with related work.
 - `WithMetadata(...)` for nested JSON attached to the decision. See
-  [Metadata](#metadata).
+  <Link.Page href="/reference/go#metadata">Metadata</Link.Page>.
 - `WithIPSrc(...)` to override the automatically detected client IP address.
 
 If your application runs behind a trusted reverse proxy, list the proxy
@@ -403,7 +403,7 @@ closed, for example on a route that sends text to an AI model, deny the request
 when `err` is set or `decision.IsErrored()` is true.
 
 Guard returns a usable decision even when a transport failure occurs. For more
-information, see [Errors and warnings](#errors-and-warnings).
+information, see <Link.Page href="/reference/go#errors-and-warnings">Errors and warnings</Link.Page>.
 
 ## Guard non-HTTP operations
 
@@ -501,7 +501,7 @@ and custom local rules.
 
 To record what your application did after a Guard call, use `Capture`.
 Captures give you visibility and never change a decision. For more information,
-see [Capture](#capture).
+see <Link.Page href="/reference/go#capture">Capture</Link.Page>.
 
 ### Guard an action
 
@@ -578,15 +578,18 @@ an ID for you.
 Guard keeps policy decisions separate from processing problems, so you can
 tell a denial from an error:
 
-- `decision.IsDenied()` reports a policy denial.
+- `decision.IsDenied()` reports a policy denial or an error denial. Check `decision.Reason` to distinguish them.
 - `decision.HasFailedOpen()` reports that an error caused the decision to allow.
 - `decision.ErrorResults()` returns errored rule results.
 - A configured rule's `ErrorResult(decision)` attributes an error to that rule.
 - `decision.Warnings` contains diagnostics that do not change the conclusion.
 
-Arcjet fails open by default, so a service issue doesn't block your
-application. For sensitive operations, choose the fallback yourself: deny when
-`HasFailedOpen()` is true, or use `GuardAction`, which fails closed by default.
+`Guard` returns `DENY` with reason `ERROR` when required live evaluation
+cannot complete. It can also return a Go error. Check for a policy denial
+before handling the error so that a known denial still blocks. Require an
+explicit allow before doing the work. `GuardAction` applies the default
+automatically. For clients predating [arcjet-go#126](https://github.com/arcjet/arcjet-go/pull/126),
+also check `HasFailedOpen()` and verify each required live rule returned a verdict.
 
 ### Content moderation
 
@@ -606,8 +609,11 @@ decision, err := guard.Guard(ctx, arcjet.GuardRequest{
 // Deny harmful content, text over 128 KiB, and checks that Arcjet couldn't
 // complete. Arcjet moderates the first 60 KB and adds an AJ1142 warning to
 // decision.Warnings for longer text. To moderate all of it, split it up.
-if decision.IsDenied() || decision.HasFailedOpen() {
-	return errors.New("content flagged by moderation")
+if err != nil || decision.HasFailedOpen() || decision.Reason == arcjet.ReasonError {
+	return errors.New("content check could not complete")
+}
+if !decision.IsAllowed() {
+	return errors.New("message blocked by policy")
 }
 
 if result := moderation.Result(decision); result != nil {

@@ -74,7 +74,7 @@ export async function chat(userId: string, message: string) {
   // Deny harmful content, text over 128 KiB, and checks that Arcjet couldn't
   // complete. Arcjet moderates the first 60 KB and adds an AJ1142 warning to
   // decision.warnings for longer text. To moderate all of it, split it up.
-  if (inputDecision.conclusion === "DENY" || inputDecision.hasFailedOpen()) {
+  if (inputDecision.conclusion !== "ALLOW" || inputDecision.hasFailedOpen()) {
     return "This message can't be processed. Rephrase it and try again.";
   }
 
@@ -88,7 +88,7 @@ export async function chat(userId: string, message: string) {
     rules: [moderate(reply)],
   });
 
-  if (outputDecision.conclusion === "DENY" || outputDecision.hasFailedOpen()) {
+  if (outputDecision.conclusion !== "ALLOW" || outputDecision.hasFailedOpen()) {
     return "This response can't be shown. Try a different request.";
   }
 
@@ -119,7 +119,7 @@ async def chat(user_id: str, message: str) -> str:
     # Deny harmful content, text over 128 KiB, and checks that Arcjet couldn't
     # complete. Arcjet moderates the first 60 KB and adds an AJ1142 warning to
     # decision.warnings for longer text. To moderate all of it, split it up.
-    if input_decision.conclusion == "DENY" or input_decision.has_failed_open():
+    if input_decision.conclusion != "ALLOW" or input_decision.has_failed_open():
         return "This message can't be processed. Rephrase it and try again."
 
     # Replace with your model call
@@ -132,7 +132,7 @@ async def chat(user_id: str, message: str) -> str:
         rules=[moderate(reply)],
     )
 
-    if output_decision.conclusion == "DENY" or output_decision.has_failed_open():
+    if output_decision.conclusion != "ALLOW" or output_decision.has_failed_open():
         return "This response can't be shown. Try a different request."
 
     return reply
@@ -174,7 +174,7 @@ export async function checkMessage(userId: string, message: string) {
   // Returns true only when both checks ran and allowed the message, so a
   // check that Arcjet couldn't complete fails closed. Arcjet denies text over
   // 128 KiB.
-  return decision.conclusion !== "DENY" && !decision.hasFailedOpen();
+  return decision.conclusion === "ALLOW";
 }
 ```
 
@@ -201,7 +201,7 @@ async def check_message(user_id: str, message: str) -> bool:
     # Returns True only when both checks ran and allowed the message, so a
     # check that Arcjet couldn't complete fails closed. Arcjet denies text over
     # 128 KiB.
-    return decision.conclusion != "DENY" and not decision.has_failed_open()
+    return decision.conclusion == "ALLOW"
 ```
 
 </TabItem>
@@ -213,11 +213,11 @@ information about prompt injection, see
 
 ## Handle errors
 
-If Arcjet can't complete a content moderation check, the rule returns an error
-result and the call is allowed, so a service issue doesn't block your
-application. If your application can't accept unchecked text, check
-`decision.hasFailedOpen()` in JavaScript or `decision.has_failed_open()` in
-Python and deny the action yourself. For more information, see
+Proceed only after `ALLOW` on both checks. JavaScript `@arcjet/guard` 1.17.0
+and Python `arcjet` 1.7.0 return `DENY` with reason `ERROR` when required live
+evaluation fails. Log the decision ID and error codes internally. Use a
+retryable response for temporary failures and a separate response for content
+that policy actually blocked. See
 <Link.Page href="/content-moderation#errors-and-timeouts">Errors and timeouts</Link.Page>.
 
 ## Learn more

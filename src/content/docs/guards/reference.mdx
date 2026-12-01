@@ -59,7 +59,7 @@ const decision = await arcjet.guard({
 | `actor`          | Optional trusted, application-asserted identity                           |
 | `inputs`         | Named values created with `policyInput.server.*` or `policyInput.local.*` |
 | `rules`          | Optional SDK rule submissions; an empty list still calls Guard            |
-| `metadata`       | Nested JSON for analytics and debugging. See [Metadata](#metadata).       |
+| `metadata`       | Nested JSON for analytics and debugging. See <Link.Page href="/guards/reference#metadata">Metadata</Link.Page>.       |
 | `correlationId`  | Identifier shared across related calls                                    |
 | `timeoutSeconds` | Guard request timeout; defaults to 2 seconds                              |
 | `signal`         | Optional cancellation signal                                              |
@@ -84,7 +84,7 @@ decision = await arcjet.guard(
 | `actor`          | Optional trusted, application-asserted identity                     |
 | `inputs`         | Named values created with `server_input.*` or `local_input.*`       |
 | `rules`          | Optional SDK rule submissions; an empty sequence still calls Guard  |
-| `metadata`       | Nested JSON for analytics and debugging. See [Metadata](#metadata). |
+| `metadata`       | Nested JSON for analytics and debugging. See <Link.Page href="/guards/reference#metadata">Metadata</Link.Page>. |
 | `correlation_id` | Identifier shared across related calls                              |
 
 The client request timeout is set on `launch_arcjet()` /
@@ -114,7 +114,7 @@ decision, err := guard.Guard(ctx, arcjet.GuardRequest{
 | `Actor`         | Optional trusted, application-asserted identity                       |
 | `Inputs`        | Named values created with `GuardPolicyServer*` or `GuardPolicyLocal*` |
 | `Rules`         | Optional SDK rule submissions; an empty list still calls Guard        |
-| `Metadata`      | Nested JSON for analytics and debugging. See [Metadata](#metadata).   |
+| `Metadata`      | Nested JSON for analytics and debugging. See <Link.Page href="/guards/reference#metadata">Metadata</Link.Page>.   |
 | `CorrelationID` | Identifier shared across related calls                                |
 
 </TabItem>
@@ -262,60 +262,72 @@ which program produced an answer.
 
 ## Availability and fail behavior
 
-Direct Guard calls fail closed by default. A timeout, unavailable response, or
-missing or invalid verdict for a required live check returns `DENY` with reason
-`ERROR`. Completed live denials retain their enforcement reason. A dry-run
-failure stays diagnostic.
-
-A live rule needs an explicit verdict for the submitted rule and evaluation
-mode. An overall `ALLOW` with an omitted, mismatched, or unusable live result
-cannot authorize the action.
+A timeout, unavailable response, or missing or invalid verdict for a required
+live check returns `DENY` with reason `ERROR`. This behavior begins in
+`@arcjet/guard` 1.17.0, `arcjet` for Python 1.7.0, and Go SDK releases that
+include [arcjet-go#126](https://github.com/arcjet/arcjet-go/pull/126). Completed live denials retain their reason.
+Dry-run failures remain diagnostic.
 
 ### Migrating from a fail-open Guard client
 
-This is a breaking behavior change for direct Guard callers. Older clients
-could return `ALLOW` after an availability failure, and a missing rule result
-could appear as an ordinary allow. Review your direct call sites before
-upgrading. Use the decision's error results to decide whether to retry or
-stop. Keep the failed-open check in the examples below if your application
-also accepts decisions from older SDKs or custom clients. HTTP `protect()`
-retains its existing failure behavior.
-
-Framework wrappers block by default. A call site can opt into eligible
-availability failures with `onGuardError: "allow"` in JavaScript,
-`on_guard_error="allow"` in Python, or `OnGuardError: arcjet.OnGuardErrorAllow`
-in Go. A service denial, rejected credential, or known live-rule denial
-still blocks. Direct Guard callers control what their application does with
-the returned decision. The wrapper switch applies to wrapped actions.
+Proceed only on `ALLOW`. Handle `ERROR` separately from a policy denial. Log
+the decision ID and error codes internally, return a retryable response for a
+temporary outage, and correct invalid input or configuration before retrying.
+Older or custom clients may return `ALLOW` and report failed-open evaluation.
+Keep the compatibility check when accepting those decisions. HTTP `protect()`
+retains its existing error behavior.
 
 <Tabs syncKey="language">
 <TabItem label="JavaScript / TypeScript">
 
 ```ts
-if (decision.conclusion === "DENY" || decision.hasFailedOpen()) {
-  throw new Error("Action blocked");
+if (decision.reason === "ERROR" || decision.hasFailedOpen()) {
+  return handleGuardFailure(decision.id, decision.errorResults());
 }
+if (decision.conclusion !== "ALLOW") return handleDenied(decision);
+return runAction();
 ```
-
-Use `decision.errorResults()` for diagnostics.
 
 </TabItem>
 <TabItem label="Python">
 
 ```py
-if decision.conclusion == "DENY" or decision.has_failed_open():
-    raise RuntimeError("Action blocked")
+if decision.reason == "ERROR" or decision.has_failed_open():
+    return handle_guard_failure(decision.id, decision.error_results())
+if decision.conclusion != "ALLOW":
+    return handle_denied(decision)
+return run_action()
 ```
 
-Use `decision.error_results()` for diagnostics.
+</TabItem>
+<TabItem label="Go">
+
+```go
+if decision.IsDenied() && decision.Reason != arcjet.ReasonError {
+	return handleDenied(decision)
+}
+if err != nil || decision.Reason == arcjet.ReasonError || decision.HasFailedOpen() {
+	return handleGuardFailure(decision.ID, decision.ErrorResults(), err)
+}
+if !decision.IsAllowed() {
+	return handleDenied(decision)
+}
+return runAction()
+```
+
+A known denial can accompany a Go error. Preserve the denial. In older Go
+SDKs, `HasFailedOpen()` detects an explicit failed-open result. If an older
+client omits a verdict for a required live rule, check for that missing result
+before executing the action. See the <Link.Page href="/reference/go#guard-non-http-operations">Go Guard SDK reference</Link.Page>.
 
 </TabItem>
 </Tabs>
 
-Agent framework wrappers have a stricter default: the wrapped tool does not
-execute on either a real `DENY` or unavailable evaluation. Use
-`onGuardError: "allow"` / `on_guard_error="allow"` to opt a wrapper into
-execution when the security check cannot be completed.
+Framework wrappers block by default. For an action that can safely run during
+an availability failure, set `onGuardError: "allow"` in JavaScript or
+`on_guard_error="allow"` in Python, or `OnGuardError: arcjet.OnGuardErrorAllow`
+in Go on that wrapper. A service denial, rejected credential, or known
+live-rule denial still blocks.
 
 JavaScript `guardTool` wrappers share one `ArcjetDenialResult` payload. The
 envelope is per-framework. `guardAction` still throws so application code
@@ -422,8 +434,8 @@ async def test_refund_captures_an_event():
 ```
 
 The test client answers both `guard()` and `guard_sync()`. It records the call
-and returns a fail-open `ALLOW`. It is not a mock server and does not stub
-per-rule verdicts.
+and returns a fail-open `ALLOW`. Use it to verify call and capture wiring.
+Use controlled decisions to test enforcement.
 
 </TabItem>
 </Tabs>

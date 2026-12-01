@@ -249,10 +249,9 @@ the model sees the prompt.
 
 On `DENY`, don't send the event. The model never sees the prompt.
 
-Helpers default to `onGuardError: "deny"` /
-`on_guard_error="deny"`. `"allow"` is a legitimate choice on
-inbound, because failing closed there stops the agent answering during
-an outage.
+Helpers block by default when evaluation cannot complete. Set
+`onGuardError: "allow"` or `on_guard_error="allow"` only on an inbound handler
+that can safely accept unchecked text.
 
 Correlate on an ID your application owns, such as a conversation ID.
 Don't mint one per call, and don't reuse the Anthropic session `id`.
