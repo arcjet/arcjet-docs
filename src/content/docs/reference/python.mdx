@@ -49,8 +49,8 @@ pip install arcjet
 </TabItem>
 </Tabs>
 
-Prefer a glibc Linux container image such as `python:3.10-slim` or
-`astral/uv:python3.10-trixie-slim`. Alpine/musl isn't a supported install
+Prefer a glibc Linux container image such as `python:3.11-slim` or
+`astral/uv:python3.11-trixie-slim`. Alpine/musl isn't a supported install
 target.
 
 ### Requirements
@@ -1161,19 +1161,21 @@ register_arcjet(launch_arcjet(key=os.environ["ARCJET_KEY"]))
 ```
 
 Free `guard()`, `capture()`, and `flush()` then reach the registered client.
-**If nothing is registered, free `guard()` fail-opens** – `ALLOW` with
-`has_failed_open()` true. `capture()` drops the event silently.
+**If nothing is registered, free `guard()` returns `DENY` with reason
+`ERROR`**. Before 1.7.0, it returned `ALLOW` with `has_failed_open()` true. `capture()` drops the event silently.
 
 `capture()` is one function for both client flavors. `guard()` / `flush()`
 must match: `await guard(...)` with `launch_arcjet()`, or `guard_sync(...)`
-with `launch_arcjet_sync()`. The wrong pair fail-opens and reports `AJ3007`.
+with `launch_arcjet_sync()`. The wrong pair returns `DENY` with reason `ERROR` (a fail-open `ALLOW` before
+1.7.0) and reports `AJ3007`.
 
 Use `arcjet.guard.testing.register_test_client()` in tests. See
 <Link.Page href="/testing#test-guard-and-capture-calls">Testing Arcjet</Link.Page>.
 
 ## Version support
 
-Arcjet supports CPython 3.10 and later on macOS, Windows, and glibc Linux.
+Arcjet supports CPython 3.11 and later on macOS, Windows, and glibc Linux.
+`arcjet` 1.5.0 and earlier also support CPython 3.10.
 Alpine/musl isn't supported.
 
 <Link.Page href="/support">Technical support</Link.Page> is provided for the

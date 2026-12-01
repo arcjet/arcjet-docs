@@ -149,7 +149,7 @@ Server-enforced limits. Over a limit, that key is dropped:
 The SDK also drops keys once one request's metadata exceeds 768 KiB in total
 (keys plus JSON-encoded values, counted before compression). That ceiling
 exists so oversized metadata cannot push a request past the 1 MiB protocol
-limit, where it would be rejected and fail open.
+limit, where it would be rejected.
 
 Dropped keys are reported, not silent:
 
@@ -262,10 +262,13 @@ which program produced an answer.
 
 ## Availability and fail behavior
 
-The direct Guard client fails open when a transport, timeout, response, local
-evaluation, or remote-policy completeness error prevents a full evaluation.
-It returns `ALLOW` with an error result instead of treating the incomplete
-check as a policy denial.
+When a transport, timeout, response, local evaluation, or remote-policy
+completeness error prevents a full evaluation of a required `LIVE` check, the
+direct Guard client returns `DENY` with reason `ERROR` and an error result.
+This applies to JS SDK 1.17.0 and Python SDK 1.7.0 or later. Earlier releases
+and the Go SDK fail open instead: they return `ALLOW` with an error result, and
+`hasFailedOpen()` / `has_failed_open()` is `true`. Blocking on both covers
+every version:
 
 <Tabs syncKey="language">
 <TabItem label="JavaScript / TypeScript">
@@ -314,10 +317,12 @@ shortcut for code too deep to receive a handle, where
 a separate, explicit call. Free `guard()`, `capture()`, and `flush()` then
 reach the registered client.
 
-**If nothing is registered, free `guard()` fail-opens.** It returns `ALLOW`
-with an error result, so `hasFailedOpen()` / `has_failed_open()` is `true`. It
-does not throw. Treat that as "policy did not run", not as a pass. Free
-`capture()` drops the event silently, and `flush()` returns immediately.
+**If nothing is registered, free `guard()` returns `DENY` with reason
+`ERROR`** and an error result. It does not throw. Before JS SDK 1.17.0 and
+Python SDK 1.7.0, it returned `ALLOW` with an error result, so
+`hasFailedOpen()` / `has_failed_open()` was `true`. Treat either as "policy
+did not run", not as a pass. Free `capture()` drops the event silently, and
+`flush()` returns immediately.
 
 <Tabs syncKey="language">
 <TabItem label="JavaScript / TypeScript">
@@ -333,8 +338,8 @@ registerArcjet(arcjet);
 import { capture, guard } from "@arcjet/guard";
 
 const decision = await guard({ label: "refund", rules: [limit(input)] });
-if (decision.hasFailedOpen()) {
-  // No rule was evaluated.
+if (decision.conclusion === "DENY" || decision.hasFailedOpen()) {
+  // Denied, or no rule was evaluated.
 }
 capture({ action: "refund.issued", metadata: { invoice: id } });
 ```
@@ -363,9 +368,10 @@ test("refund captures an event", async () => {
 if a client is already registered. Recording is synchronous – once the code
 under test reaches `capture()`, the event is there with no flushing.
 
-`guard()` on the test client records the call and returns a fail-open `ALLOW`,
-because no rule ran. Helpers that fail closed on a failed-open decision –
-`guardTool`, `guardAction` – therefore **deny** against this client.
+`guard()` on the test client records the call and returns `DENY` with reason
+`ERROR`, because no rule ran. Releases before 1.17.0 return a fail-open
+`ALLOW`. Either way, `guardTool` and `guardAction` **deny** against this
+client.
 
 </TabItem>
 <TabItem label="Python">
@@ -384,8 +390,9 @@ come in pairs:
 | `launch_arcjet()`      | `await guard(...)` | `await flush()` |
 | `launch_arcjet_sync()` | `guard_sync(...)`  | `flush_sync()`  |
 
-Calling the wrong pair fail-opens and reports `AJ3007` on the registered
-client's logger.
+Calling the wrong pair returns `DENY` with reason `ERROR` and reports
+`AJ3007` on the registered client's logger. Before 1.7.0, it returned a
+fail-open `ALLOW`.
 
 The `_sync` suffix belongs to the free functions, not to the client. A client
 you hold has the same method names in both flavors, so a blocking client
