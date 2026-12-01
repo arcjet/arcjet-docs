@@ -637,7 +637,7 @@ Error handling
 
 [Section titled “Error handling”](#error-handling)
 
-HTTP `protect()` reports a decision error if evaluation fails or times out. The examples below enforce denials and continue on evaluation errors. For a route that requires a completed check, handle the error before continuing. See [HTTP error handling](/best-practices#implement-your-own-error-handling).
+A denial from `protect()` means a rule blocked the HTTP request. A decision error means the SDK could not finish evaluating it, for example because the call timed out. The examples log that error and let the request continue. If the route sends sensitive data or otherwise depends on a completed check, return a temporary error before doing that work. See [HTTP error handling](/best-practices#implement-your-own-error-handling).
 
 If there is an error condition when processing the rule, Arcjet returns an `ERROR` result for that rule and you can check the `message` property on the rule’s error result for more information.
 
