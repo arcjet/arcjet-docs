@@ -28,11 +28,12 @@ func check(ctx context.Context, userID string) {
 	})
 	if err != nil {
 		log.Printf("arcjet: %v", err)
-		return
 	}
-	log.Printf("conclusion=%s reason=%s", decision.Conclusion, decision.Reason)
-	if decision.IsDenied() {
-		log.Printf("denied")
+	log.Printf("decision=%s conclusion=%s reason=%s", decision.ID, decision.Conclusion, decision.Reason)
+	for _, result := range decision.ErrorResults() {
+		if result.Error != nil {
+			log.Printf("guard error code=%s", result.Error.Code)
+		}
 	}
 }
 

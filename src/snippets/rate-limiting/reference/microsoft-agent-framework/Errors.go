@@ -10,7 +10,10 @@ import (
 	"github.com/arcjet/arcjet-go"
 )
 
-var errDenied = errors.New("rate limited")
+var (
+	errDenied      = errors.New("lookup blocked by policy")
+	errUnavailable = errors.New("security check could not complete")
+)
 
 var guard = must(arcjet.NewGuardClient(arcjet.GuardConfig{
 	Key: os.Getenv("ARCJET_KEY"),
@@ -29,14 +32,12 @@ func check(ctx context.Context, userID string) error {
 		Label: "order.looked-up",
 		Rules: []arcjet.GuardRuleInput{lookupLimit.Key(userID, 5)},
 	})
-	if err != nil {
-		return err
-	}
-	if decision.HasFailedOpen() {
-		log.Printf("guard failed open")
-	}
-	if decision.IsDenied() {
+	if decision.IsDenied() && decision.Reason != arcjet.ReasonError {
 		return errDenied
+	}
+	if err != nil || !decision.IsAllowed() || decision.HasFailedOpen() {
+		log.Printf("guard check incomplete: decision=%s error=%v", decision.ID, err)
+		return errUnavailable
 	}
 	return nil
 }
