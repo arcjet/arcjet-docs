@@ -45,19 +45,38 @@ than one control. Each mapping explains what the rest of the item needs.
 ## Evidence for reviewers
 
 A reviewer rarely accepts a mapping on its own. They want to see that the
-control ran. Arcjet records each decision that it makes: whether it allowed or
-denied the action, which rules produced that outcome, and whether each rule was
-enforcing or only observing. When the decision came from a policy that you
-manage in the Arcjet Console, the record also names the version of the policy.
-You can show these records to a reviewer from the
-[Arcjet Console](https://console.arcjet.com) or through the
+control ran. Arcjet records each decision that it makes: whether it allowed,
+denied, or held the action, which rules produced that outcome, and whether each
+rule was enforcing or only observing. When the decision came from a policy that
+you manage in the Arcjet Console, the record also names the version of the
+policy. When a policy holds an action, the record also shows whether the AI
+system's owner approved or rejected it. You can show these records to a
+reviewer from the [Arcjet Console](https://console.arcjet.com) or through the
 <Link.Page href="/mcp-server">Arcjet MCP server</Link.Page>.
+
+Arcjet also keeps governance records for your team. The **Governance** page in
+the Console lists each AI system with its owner, purpose, risk tier, EU AI Act
+role, and review date, and maps these records and your decision records to the
+requirements of NIST AI RMF 1.0, ISO/IEC 42001, the EU AI Act, and OSFI
+Guideline E-23. If your organization works to another framework or to its own
+internal requirements, you can define your own framework on the same page. To
+give the evidence to a reviewer, download the **Requirements CSV**, the
+**AI systems CSV**, or the **JSON** file from the **Governance** page, or push
+the evidence to Vanta or Drata. For the steps, see
+<Link.Page href="/governance-frameworks/nist-ai-rmf#export-the-evidence">Export the evidence</Link.Page>.
 
 A decision record doesn't always contain the data that the control inspected.
 When the SDK finds sensitive information in your process, Arcjet records which
 types it found and where, not the matching text. When Arcjet's server-side
 detector flags a value, Arcjet removes the value and keeps only the finding.
-With zero data retention, Arcjet keeps no input values at all. For what Arcjet
+With zero data retention, Arcjet keeps no input values at all.
+
+Decision history in the Console follows your plan's log retention. Opt-in
+long-term retention keeps decisions for longer. On the Enterprise plan, a log
+drain also exports decisions to your security information and event management
+(SIEM) system, where your own retention rules apply. Arcjet's decision records
+are records of its own controls. They aren't the logs that a high-risk AI
+system generates itself, which you keep in your own systems. For what Arcjet
 stores and for how long, see
 <Link.Page href="/privacy#data-retention">Data retention</Link.Page>.
 
@@ -72,21 +91,21 @@ stores and for how long, see
   <Link.Card
     title="NIST AI Risk Management Framework"
     href="/governance-frameworks/nist-ai-rmf"
-    description="The US framework for managing AI risk, and the Arcjet records that supply evidence for it in an audit."
+    description="The US framework for managing AI risk, the Arcjet records that supply evidence for it in an audit, and how to export that evidence."
   />
   <Link.Card
     title="ISO/IEC 42001"
     href="/governance-frameworks/iso-42001"
-    description="The certifiable standard for an AI management system, and the Arcjet records that supply evidence for its Annex A areas."
+    description="The certifiable standard for an AI management system, the Arcjet records that supply evidence for its Annex A areas, and how to export that evidence."
   />
   <Link.Card
     title="EU AI Act"
     href="/governance-frameworks/eu-ai-act"
-    description="The European Union's law on AI, and the Arcjet records that supply evidence for its deployer obligations."
+    description="The European Union's law on AI, the Arcjet records that supply evidence for its deployer obligations, and how to export that evidence."
   />
   <Link.Card
     title="OSFI Guideline E-23"
     href="/governance-frameworks/osfi-e-23"
-    description="Canada's model risk management guideline for financial institutions, and the Arcjet records that support it for AI models and agents."
+    description="Canada's model risk management guideline for financial institutions, the Arcjet records that support it for AI models and agents, and how to export that evidence."
   />
 </CardGrid>
