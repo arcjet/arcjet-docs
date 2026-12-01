@@ -38,7 +38,7 @@ protects your applications, so the evidence is current on the day that you
 export it. The records are the same ones that Arcjet maps to every framework,
 and the
 <Link.Page href="/governance-frameworks/nist-ai-rmf#where-the-evidence-comes-from">NIST AI RMF page</Link.Page>
-describes them in full. In short, Arcjet keeps four kinds of record.
+describes them in full. In short, Arcjet keeps five kinds of record.
 
 The first is the list of actors. An actor is an application or an agent that
 reports to Arcjet, through the SDK, through
@@ -46,12 +46,17 @@ reports to Arcjet, through the SDK, through
 <Link.Page href="/coding-agents">coding agent hooks</Link.Page>. The second is
 <Link.Page href="/shadow-ai">Discovery</Link.Page>, whose endpoint agent
 records which AI providers people reach from managed macOS and Windows
-devices. The third is the governance record on each actor and provider: an
-owner, a purpose, the date of the last review, and, for a provider, a decision
-to approve or prohibit it. Your administrators fill in these fields, so the
-evidence shows which records are complete and current. The fourth is decision
-records, which show each
-decision that a rule or a Guard policy made.
+devices. The third is AI systems. Arcjet suggests AI systems by grouping each
+actor with the AI providers and Model Context Protocol (MCP) servers that it
+uses, and a team administrator confirms or changes each suggestion. The fourth
+is the governance record. Each AI system has an owner, a purpose with the data
+classes and tools that the system is declared to use, a risk tier, an EU AI Act
+role, and the date of the last review. Actors and providers keep their own
+owner, purpose, and review, and each provider has a decision to approve or
+prohibit it. Your administrators fill in these fields, so the evidence shows
+which records are complete and current. The fifth is decision records, which
+show each decision that a rule or a Guard policy made, including each Hold and
+its outcome.
 
 The team **Governance** page combines these records into signals and maps each
 signal to the Annex A areas that it supports. You can read the same evidence
@@ -66,11 +71,11 @@ doesn't show.
 
 | Annex A area                                                         | Arcjet evidence                                                                       | What the record doesn't show                                 | Coverage |
 | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------ | -------- |
-| [A.3](#a3-internal-organization-and-roles) Internal organization     | A named owner on each actor and provider                                              | How concerns are reported                                    | Partial  |
-| [A.4](#a4-resources-for-ai-systems) Resources for AI systems         | Actors and Discovery providers, with device coverage                                  | The data, tooling, and compute that each system uses         | Partial  |
-| [A.6](#a6-ai-system-life-cycle) AI system life cycle                 | A current review on each record, and retired actors with their deletion dates         | Design, verification, and deployment records                 | Partial  |
-| [A.9](#a9-use-of-ai-systems) Use of AI systems                       | A documented purpose on each record, and whether each actor is enforced live          | The link between a purpose and the rules that enforce it     | Partial  |
-| [A.10](#a10-third-party-relationships) Third-party relationships     | An approve or prohibit decision per provider, and counts of uses after a prohibition | Supplier assessments, and proof that a provider was blocked  | Partial  |
+| [A.3](#a3-internal-organization-and-roles) Internal organization     | A named owner on each AI system, actor, and provider                                            | How concerns are reported                                    | Partial  |
+| [A.4](#a4-resources-for-ai-systems) Resources for AI systems         | AI systems, actors, and Discovery providers, with device coverage                               | The data, tooling, and compute that each system uses         | Partial  |
+| [A.6](#a6-ai-system-life-cycle) AI system life cycle                 | A current review on each record, and retired actors with their deletion dates                   | Design, verification, and deployment records                 | Partial  |
+| [A.9](#a9-use-of-ai-systems) Use of AI systems                       | A documented purpose on each record, purpose drift, and whether each actor is enforced live     | Which rules enforce each purpose                             | Partial  |
+| [A.10](#a10-third-party-relationships) Third-party relationships     | An approve or prohibit decision per provider, and blocked attempts and uses after a prohibition | Supplier assessments, and use from unmanaged devices         | Partial  |
 
 Other Arcjet records support the life cycle, data, and the operation and
 evaluation clauses without answering them on their own. For those, see
@@ -79,13 +84,17 @@ evaluation clauses without answering them on their own. For those, see
 ## A.3: Internal organization and roles
 
 This area asks you to define who is responsible for your AI systems and how
-people raise concerns about them. In Arcjet, you can give each actor and each
-provider a named owner, who must be a member of your team. The **Owner assigned** signal
+people raise concerns about them. In Arcjet, you can give each AI system, each
+actor, and each provider a named owner, who must be a member of your team. The
+owner of an AI system receives its purpose drift notices and its Hold requests.
+The **Owner assigned** signal
 shows the share of records with an owner and lists each record without one.
 When an owner leaves your team, Arcjet clears them as owner, so the evidence
 never names someone who has left.
 
-To assign an owner to an actor, open the actor's **Settings**, and then in the
+To assign an owner to an AI system, open your team's **Governance** page, click
+the **AI systems** tab, open the system, and then select an **Owner**. To
+assign an owner to an actor, open the actor's **Settings**, and then in the
 **Governance** section, select an **Owner**. To assign an owner to a provider,
 open the provider in **Discovery**, click **Manage governance**, and then
 select an **Owner**. Only team administrators can change an owner. After each
@@ -105,13 +114,21 @@ standard projects in your team. The **AI systems** signal counts them, and the
 **Discovery coverage** signal shows the share of enrolled devices that report
 as expected, so a gap in the list is visible instead of hidden.
 
+Arcjet also groups these records into AI systems. It suggests a system for each
+actor, with the AI providers and MCP servers that the actor uses. To confirm or
+change the suggestions, open your team's **Governance** page and click the
+**AI systems** tab. Each confirmed system lists the providers and MCP servers
+that it depends on, and its purpose declares the data classes and tools that it
+uses.
+
 The list contains only what Arcjet can see. An application that never calls
 Arcjet doesn't appear, and neither does AI that people use on a device without
 the Discovery agent. To widen coverage, add the SDK or a guard to each
 application that calls a model, install the hooks on each coding agent, and
 enroll devices in Discovery. For the endpoint agent, see
 <Link.Page href="/shadow-ai/deploy">Deploy the endpoint agent</Link.Page>.
-The data, tooling, and compute that each system uses need your own records.
+The data, tooling, and compute that each system uses need your own records,
+beyond the data classes and tools that a purpose declares.
 
 ## A.6: AI system life cycle
 
@@ -119,9 +136,12 @@ This area asks you to manage each AI system through a defined life cycle, from
 requirements and design through deployment, operation, and retirement. Arcjet
 supplies evidence for two stages: periodic review and retirement.
 
-Arcjet records when each actor and each provider was last reviewed, and treats
-a review as overdue after 180 days. The **Review current** signal shows the
-share of records with a current review. To record a review of an actor, open
+Arcjet records when each AI system, actor, and provider was last reviewed, and
+treats a review as overdue after 180 days. The **Review current** signal shows
+the share of records with a current review. Each owner also gets a weekly email
+that lists their overdue reviews and provider violations. To record a review of
+an AI system, open it on the **AI systems** tab of the **Governance** page, and
+then click **Mark reviewed**. To record a review of an actor, open
 the actor's **Settings**, and then in the **Governance** section, click
 **Mark reviewed**. To record a review of a provider, open the provider in
 **Discovery**, click **Manage governance**, and then click **Mark reviewed**.
@@ -136,12 +156,15 @@ own development process.
 ## A.9: Use of AI systems
 
 This area asks you to use each AI system responsibly and within its intended
-purpose. Arcjet supplies two records. The first is the documented purpose:
-you can give each actor and each provider a purpose, written in your own words,
-and the
-**Purpose documented** signal shows the share of records that have one. To
-document a purpose, enter it in the **Purpose** field in the actor's
-**Governance** settings, or in the **Manage governance** dialog for a provider.
+purpose. Arcjet supplies four records. The first is the documented purpose:
+you can give each AI system, actor, and provider a purpose, written in your own
+words, and the **Purpose documented** signal shows the share of records that
+have one. For an AI system, the purpose also declares the **Data classes** and
+**Tools** that the system uses. To document the purpose of an AI system, open it
+on the **AI systems** tab of the **Governance** page, and then fill in
+**Purpose**, **Data classes**, and **Tools**. For an actor, enter the purpose
+in the **Purpose** field in the actor's **Governance** settings. For a provider,
+enter it in the **Manage governance** dialog.
 
 The second is enforcement. The **Enforced** signal shows the share of live
 actors that Arcjet enforces, and how: through a published
@@ -151,9 +174,19 @@ Console, or through `protect()` or `guard()` rules in your code that Arcjet saw
 run in the last 30 days. An actor with none of these is listed as not
 enforced.
 
-The evidence page doesn't link a purpose to the rules that enforce it. To show
-an auditor that a system's rules match its purpose, point from the purpose to
-the policies that apply to that actor.
+The third is purpose drift. Arcjet compares the data classes and tools that
+each AI system declares with its
+<Link.Page href="/sensitive-info">sensitive information</Link.Page> findings and
+its captured tool calls. When they differ, Arcjet sends the system's owner a
+drift notice, and the **Purpose drift** signal lists the systems that drifted.
+Drift doesn't block anything by itself. Guard policies are what enforce a
+purpose, so to show an auditor that a system's rules match its purpose, point
+from the purpose to the policies that apply to that system.
+
+The fourth is human oversight of individual actions. A published Guard policy
+can return Hold for an action. The action waits, and Arcjet routes it to the
+owner of the AI system, who approves or rejects it in the Console. Arcjet
+records each Hold and its outcome as a decision.
 
 ## A.10: Third-party relationships
 
@@ -162,10 +195,12 @@ providers whose AI models you use. For each provider that Discovery has seen,
 you record a decision to approve or prohibit it. The **Providers decided**
 signal shows the share of providers with a decision.
 
-Arcjet counts each time that Discovery observes a prohibited provider on or
-after the date of the decision, and reports the total in the
-**Uses after prohibition** signal. A count above zero is evidence that people
-kept using the provider. Discovery can name the person behind a use only when
+After you prohibit a provider, the Discovery endpoint agent blocks new
+connections to it on managed macOS and Windows devices, and records each
+blocked attempt. Arcjet counts each use that Discovery observes and each
+blocked attempt on or after the date of the decision, and reports the total in
+the **Uses after prohibition** signal. A count above zero shows that people
+kept trying to use the provider. Discovery can name the person behind a use only when
 an administrator has mapped the local account on that device to a person, so
 uses from shared, system, or unmapped accounts are counted without a name. For
 how Discovery attributes activity, see
@@ -173,9 +208,10 @@ how Discovery attributes activity, see
 
 To record a decision, open the provider in **Discovery**, click
 **Manage governance**, and then select **Approved** or **Prohibited** as the
-**Decision**. A prohibited provider is detected and counted, not blocked. To
-stop people reaching it, block it in your network or device management.
-Supplier assessments and contracts need your own process.
+**Decision**. Blocking covers only managed devices with the endpoint agent. It
+doesn't cover prompts or tool calls, or devices without the agent, so block the
+provider in your network as well if you need to stop those. Supplier
+assessments and contracts need your own process.
 
 ## Supporting records
 
@@ -186,10 +222,10 @@ your own evidence:
 
 | Requirement                               | Supporting Arcjet records                                                                                                                                                                                                       |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A.6 AI system life cycle                  | A new <Link.Page href="/guards/authoring#edit-a-policy">Guard policy</Link.Page> revision for each saved change, with the change in your team's audit log; dry run for new rules; and <Link.Page href="/guards/authoring#a-live-rule-needs-a-test">stored tests</Link.Page> for live rules decided by an expression. Rules decided directly by a detector don't need a stored test |
-| A.7 Data for AI systems                   | <Link.Page href="/sensitive-info">Sensitive information</Link.Page> findings, which show which types of personal data and secrets reached each system                                                                         |
-| Clause 8, operation                       | Decision records, which show that your controls ran in production                                                                                                                                                              |
-| Clause 9, performance evaluation          | Decision records and <Link.Page href="/guards/capture">capture events</Link.Page>, stored for 30 days by default, or for longer where an Enterprise plan includes custom retention. For storage periods, see <Link.Page href="/privacy#data-retention">Data retention</Link.Page> |
+| A.6 AI system life cycle                  | A new <Link.Page href="/guards/authoring#edit-a-policy">Guard policy</Link.Page> revision for each saved change, with the change in your team's audit log; an optional second team administrator's approval before a change is published, which you require in your team's Guard settings; dry run for new rules; and <Link.Page href="/guards/authoring#a-live-rule-needs-a-test">stored tests</Link.Page> for live rules decided by an expression. Rules decided directly by a detector don't need a stored test |
+| A.7 Data for AI systems                   | <Link.Page href="/sensitive-info">Sensitive information</Link.Page> findings, which show which types of personal data and secrets reached each system, and purpose drift, which flags a system that handles a data class its purpose doesn't declare |
+| Clause 8, operation                       | Decision records, which show that your controls ran in production, including each Hold and whether its owner approved or rejected it                                                                                            |
+| Clause 9, performance evaluation          | Decision records and <Link.Page href="/guards/capture">capture events</Link.Page>, kept in the Console for your plan's log retention, or for longer with opt-in long-term retention. On the Enterprise plan, a log drain also exports decisions to your security information and event management (SIEM) system. For storage periods, see <Link.Page href="/privacy#data-retention">Data retention</Link.Page> |
 
 ## Not covered
 
@@ -201,7 +237,7 @@ documents and judgments that only your organization can produce:
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | Clauses 4 to 10                              | Scope, leadership, AI policy and objectives, risk assessment and treatment, resources and competence, operational control, internal audit, management review, and corrective action |
 | A.2 Policies related to AI                   | A documented AI policy. Guard policies are runtime rules, not policy documents                                       |
-| A.5 Assessing impacts of AI systems          | An assessment of how each AI system affects people                                                                  |
+| A.5 Assessing impacts of AI systems          | An assessment of how each AI system affects people. The risk tier on an AI system records your conclusion, not the assessment |
 | A.7 Data for AI systems                      | Data quality, provenance, and preparation, which sensitive information findings support but don't answer           |
 | A.8 Information for interested parties       | Documentation and disclosures for users and the people that a system affects                                       |
 
@@ -214,16 +250,18 @@ day that you took it. To export the evidence for an audit, do the following:
 1. In the [Arcjet Console](https://console.arcjet.com), open your team and
    click **Governance**.
 2. Select **ISO/IEC 42001** as the framework.
-3. Download the files that you need:
+3. Download the files that you need, or push the evidence to Vanta or Drata:
    - **Requirements CSV**: each clause and Annex A area with its coverage and
      signal values.
-   - **AI systems CSV**: each live actor, provider, and retired actor, with its
-     owner, purpose, review state, decision, uses after prohibition, and
+   - **AI systems CSV**: each AI system, live actor, provider, and retired
+     actor, with its owner, purpose, declared data classes and tools, risk
+     tier, EU AI Act role, review state, decision, uses after prohibition, and
      deletion date.
-   - **JSON**: the whole response, including the records behind each signal's
-     gaps.
+   - **JSON**: the whole response, including the records behind
+     each signal's gaps.
 4. Attach the files to your record of applied controls, or upload them to your
-   governance, risk, and compliance (GRC) tool.
+   governance, risk, and compliance (GRC) tool. If you pushed the evidence to
+   Vanta or Drata, it's already in that tool.
 
 The evidence covers every standard project in your team. It doesn't include
 temporary projects.
