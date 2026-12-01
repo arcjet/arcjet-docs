@@ -108,22 +108,23 @@ Omitting `mode` or passing `threshold=` raises `TypeError`.
 
 ### Errors and timeouts
 
-With JavaScript `@arcjet/guard` 1.17.0 and Python `arcjet` 1.7.0, a required
-live `guard()` check that cannot complete returns `DENY` with reason `ERROR`.
-Go `Guard` also returns an error denial and may return a Go error. For
-diagnostics, use `errorResults()` in JavaScript, `error_results()` in Python,
-or `ErrorResults()` in Go.
+Check the prompt before sending it to the model. If a required live Guard
+check cannot finish, the decision is `DENY` with reason `ERROR`, and Go may
+return a Go error alongside the decision. To diagnose the failure, read
+`errorResults()` in JavaScript, `error_results()` in Python, or
+`ErrorResults()` in Go. See the
+<Link.Page href="/guards/reference#availability-and-fail-behavior">Guard SDK version and migration guidance</Link.Page>.
 
-HTTP `protect()` can return an error decision during an outage. For an AI
-endpoint that needs a checked prompt, stop on an error or a denial. Use
+If your endpoint uses HTTP `protect()`, the SDK can report an error decision
+when a check fails. Treat both a denial and an evaluation error as a reason
+to stop when the endpoint requires a screened prompt. Look for an error with
 `isErrored()` in JavaScript, `is_error()` in Python, or `IsErrored()` and the
 returned error in Go.
 
-Prompt injection detection accepts up to 128&nbsp;KiB. Larger inputs return an
-error in dry run and a denial in live mode. To check longer text, split it
-into parts and require a successful check for every part. In an
-<Link.Page href="/guards/remote-policies">agent guard policy</Link.Page>, a live
-rule that requires an unavailable detector verdict fails closed.
+The detector accepts up to 128&nbsp;KiB per check. Larger inputs are denied
+in live mode and produce an error in dry run. Split longer text and wait for
+a successful check on every part before using it. If a live rule in an
+<Link.Page href="/guards/remote-policies">agent guard policy</Link.Page> depends on this detector, the policy blocks when the verdict is unavailable.
 
 ## Data handling
 

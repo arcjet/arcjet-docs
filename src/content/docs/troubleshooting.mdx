@@ -220,12 +220,14 @@ If you see this error frequently,
 
 ### Agent Guard could not complete a required check
 
-JavaScript `@arcjet/guard` 1.17.0 and Python `arcjet` 1.7.0 return `DENY` with
-reason `ERROR` when required live evaluation fails. Inspect `errorResults()`
-or `error_results()` to decide whether to retry or fix the configuration.
+When Guard returns `DENY` with reason `ERROR`, start with the decision’s
+error results. A timeout may be safe to retry, while an invalid input or
+configuration needs a fix first. JavaScript reports the results through
+`errorResults()` and Python through `error_results()`. In Go, read
+`ErrorResults()` and check the Go error, if one was returned.
 
-Go `Guard` also returns an error denial and can return a Go error. Older clients
-can return `ALLOW` after an evaluation failure. See
+If the application uses an older Guard SDK, an evaluation failure can appear
+as `ALLOW`. See
 <Link.Page href="/guards/reference#availability-and-fail-behavior">Agent guard availability and fail behavior</Link.Page>
 and the <Link.Page href="/guards/langchain">LangChain agent guard</Link.Page>.
 

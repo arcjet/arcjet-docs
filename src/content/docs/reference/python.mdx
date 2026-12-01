@@ -692,9 +692,10 @@ internal addresses so that the SDK works correctly locally.
 
 ### Error handling
 
-HTTP `protect()` returns an error decision when evaluation fails. You can log
-the error and continue, or block a route that requires a completed check.
-Use `result.reason_v2.message` to diagnose an errored rule.
+When `protect()` cannot finish an HTTP evaluation, the SDK reports a decision
+error. If the route can safely continue, log the error and serve the request.
+If it requires a completed check, return an error before doing that work. Use
+`result.reason_v2.message` to diagnose an errored rule.
 
 If all other rules that were run returned an `ALLOW` result, then the final
 Arcjet conclusion is `ERROR`.

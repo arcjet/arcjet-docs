@@ -262,20 +262,25 @@ which program produced an answer.
 
 ## Availability and fail behavior
 
-A timeout, unavailable response, or missing or invalid verdict for a required
-live check returns `DENY` with reason `ERROR`. This behavior begins in
-`@arcjet/guard` 1.17.0, `arcjet` for Python 1.7.0, and Go SDK releases that
-include [arcjet-go#126](https://github.com/arcjet/arcjet-go/pull/126). Completed live denials retain their reason.
-Dry-run failures remain diagnostic.
+Call Guard before the action it protects, whether that is a database write,
+an email, or a tool call. Wait for an explicit `ALLOW` before doing the work.
+If a required live check times out or lacks a usable verdict, Guard returns
+`DENY` with reason `ERROR`. If a live rule has already denied the action, that
+denial keeps its original reason. A failure in a dry-run check remains a
+diagnostic.
+
+This behavior begins in `@arcjet/guard` 1.17.0, `arcjet` for Python 1.7.0,
+and Go SDK releases that include [arcjet-go#126](https://github.com/arcjet/arcjet-go/pull/126).
+HTTP `protect()` keeps its existing error behavior.
 
 ### Migrating from a fail-open Guard client
 
-Proceed only on `ALLOW`. Handle `ERROR` separately from a policy denial. Log
-the decision ID and error codes internally, return a retryable response for a
-temporary outage, and correct invalid input or configuration before retrying.
-Older or custom clients may return `ALLOW` and report failed-open evaluation.
-Keep the compatibility check when accepting those decisions. HTTP `protect()`
-retains its existing error behavior.
+Older or custom clients may report an incomplete check as `ALLOW`. If your
+application accepts those decisions, keep checking the failed-open flag before
+running the action. When a check fails, the decision ID and error codes help
+you tell a temporary outage from a problem with the request or configuration.
+Retry a temporary failure where appropriate, and correct the request or
+configuration before retrying a permanent one.
 
 <Tabs syncKey="language">
 <TabItem label="JavaScript / TypeScript">
@@ -315,19 +320,22 @@ if !decision.IsAllowed() {
 return runAction()
 ```
 
-A known denial can accompany a Go error. Preserve the denial. In older Go
-SDKs, `HasFailedOpen()` detects an explicit failed-open result. If an older
-client omits a verdict for a required live rule, check for that missing result
-before executing the action. See the <Link.Page href="/reference/go#guard-non-http-operations">Go Guard SDK reference</Link.Page>.
+A Go call can return a known denial and an error together. The example checks
+the denial first so it can honor the verdict even when something else failed.
+If you support an older SDK, check `HasFailedOpen()` and verify that each
+required live rule returned a verdict before running the action. See the
+<Link.Page href="/reference/go#guard-non-http-operations">Go Guard SDK reference</Link.Page>.
 
 </TabItem>
 </Tabs>
 
-Framework wrappers block by default. For an action that can safely run during
-an availability failure, set `onGuardError: "allow"` in JavaScript or
-`on_guard_error="allow"` in Python, or `OnGuardError: arcjet.OnGuardErrorAllow`
-in Go on that wrapper. A service denial, rejected credential, or known
-live-rule denial still blocks.
+If you wrap the action with a framework helper, the helper handles this
+check for you and leaves the action untouched when required evaluation fails.
+For an action that can safely run without that check, such as a low-risk
+lookup, set `onGuardError: "allow"` in JavaScript, `on_guard_error="allow"`
+in Python, or `OnGuardError: arcjet.OnGuardErrorAllow` in Go on that wrapper.
+The override applies to eligible availability failures. The wrapper still
+honors service denials, rejected credentials, and known live-rule denials.
 
 JavaScript `guardTool` wrappers share one `ArcjetDenialResult` payload. The
 envelope is per-framework. `guardAction` still throws so application code

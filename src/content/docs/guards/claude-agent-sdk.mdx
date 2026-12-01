@@ -560,15 +560,12 @@ authored `@tool` handlers you own, or `PreToolUse` through
 
 ## Fail-closed default
 
-Claude Agent SDK helpers fail closed by default. If Guard cannot be evaluated,
-the tool does not run and inbound `UserPromptSubmit` blocks the prompt. Failing
-open is a legitimate choice on inbound `UserPromptSubmit`, because failing
-closed there stops the agent answering during an outage. Timeout already
-fail-closes the prompt (Claude Code v2.1.208+).
-
-Service denials and known live-rule denials still block.
-
-Direct Guard calls block by default on incomplete live checks.
+On a tool call, the helper leaves the tool untouched if Guard cannot obtain
+a required verdict. On `UserPromptSubmit`, it blocks the prompt before the
+model sees it. Claude Code v2.1.208 and later also blocks the prompt when the
+hook itself times out. An eligible availability failure can be overridden
+for a handler that can safely continue. Service denials and known live-rule
+denials still prevent execution.
 
 <Tabs syncKey="language">
 <TabItem label="JavaScript / TypeScript">

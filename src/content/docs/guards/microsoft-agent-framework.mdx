@@ -417,14 +417,12 @@ agentframework.ToolPolicy{
 }
 ```
 
-That setting covers availability only. A request Arcjet could not use at all,
-such as an invalid `Action` or a rule whose key is empty, is denied whatever
-`OnGuardError` is set to, because the alternative is running the tool under a
-policy that never ran. Those errors wrap `arcjet.ErrGuardMisconfigured`. Service denials, rejected
-credentials, and known live-rule denials still block.
-
-For more information about fail-open versus fail-closed behavior, see
-<Link.Page href="/guards/reference#availability-and-fail-behavior">Availability and fail behavior</Link.Page>.
+The override applies when an eligible availability failure leaves the tool
+without a completed check. A configuration error, such as an invalid `Action`
+or a rule with an empty key, still blocks and wraps
+`arcjet.ErrGuardMisconfigured`. Service denials, rejected credentials, and
+known live-rule denials also prevent execution. See
+<Link.Page href="/guards/reference#availability-and-fail-behavior">how Guard handles incomplete checks</Link.Page>.
 
 ## Guard any Go function
 

@@ -94,8 +94,8 @@ Genkit with this adapter.
 | `onGuardError` | `guardTool`, `guardMiddleware` | `"deny"` (default) or `"allow"`. |
 | `onDeny` | `guardTool`, `guardMiddleware` | Reshape the denial object returned as `toolResponse.output`. |
 
-Inbound screening uses direct `guard()`, which takes `label` (not `action`)
-and denies when required evaluation is incomplete. See the following section.
+When you screen the prompt yourself, pass the policy label as `label` in
+the `guard()` call.
 
 ## Denial payload
 
@@ -217,11 +217,12 @@ prompt-injection and other inbound rules in the application before
 Middleware `model` is not Guard. It intercepts the model call, not user
 text.
 
-Direct `client.guard({ label, rules, ...genkitContext({ context }) })`
-is the inbound pattern. Act on that decision. Direct `guard()` fails
-open, so an `ALLOW` is not proof the rules ran. Gate inbound on
-`decision.hasFailedOpen()` if this call site must fail closed.
-`guardTool` and `guardMiddleware` already default to that.
+Before you call `ai.generate()` or `chat.send()`, check the prompt with
+`client.guard({ label, rules, ...genkitContext({ context }) })`. The current
+SDK denies a call if a required check cannot finish. If you accept decisions
+from an older SDK, also check `decision.hasFailedOpen()` before passing the
+prompt to Genkit. `guardTool` and `guardMiddleware` apply the blocking
+default for tool calls.
 
 On `DENY`, don't call `generate()` / `send()`.
 

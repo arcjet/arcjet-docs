@@ -93,7 +93,8 @@ Don't use this adapter for TanStack Start HTTP `protect()`.
 | `onGuardError` | `guardMiddleware` | `"deny"` (default) or `"allow"`. |
 | `onDeny` | `guardMiddleware` | Omit for the default skip. Set `"abort"` to stop the chat run with `{ type: "abort", reason }`. |
 
-Inbound screening uses direct `guard()`, which takes `label`. See the following section.
+When you screen the prompt yourself, pass the policy label as `label` in
+the `guard()` call.
 
 ## Denial payload
 
@@ -236,10 +237,10 @@ or blocks streamed text. Policy sits on `onBeforeToolCall` skip
 only.
 
 Direct
-`client.guard({ label, rules, ...tanstackAiContext({ context }) })`
-is the inbound pattern. Act on that decision. Direct Guard calls block by default on incomplete live checks. Keep
-`decision.hasFailedOpen()` when supporting older SDKs. `guardMiddleware` already defaults to
-fail closed.
+Use `client.guard({ label, rules, ...tanstackAiContext({ context }) })`
+before you call `chat()`. If a required check cannot finish, Guard denies
+the call. Keep `decision.hasFailedOpen()` for decisions from older SDKs.
+`guardMiddleware` already applies the blocking default to tool calls.
 
 On `DENY`, don't call `chat()`.
 
@@ -542,9 +543,9 @@ cannot be evaluated, then `onBeforeToolCall` skips the tool
 instead of calling it. `onDeny: "abort"` applies to a policy
 `DENY`, not to that unavailable path.
 
-Set `onGuardError: "allow"` only when executing without a complete
-security decision is acceptable, such as a read-only lookup. For more information about fail-open
-versus fail-closed behavior, see
+If a TanStack AI tool can safely run without a completed check, set
+`onGuardError: "allow"` on that wrapper. A low-risk lookup can be a suitable
+case. See
 <Link.Page href="/guards/reference#availability-and-fail-behavior">Availability and fail behavior</Link.Page>.
 
 ## Related

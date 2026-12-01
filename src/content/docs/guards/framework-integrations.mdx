@@ -55,7 +55,7 @@ The direct client is available in JavaScript, Python, and Go.
 | Reads `ARCJET_KEY` | No | No | Yes, when `Key` is empty |
 | Process-wide registry | `registerArcjet()`, then free `guard()` | `register_arcjet()`, then free `guard()` or `guard_sync()` | None. Pass the client |
 | Rule mode | Defaults to `LIVE` | Defaults to `LIVE` | `Mode` is required. An empty `Mode` returns `ErrInvalidMode` |
-| Incomplete check | `DENY` with reason `ERROR` (1.17.0+) | `DENY` with reason `ERROR` (1.7.0+) | `DENY` with reason `ERROR`; may also return a Go error |
+| Incomplete check | `DENY` with reason `ERROR` (1.17.0+) | `DENY` with reason `ERROR` (1.7.0+) | `DENY` with reason `ERROR`, sometimes with a Go error |
 
 ### Framework helpers
 
@@ -250,17 +250,20 @@ structured denial report `reason: "ERROR"` and a five-second retry hint.
 
 ## Denials and availability
 
-Framework helpers block by default when evaluation cannot complete. For
-version-specific direct client behavior, see
-<Link.Page href="/guards/reference#availability-and-fail-behavior">Guard failure handling</Link.Page>.
+When a tool is wrapped, the helper decides whether to call it and reports the
+outcome in the form the framework expects. Depending on the adapter, the
+model may see a tool result, a hook may block execution, or application code
+may receive an exception. See
+<Link.Page href="/guards/reference#availability-and-fail-behavior">Guard failure handling</Link.Page>
+if your application calls Guard directly.
 
-The tool does not run. The wrapper reports the failure in the form its
-framework expects, such as a tool result, a hook block, or an exception.
-Set `onGuardError: "allow"` in JavaScript,
+Suppose Arcjet is temporarily unavailable and the tool only looks up public
+information. If you are comfortable running that particular tool without a
+completed check, set `onGuardError: "allow"` in JavaScript,
 `on_guard_error="allow"` in Python, or `OnGuardError: arcjet.OnGuardErrorAllow`
-in Go only for actions that can safely run without complete evaluation.
-Service denials, rejected credentials, and known live-rule denials remain
-binding.
+in Go. The wrapper can then proceed after an eligible availability failure.
+Service denials, rejected credentials, and known live-rule denials still
+prevent execution.
 
 Two Python helpers use exceptions to block execution:
 

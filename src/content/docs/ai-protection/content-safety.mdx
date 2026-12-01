@@ -213,12 +213,13 @@ information about prompt injection, see
 
 ## Handle errors
 
-Proceed only after `ALLOW` on both checks. JavaScript `@arcjet/guard` 1.17.0
-and Python `arcjet` 1.7.0 return `DENY` with reason `ERROR` when required live
-evaluation fails. Log the decision ID and error codes internally. Use a
-retryable response for temporary failures and a separate response for content
-that policy actually blocked. See
-<Link.Page href="/content-moderation#errors-and-timeouts">Errors and timeouts</Link.Page>.
+Wait for an `ALLOW` before sending the input to the model, then wait for a
+second `ALLOW` before returning the output. With JavaScript `@arcjet/guard`
+1.17.0 and Python `arcjet` 1.7.0, incomplete required evaluation produces
+`DENY` with reason `ERROR`. Log the decision ID and error codes internally so
+you can distinguish a temporary evaluation failure from a message that
+policy blocked and respond accordingly. See
+<Link.Page href="/content-moderation#errors-and-timeouts">moderation errors and timeouts</Link.Page>.
 
 ## Learn more
 

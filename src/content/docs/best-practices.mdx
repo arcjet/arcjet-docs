@@ -295,14 +295,15 @@ adding to them, so include the full current list plus the new range:
 
 ## Implement your own error handling
 
-For HTTP `protect()`, handle a denial before checking for an evaluation error.
-An availability failure can still let ordinary traffic continue after logging.
-For a route that must complete its check, return a temporary error instead.
-In Go, also inspect the error returned by `Protect`.
+Decide what the route should do when Arcjet is temporarily unavailable. A route
+that needs a completed check can return a temporary error. For ordinary
+traffic, the examples below show how to log the evaluation error and continue
+while still honoring any denial. In Go, the `Protect` call can also return a
+Go error, which gives you more information about what failed.
 
-The Guard SDK uses a separate contract for tool calls and actions. Required
-live checks block when evaluation cannot complete. See
-<Link.Page href="/guards/reference#availability-and-fail-behavior">Guard failure handling</Link.Page>.
+Guard is the API for protecting actions such as tool calls or background jobs.
+When a required live check cannot finish, Guard denies the action. See
+<Link.Page href="/guards/reference#availability-and-fail-behavior">how Guard reports incomplete checks</Link.Page>.
 
 <Tabs syncKey="language">
 <TabItem label="JavaScript / TypeScript">

@@ -146,9 +146,10 @@ There is no inbound hook, so there is no inbound helper. Put
 prompt-injection and other inbound rules in the application before
 `crew.kickoff()`.
 
-Direct Guard calls block by default on incomplete live checks. Keep
-`decision.has_failed_open()` when supporting older SDKs. `register_arcjet_hooks` already defaults to that on
-`PRE_TOOL_CALL`.
+Screen the prompt before calling `crew.kickoff()` and start the crew only
+after an explicit allow. Keep `decision.has_failed_open()` if you support an
+older SDK. The registered `PRE_TOOL_CALL` hook handles incomplete checks
+when the crew invokes tools.
 
 On `DENY`, don't call `kickoff()`.
 
@@ -281,23 +282,17 @@ There is no approval helper. Don't wrap `human_input` as Guard. Use
 
 ## Fail-closed default
 
-`register_arcjet_hooks` and `guard_tool` default to
-`on_guard_error="deny"`, matching the LangChain wrappers in
-[arcjet-py#196](https://github.com/arcjet/arcjet-py/pull/196). If Guard
-cannot be evaluated, the hook raises `HookAborted` and the tool does
-not run. `guard_tool` raises `ArcjetUnavailableError`.
+CrewAI expects a `HookAborted` exception from `PRE_TOOL_CALL` when a hook
+needs to stop execution. If Guard cannot finish the check, the registered
+hook raises that exception and leaves the tool untouched. The `guard_tool`
+wrapper raises `ArcjetUnavailableError` instead, since it runs around the
+tool itself.
 
-Set `on_guard_error="allow"` only when you can accept running the
-action without a complete security decision. The helpers reject any
-other value.
-
-Service denials and known live-rule denials still block. On denial, the
-hook raises `HookAborted(reason=..., source="arcjet")` so CrewAI
-stops the call. CrewAI swallows any other exception (fail-open), so a
-raw `ArcjetDeniedError` or `ArcjetUnavailableError` does not abort the
-tool.
-
-Direct Guard calls block by default on incomplete live checks.
+Both helpers default to `on_guard_error="deny"`. Choose `"allow"` only for
+a tool that can safely run after an eligible availability failure. Service
+denials and known live-rule denials still block. If you write your own hook,
+raise `HookAborted(reason=..., source="arcjet")` to stop the call. CrewAI
+can swallow other exceptions and carry on running the tool.
 
 `register_arcjet_hooks` records `metadata.outcome` as `success` when the
 action proceeds, including when `on_guard_error="allow"` and policy did

@@ -192,7 +192,8 @@ evaluates once per policy.
 | `onGuardError` | `guardTool`, `guardMiddleware` | `"deny"` (default) or `"allow"`. |
 | `onDeny` | `guardTool`, `guardMiddleware` | Reshape the denial payload. `guardTool` returns that object as the tool result. `guardMiddleware` JSON-stringifies it onto `ToolMessage.content`. |
 
-Inbound screening uses direct `guard()`, which takes `label`.
+When you screen the prompt yourself, pass the policy label as `label` in
+the `guard()` call.
 
 </TabItem>
 <TabItem label="Python">
@@ -290,10 +291,11 @@ There is no `guardInbound`. `wrapModelCall` / `beforeModel` / `afterModel` are
 not Guard. They intercept the model call, not user text. Policy sits on
 `wrapToolCall` only.
 
-Direct `client.guard({ label, rules, ...langchainContext(config) })`
-is the inbound pattern. Gate inbound on `decision.hasFailedOpen()` if this
-call site must fail closed. `guardTool` and `guardMiddleware` already default
-to that.
+Check the user’s text with `client.guard({ label, rules,
+...langchainContext(config) })` before invoking the agent. Start the run
+only when Guard allows it. If you still accept decisions from an older SDK,
+check `decision.hasFailedOpen()` as well. For tool calls, `guardTool` and
+`guardMiddleware` already block when a required check cannot finish.
 
 ```ts
 import { detectPromptInjection } from "@arcjet/guard";
@@ -637,9 +639,10 @@ call, so don't reach for it as a gate.
 
 ## Fail-closed default
 
-The wrappers that sit around an effect fail closed. If Guard cannot be
-evaluated, the action does not run. Fail open only when you can accept running
-the action without a complete security decision, such as a read-only lookup.
+A wrapped tool can only run once Guard allows the call. If a low-risk
+lookup can safely run during an outage, opt in on that tool rather than
+changing how you handle all tools. A service denial or a known live-rule
+denial still blocks.
 
 A service denial or known live-rule denial always blocks. For more information about fail-open versus
 fail-closed behavior, see
@@ -664,8 +667,6 @@ These surfaces default to `on_guard_error="deny"`:
 
 Set `on_guard_error="allow"` only when you can accept running the action
 without a complete security decision. The helpers reject any other value.
-
-Direct Guard calls block by default on incomplete live checks.
 
 </TabItem>
 </Tabs>

@@ -584,12 +584,14 @@ tell a denial from an error:
 - A configured rule's `ErrorResult(decision)` attributes an error to that rule.
 - `decision.Warnings` contains diagnostics that do not change the conclusion.
 
-`Guard` returns `DENY` with reason `ERROR` when required live evaluation
-cannot complete. It can also return a Go error. Check for a policy denial
-before handling the error so that a known denial still blocks. Require an
-explicit allow before doing the work. `GuardAction` applies the default
-automatically. For clients predating [arcjet-go#126](https://github.com/arcjet/arcjet-go/pull/126),
-also check `HasFailedOpen()` and verify each required live rule returned a verdict.
+Check the decision before acting on the Go error. A completed policy denial
+can come back alongside an error, and it still prevents the action. When a
+required live check cannot finish, `Guard` returns `DENY` with reason `ERROR`
+and may also return an error with more detail. Wait for an explicit allow
+before doing the work, or use `GuardAction` to apply that default for you.
+If you use a client that predates [arcjet-go#126](https://github.com/arcjet/arcjet-go/pull/126),
+also check `HasFailedOpen()` and make sure each required live rule returned a
+verdict.
 
 ### Content moderation
 

@@ -219,7 +219,8 @@ also wrap these tools with `@arcjet/guard/google-adk/v2` or
 | `sessionId` | `guardPlugin` | Caller-owned fallback when the object you pass to `googleAdkContext` doesn't carry one. A string, or a function of the same input as `rules`. Prefer putting the ID on `runAsync` and the context helper. |
 | `onGuardError` | `guardPlugin` | `"deny"` (default) or `"allow"`. |
 
-Inbound screening uses direct `guard()`, which takes `label`.
+When you screen the prompt yourself, pass the policy label as `label` in
+the `guard()` call.
 
 </TabItem>
 <TabItem label="Python">
@@ -240,7 +241,8 @@ Inbound screening uses direct `guard()`, which takes `label`.
 The tool-call envelope is the model-produced arguments plus
 `tool_name`. Read `call["recipient"]`, not `call["input"]`.
 
-Inbound screening uses direct `guard()`, which takes `label`.
+When you screen the prompt yourself, pass the policy label as `label` in
+the `guard()` call.
 
 </TabItem>
 </Tabs>
@@ -310,8 +312,10 @@ There is no inbound hook, so there is no inbound helper. Put
 prompt-injection and other inbound rules in the application before
 you call the runner.
 
-A direct Guard call returns `DENY` with reason `ERROR` when a required check
-is unavailable. Run the agent only after the Guard decision permits it.
+Wait for an explicit allow before starting the runner. If a required check
+cannot finish, the direct Guard call returns `DENY` with reason `ERROR`, so
+the application can report an unavailable check without sending the prompt
+to the agent.
 
 <Tabs syncKey="language">
 <TabItem label="JavaScript / TypeScript">

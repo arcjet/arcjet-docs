@@ -197,8 +197,8 @@ Don't also wrap these tools with `@arcjet/guard/openai-agents/v0` or
 | `onGuardError` | `guardTool` | `"deny"` (default) or `"allow"`. |
 | `onDeny` | `guardTool` | Reshape the denial object the runner stringifies onto the tool result. |
 
-Inbound screening uses direct `guard()`, which takes `label` (not `action`)
-and denies when required evaluation is incomplete.
+When you screen the prompt yourself, pass the policy label as `label` in
+the `guard()` call.
 
 </TabItem>
 <TabItem label="Python">
@@ -217,7 +217,8 @@ and denies when required evaluation is incomplete.
 | `correlation_id` | No | Caller-owned correlation ID. Falls back to the enclosing `arcjet_sequence`. |
 | `on_guard_error` | No | `"deny"` (default) or `"allow"`. Service denials and known live-rule denials still block. |
 
-Inbound screening uses direct `guard()`, which takes `label`.
+When you screen the prompt yourself, pass the policy label as `label` in
+the `guard()` call.
 
 `openai_agents_context` reads a caller-owned `correlation_id`, then
 `session_id`, then `conversation_id`, then `group_id` from the
@@ -232,9 +233,10 @@ reads `trace_id`.
 There is no inbound hook and no inbound helper. Put prompt-injection and other
 inbound rules in the application before the runner starts.
 
-Direct Guard calls block by default on incomplete live checks. Keep the
-failed-open check when supporting older SDKs. The
-authored-tool gate already defaults to that. On `DENY`, don't start the run.
+The direct call protects the prompt before the agent starts. Wait for an
+explicit allow before calling `run()` or `Runner.run`, and keep the
+failed-open check if you still accept decisions from older SDKs. The
+wrapped tool applies the same blocking default when the agent calls it.
 
 <Tabs syncKey="language">
 <TabItem label="JavaScript / TypeScript">
@@ -451,8 +453,9 @@ The authored-tool gate fails closed. If Guard cannot be evaluated, the tool
 handler does not run and the model receives the denial payload. Fail open only
 when you can accept running the action without a complete security decision.
 
-An explicit availability override can allow the tool to run after eligible
-failures. Service denials and known live-rule denials still block.
+If a tool can safely run during an outage, set the availability override for
+that tool. The handler can then run after an eligible failure, while service
+denials and known live-rule denials still block.
 
 For more information about fail-open versus fail-closed behavior, see
 <Link.Page href="/guards/reference#availability-and-fail-behavior">Availability and fail behavior</Link.Page>.

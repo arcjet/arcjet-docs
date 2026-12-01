@@ -509,19 +509,12 @@ deny the call from this adapter.
 
 ## Fail-closed default
 
-Claude Managed Agents helpers default to `onGuardError: "deny"` /
-`on_guard_error="deny"`. If Guard cannot be evaluated, inbound
-`user.message` is not sent and the custom-tool handler does not run.
-
-Set `onGuardError: "allow"` or `on_guard_error="allow"` only when
-you can accept running the action without a complete security
-decision. `"allow"` is a legitimate choice on inbound `user.message`
-because failing closed there stops the agent answering during an
-outage.
-
-Service denials and known live-rule denials still block.
-
-Direct Guard calls and tool wrappers block by default on incomplete live checks.
+When Guard cannot finish a required check, the adapter holds the inbound
+`user.message` event and leaves the custom-tool handler untouched. For a
+specific event or tool that can safely proceed during an outage, set
+`onGuardError: "allow"` or `on_guard_error="allow"` on its handler. The
+adapter can continue after an eligible availability failure, while service
+denials and known live-rule denials still prevent the action.
 
 For more information about fail-open versus fail-closed behavior, see
 <Link.Page href="/guards/reference#availability-and-fail-behavior">Availability and fail behavior</Link.Page>.
