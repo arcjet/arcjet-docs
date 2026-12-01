@@ -145,7 +145,29 @@ To accept longer text, raise the limit:
 rampart({ maxInputChars: 200_000 });
 ```
 
-### 1.12.0 – 1.15.0
+### 1.14.0 – 1.15.0
+
+No breaking changes.
+
+### 1.13.0
+
+Released September 16, 2026.
+
+#### Invalid Guard labels raise at construction
+
+Guard adapter factories now check a literal `action` label when you create
+them, and raise `ArcjetInvalidLabelError` if the service cannot match it. Before, the
+factory accepted the label, the label matched no policy, and the guard
+silently did not run.
+
+A label must be 1 to 256 bytes of ASCII letters, digits, dash (`-`), dot
+(`.`), and underscore (`_`), and must start and end with a letter or digit.
+Correct any label that fails. To check a label you build at runtime, call
+`validateGuardLabel()`. A label given as a callable is checked by the service at call time.
+
+Releases 1.13.0 to 1.14.0 also rejected uppercase letters, which the service accepts. Upgrade to 1.14.1 or later if your labels use them.
+
+### 1.12.0
 
 No breaking changes.
 
@@ -477,8 +499,9 @@ only listed.
 
 For an `ERROR` decision, both `is_allowed()` and `is_denied()` return `False`.
 An app that admits a request only when `is_allowed()` is `True` now blocks
-requests it used to admit. To keep failing open, block only when `is_denied()`
-is `True`, and log or alert on `is_error()`.
+requests it used to admit. To keep admitting requests when the scan fails,
+admit on `is_allowed() or is_error()`, keep your existing handling for other
+conclusions such as `CHALLENGE`, and log or alert on `is_error()`.
 
 ### 1.6.0
 
@@ -497,7 +520,29 @@ Before, the backend scanned the first 100,000 characters, ignored the rest, and
 allowed the request. In `DRY_RUN` mode, the rule logs a warning and does not
 deny. To accept longer text, raise `RampartOptions.max_input_chars`.
 
-### 1.1.0 – 1.5.0
+### 1.3.0 – 1.5.0
+
+No breaking changes.
+
+### 1.2.0
+
+Released September 16, 2026.
+
+#### Invalid Guard labels raise at construction
+
+Guard adapter factories now check a literal `action` label when you create
+them, and raise `ArcjetInvalidLabelError` if the service cannot match it. Before, the
+factory accepted the label, the label matched no policy, and the guard
+silently did not run.
+
+A label must be 1 to 256 bytes of ASCII letters, digits, dash (`-`), dot
+(`.`), and underscore (`_`), and must start and end with a letter or digit.
+Correct any label that fails. To check a label you build at runtime, call
+`validate_guard_label()`. A label given as a callable is checked by the service at call time.
+
+Releases 1.2.0 to 1.3.0 also rejected uppercase letters, which the service accepts. Upgrade to 1.4.0 or later if your labels use them. `ArcjetInvalidLabelError` subclasses `ArcjetMisconfiguration`, so code that already catches that keeps working.
+
+### 1.1.0
 
 No breaking changes.
 
