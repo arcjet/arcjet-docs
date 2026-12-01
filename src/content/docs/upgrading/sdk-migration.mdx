@@ -14,11 +14,168 @@ provide a clear migration path that remains supported for some time.
 
 This page documents breaking changes and migrations between SDK releases.
 
-## Arcjet JS SDK main
+The latest releases are JS SDK
+[`1.17.0`](https://github.com/arcjet/arcjet-js/releases/tag/v1.17.0), Python
+SDK [`1.7.0`](https://github.com/arcjet/arcjet-py/releases/tag/v1.7.0), and Go
+SDK [`1.4.0`](https://github.com/arcjet/arcjet-go/releases/tag/v1.4.0).
 
-The JS SDK on `main` includes the following breaking changes.
+## JavaScript SDK
 
-### Remove `threshold` and `score` from prompt injection detection
+### 1.17.0
+
+Released December 1, 2026.
+
+#### Guard fails closed
+
+A direct `guard()` call on `@arcjet/guard` now returns `DENY` with reason
+`ERROR` when a required `LIVE` check has no result: a timeout, an unavailable
+response, a missing or invalid verdict, or no registered client. Before, these
+calls returned `ALLOW` with `decision.hasFailedOpen()` set to `true`, so code
+that checked only `decision.conclusion === "DENY"` let the call through.
+
+`hasFailedOpen()` is `true` only when the conclusion is `ALLOW`, so it is now
+`false` for these failures. Code that blocks on
+`decision.conclusion === "DENY" || decision.hasFailedOpen()` needs no change.
+Code that blocks only on `hasFailedOpen()` must also block on `DENY`. To see
+which check failed, read `decision.errorResults()`:
+
+```ts
+const decision = await arcjet.guard({ label: "refund", rules: [limit(input)] });
+
+if (decision.conclusion === "DENY") {
+  if (decision.reason === "ERROR") {
+    console.warn("Guard check could not run", decision.errorResults());
+  }
+  throw new Error("Request denied");
+}
+```
+
+The test client from `registerTestClient()` also returns `DENY` with reason
+`ERROR`, because no rule runs.
+
+Tool and action wrappers, such as `guardTool` and `guardAction`, already
+blocked by default and still do. Set `onGuardError: "allow"` on a wrapper to
+let an unavailable check through. A Guard service denial or a `LIVE` rule
+denial still blocks. HTTP `protect()` is unchanged.
+
+#### Unknown sensitive info entity names throw
+
+`sensitiveInfo()` throws when `allow` or `deny` lists a name that is not a
+built-in entity type and neither a `detect` function nor a `backend` is
+configured. Before, the name was accepted and matched nothing, so the rule
+never denied it. `@arcjet/redact` throws the same way when there is no `detect`
+function.
+
+Both also throw for a name that looks like a built-in type, even with `detect`
+or a `backend`. A name looks like a built-in type when it matches one with case
+and punctuation ignored, or, at five or more letters and digits, is a prefix of
+one or one typo away from it.
+
+Correct a misspelled name, or give a custom type a name that is not close to a
+built-in one:
+
+```ts
+// Before: "CREDITCARD" matched nothing.
+sensitiveInfo({ mode: "LIVE", deny: ["CREDIT_CARD_NUMBER"] });
+```
+
+#### Email and card detection
+
+Built-in email detection now requires a dot in the domain or a bracketed
+literal such as `user@[192.0.2.1]`. `user@localhost` is no longer detected or
+redacted. Use a custom `detect` function to match such addresses.
+
+Card numbers are detected with the same definition the Arcjet server uses. Some
+card numbers that were missed are now found, and some that were found are not.
+
+`@arcjet/sensitive-info-rampart` now takes card numbers from
+`@arcjet/analyze`, which is a required peer dependency. `creditCardRecognizer`
+is deprecated and removed from `defaultRecognizers`. If card detection, the
+model, or a recognizer fails, the backend rejects with
+`SensitiveInfoIncompleteScanError`. The `sensitiveInfo` rule returns `DENY` for
+what the rest of the scan found, or `ERROR` if it found nothing.
+
+#### `unredact()` throws on ambiguous replacements
+
+`unredact()` in `@arcjet/redact` throws when one replacement stands for
+different values, or when the input already contained replacement text. Before,
+it could restore text the original never held.
+
+#### Deprecations
+
+`@arcjet/deno` is deprecated and logs a warning when created. On Deno, use
+`@arcjet/node` with a `node:http` server, which Deno runs through its Node.js
+compatibility layer.
+
+`@arcjet/redact` and `@arcjet/redact-wasm` are deprecated and will be removed.
+
+### 1.16.0
+
+Released November 16, 2026.
+
+#### Missing WebAssembly surfaces as an error
+
+When WebAssembly is unavailable, `@arcjet/analyze` throws
+`WasmUnavailableError` instead of returning a fallback result. Before, email
+validation reported every address as valid and bot detection found nothing, so
+`protect()` returned a plain `ALLOW`.
+
+Rules that Arcjet Cloud also evaluates (rate limiting, Shield, bot detection,
+email validation, and `filter` without `filterLocal`) now defer to the cloud.
+Local-only rules (`sensitiveInfo`, and `filter` with `filterLocal`) return an
+`ERROR` result. In `LIVE` mode, an `ERROR` result from these rules turns an
+`ALLOW` into an error decision. `DENY` and `CHALLENGE` stand.
+
+This also applies to `sensitiveInfo` and `filter` errors unrelated to
+WebAssembly. For example, a `LIVE` `sensitiveInfo` rule that cannot read the
+request body now produces an error decision. An app that returns 500 when
+`decision.isErrored()` is `true` now returns 500 where it used to return 200.
+
+#### Rampart denies input over its scan limit
+
+A `LIVE` `sensitiveInfo` rule or `localDetectSensitiveInfo` Guard rule using
+`@arcjet/sensitive-info-rampart` denies text longer than `maxInputChars`
+without scanning it. The default is 100,000 UTF-16 code units. Before, text
+past the limit went unscanned and the request was allowed. In `DRY_RUN` mode,
+the rule logs a warning and does not deny.
+
+To accept longer text, raise the limit:
+
+```ts
+rampart({ maxInputChars: 200_000 });
+```
+
+### 1.14.0 – 1.15.0
+
+No breaking changes.
+
+### 1.13.0
+
+Released September 16, 2026.
+
+#### Invalid Guard labels raise at construction
+
+Guard adapter factories now check a literal `action` label when you create
+them, and raise `ArcjetInvalidLabelError` if the service cannot match it. Before, the
+factory accepted the label, the label matched no policy, and the guard
+silently did not run.
+
+A label must be 1 to 256 bytes of ASCII letters, digits, dash (`-`), dot
+(`.`), and underscore (`_`), and must start and end with a letter or digit.
+Correct any label that fails. To check a label you build at runtime, call
+`validateGuardLabel()`. A label given as a callable is checked by the service at call time.
+
+Releases 1.13.0 to 1.14.0 also rejected uppercase letters, which the service accepts. Upgrade to 1.14.1 or later if your labels use them.
+
+### 1.12.0
+
+No breaking changes.
+
+### 1.11.0
+
+Released August 26, 2026.
+
+#### Remove `threshold` and `score` from prompt injection detection
 
 `detectPromptInjection({ threshold })` and
 `ArcjetPromptInjectionReason.score` are removed. Only `mode` remains.
@@ -35,83 +192,48 @@ if (decision.reason.isPromptInjection()) {
 ```
 
 Drop `threshold` and `score` when you upgrade. The core SDK ignores leftover
-`threshold` – it does not throw and it does not change the rule id.
+`threshold` – it does not throw and it does not change the rule ID.
 
 `@arcjet/astro` validates rule options with Zod `.strict()`. Leftover
 `threshold` in the integration config throws at startup. Remove `threshold`
 from `astro.config` when you upgrade.
 
-This change applies to the JS SDK only.
+### 1.6.1 – 1.10.0
 
-## Arcjet Python SDK 1.0.0
+No breaking changes.
 
-The Python SDK 1.0.0 includes the following breaking changes.
+### 1.6.0
 
-### Remove `threshold` from prompt injection detection
+Released June 30, 2026.
 
-`detect_prompt_injection(threshold=...)` and the `threshold` field on
-`PromptInjectionDetection` are removed. Only `mode` remains, and it is
-required.
+#### Node.js 22.21.0 or later required
 
-```py
-from arcjet import Mode, detect_prompt_injection
+Node.js 20 is no longer supported. Every package requires Node.js
+`>=22.21.0 <23` or `>=24.5.0`. Node.js 23 is not supported.
 
-detect_prompt_injection(mode=Mode.LIVE)
-```
+#### Guard `hasError()` deprecated
 
-Drop `threshold` when you upgrade to Python SDK 1.0.0. Passing `threshold=`
-raises `TypeError`. This differs from the JS core SDK, which ignores leftover
-`threshold` and does not throw. `@arcjet/astro` Zod `.strict()` throws at
-startup if `threshold` is still in the integration config.
+`decision.hasError()` in `@arcjet/guard` is deprecated. Use
+`decision.errorResults()` to read the failed results.
 
-`PromptInjectionReason.score` remains deprecated. This removal does not drop
-`score`.
+### 1.1.0 – 1.5.0
 
-### Require explicit `mode` on HTTP rule factories
+No breaking changes.
 
-HTTP Protect rule factories require `mode`. Omitting it raises `TypeError`.
-Pass `mode` on every `shield()`, `detect_bot()`, `token_bucket()`,
-`fixed_window()`, `sliding_window()`, `validate_email()`,
-`detect_sensitive_info()`, `filter_request()`, and
-`detect_prompt_injection()` call.
-
-```py
-from arcjet import Mode, detect_bot, shield
-
-rules = [
-    shield(mode=Mode.LIVE),
-    detect_bot(mode=Mode.LIVE, allow=["CATEGORY:SEARCH_ENGINE"]),
-]
-```
-
-`protect_signup()` forwards its nested `rate_limit`, `bots`, and `email`
-mappings to those factories, so each mapping must include `mode` too.
-
-This differs from JavaScript HTTP rules, which default to `"DRY_RUN"`.
-Defaulting Python HTTP rules to `DRY_RUN` turns `LIVE` configs into
-observe-only. Requiring `mode` is the breaking change.
-
-Guard constructors still default to `Mode.LIVE`, matching the JavaScript
-Guard SDK. You can omit `mode` on Guard constructors.
-
-## Arcjet JS SDK 1.0.0 – 1.4.0
-
-There have been no breaking changes.
-
-## Arcjet JS SDK 1.0.0
+### 1.0.0
 
 The
 [`1.0.0`](https://github.com/arcjet/arcjet-js/releases/tag/v1.0.0)
 version of the Arcjet JS SDK was released on January 22, 2026. No migrations are required from the last `1.0.0-beta-18` release.
 
-## Arcjet JS SDK 1.0.0 beta 18
+### 1.0.0 beta 18
 
 The
 [`1.0.0-beta-18`](https://github.com/arcjet/arcjet-js/releases/tag/v1.0.0-beta.18)
 version of the Arcjet JS SDK was released on January 22, 2026 and includes the
 following breaking changes.
 
-### Deprecate automatic body reading
+#### Deprecate automatic body reading
 
 Reading streams has various pitfalls.
 You can now pass what value to check explicitly:
@@ -124,14 +246,14 @@ This value is processed locally and is not sent to the Arcjet cloud API.
 
 If you use tools that patch `request.body`, such as [`body-parser`](https://www.npmjs.com/package/body-parser), you are not affected and can continue to use them.
 
-## Arcjet JS SDK 1.0.0 beta 17
+### 1.0.0 beta 17
 
 The
 [`1.0.0-beta-17`](https://github.com/arcjet/arcjet-js/releases/tag/v1.0.0-beta.17)
 version of the Arcjet JS SDK was released on January 13, 2026 and includes the
 following breaking changes.
 
-### Remove `block` field in `validateEmail` rule config
+#### Remove `block` field in `validateEmail` rule config
 
 This field was deprecated in
 [`1.0.0-beta-1`](https://github.com/arcjet/arcjet-js/releases/tag/v1.0.0-beta.1)
@@ -141,14 +263,14 @@ in favor of `deny`:
 validateEmail({ deny: ["DISPOSABLE"], mode: "LIVE" });
 ```
 
-## Arcjet JS SDK 1.0.0 beta 1
+### 1.0.0 beta 1
 
 The
 [`1.0.0-beta-1`](https://github.com/arcjet/arcjet-js/releases/tag/v1.0.0-beta.1)
 version of the Arcjet JS SDK was released on January 15, 2025 and includes the
 following breaking changes.
 
-### `block` is now `deny` for `validateEmail` rules
+#### `block` is now `deny` for `validateEmail` rules
 
 When configuring the `validateEmail` rule we have renamed the `block` option to
 `deny`. This follows the same API design as the other rules.
@@ -174,7 +296,7 @@ validateEmail({
 
 The old options continue to work, but are flagged as deprecated.
 
-### `ArcjetEnum` objects are now deprecated
+#### `ArcjetEnum` objects are now deprecated
 
 In earlier versions of the SDK we provided enum objects for configuring your
 rules. These have been deprecated in favor of string-type enums.
@@ -215,14 +337,15 @@ The following table shows which enums to replace and their equivalent strings.
 | `ArcjetRuleType.LOCAL`                       | `"LOCAL"`              |
 | `ArcjetRuleType.REMOTE`                      | `"REMOTE"`             |
 
-### URL-encoded data in sensitive info detection
+#### URL-encoded data in sensitive info detection
 
-<Link.Page href="/sensitive-info">Arcjet Sensitive info detection</Link.Page> and
+<Link.Page href="/sensitive-info">Arcjet Sensitive info detection</Link.Page>
+and
 <Link.Page href="/redact/quick-start">`@arcjet/redact`</Link.Page> features
 handle both raw and URL-encoded data simultaneously. This dual processing
-approach improves detection, particularly for content containing
-the + character, which serves both as a literal plus sign (common in phone
-numbers) and as an encoded space in URLs.
+approach improves detection, particularly for content containing the +
+character, which serves both as a literal plus sign (common in phone numbers)
+and as an encoded space in URLs.
 
 When implementing custom detection functions on data containing + characters,
 you may observe duplicate token matches across different processing windows.
@@ -240,20 +363,20 @@ For example:
 # - "phone number 123"
 ```
 
-### Wasm loading has moved to `@arcjet/analyze-wasm`
+#### Wasm loading has moved to `@arcjet/analyze-wasm`
 
 We have moved the responsibility for loading Wasm on your target platform from
 `@arcjet/analyze` to `@arcjet/analyze-wasm`. This does not affect users who were
 using the SDK through the high level framework adapters, such as `@arcjet/next`.
 
-## Arcjet JS SDK 1.0.0-alpha.24
+### 1.0.0-alpha.24
 
 The
 [`1.0.0-alpha-24`](https://github.com/arcjet/arcjet-js/releases/tag/v1.0.0-alpha.24)
 version of the Arcjet JS SDK was released on September 5, 2024 and includes the
 following breaking changes.
 
-### `add` and `remove` replaced with `allow` and `deny` in `detectBot` rule
+#### `add` and `remove` replaced with `allow` and `deny` in `detectBot` rule
 
 Passing user agent patterns to the bot detection rules has been deprecated in
 favor of specifying string-type enums to `allow` or `deny`.
@@ -269,7 +392,10 @@ detectBot({
 ```
 
 We now publish
-<Link.Page href="/bot-protection/identifying-bots">a list of known bots</Link.Page>
+
+<Link.Page href="/bot-protection/identifying-bots">
+  a list of known bots
+</Link.Page>
 as both individual user agents as well as categories of types of bots. You can
 use these to configure your bot detection rules.
 
@@ -289,6 +415,215 @@ detectBot({
   ],
 }),
 ```
+
+## Python SDK
+
+### 1.7.0
+
+Released December 1, 2026.
+
+#### Guard fails closed
+
+A direct `guard()` or `guard_sync()` call now returns `DENY` with reason
+`ERROR` when a required `LIVE` check has no result: a timeout, an unavailable
+response, a missing or invalid verdict, or no registered client. Before, these
+calls returned `ALLOW` with `has_failed_open()` set to `True`, so code that
+checked only `decision.conclusion == "DENY"` let the call through.
+
+`has_failed_open()` is `True` only when the conclusion is `"ALLOW"`, so it is
+now `False` for these failures. Code that blocks on
+`decision.conclusion == "DENY" or decision.has_failed_open()` needs no change.
+Code that blocks only on `has_failed_open()` must also block on `DENY`. To see
+which check failed, read `decision.error_results()`. Each entry has a `code` and
+a `message`.
+
+Tool and action wrappers already blocked by default and still do. Set
+`on_guard_error="allow"` on a wrapper to let an unavailable check through. A
+Guard service denial or a `LIVE` rule denial still blocks. `DRY_RUN` checks and
+`protect()` are unchanged.
+
+#### Unknown sensitive info entity names raise `ValueError`
+
+`detect_sensitive_info()` and `SensitiveInfoDetection` raise `ValueError` when
+`allow` or `deny` lists a name that is not a built-in `SensitiveInfoEntityType`
+and neither a `detect` function nor a `backend` is configured. Before, the name
+was accepted and matched nothing, so the rule never denied it.
+
+A name that looks like a built-in type also raises `ValueError`, even with
+`detect` or a `backend`. A name looks like a built-in type when it matches one
+with case and punctuation ignored, or, at five or more letters and digits, is a
+prefix of one or one typo away from it.
+
+```py
+from arcjet import Mode, SensitiveInfoEntityType, detect_sensitive_info
+
+# Before: "CREDITCARD" matched nothing.
+detect_sensitive_info(
+    mode=Mode.LIVE,
+    deny=[SensitiveInfoEntityType.CREDIT_CARD_NUMBER],
+)
+```
+
+For an intentional custom type, pass a `detect` function that returns it:
+
+```py
+def detect(tokens: list[str]) -> list[str | None]:
+    return ["ACCOUNT_ID" if t.startswith("ACC-") else None for t in tokens]
+
+
+detect_sensitive_info(mode=Mode.LIVE, deny=["ACCOUNT_ID"], detect=detect)
+```
+
+#### Email and card detection
+
+The built-in email detector now requires a dot in the domain or a bracketed
+literal such as `user@[192.0.2.1]`. `user@localhost` is no longer detected or
+redacted. Use a custom `detect` function to match such addresses.
+
+Card numbers are detected with the same definition the Arcjet server uses. Some
+card numbers that were missed are now found, and some that were found are not.
+
+With `arcjet-sensitive-info-rampart`, card numbers come from the core package.
+`credit_card_recognizer` is deprecated and removed from `default_recognizers`.
+If card detection fails, the backend raises
+`arcjet.SensitiveInfoIncompleteScanError`. The rule still denies what the rest
+of the scan found.
+
+#### Failed sensitive info scans are no longer skipped
+
+A `detect_sensitive_info` rule that cannot scan its value, because the
+WebAssembly component is unavailable or the backend raises, is no longer
+skipped. In `LIVE` mode, `protect()` turns an `ALLOW` into an `ERROR` decision
+and lists the failed rule in its results. In `DRY_RUN` mode, the failed rule is
+only listed.
+
+For an `ERROR` decision, both `is_allowed()` and `is_denied()` return `False`.
+An app that admits a request only when `is_allowed()` is `True` now blocks
+requests it used to admit. To keep admitting requests when the scan fails,
+admit on `is_allowed() or is_error()`, keep your existing handling for other
+conclusions such as `CHALLENGE`, and log or alert on `is_error()`.
+
+### 1.6.0
+
+Released November 16, 2026.
+
+#### Python 3.11 or later required
+
+Python 3.10 reached end of life in October 2026 and is no longer supported.
+
+#### Rampart denies input over its scan limit
+
+A `LIVE` `detect_sensitive_info` rule or `LocalDetectSensitiveInfo` Guard rule
+using `arcjet-sensitive-info-rampart` denies text longer than
+`max_input_chars` without scanning it. The default is 100,000 characters.
+Before, the backend scanned the first 100,000 characters, ignored the rest, and
+allowed the request. In `DRY_RUN` mode, the rule logs a warning and does not
+deny. To accept longer text, raise `RampartOptions.max_input_chars`.
+
+### 1.3.0 – 1.5.0
+
+No breaking changes.
+
+### 1.2.0
+
+Released September 16, 2026.
+
+#### Invalid Guard labels raise at construction
+
+Guard adapter factories now check a literal `action` label when you create
+them, and raise `ArcjetInvalidLabelError` if the service cannot match it. Before, the
+factory accepted the label, the label matched no policy, and the guard
+silently did not run.
+
+A label must be 1 to 256 bytes of ASCII letters, digits, dash (`-`), dot
+(`.`), and underscore (`_`), and must start and end with a letter or digit.
+Correct any label that fails. To check a label you build at runtime, call
+`validate_guard_label()`. A label given as a callable is checked by the service at call time.
+
+Releases 1.2.0 to 1.3.0 also rejected uppercase letters, which the service accepts. Upgrade to 1.4.0 or later if your labels use them. `ArcjetInvalidLabelError` subclasses `ArcjetMisconfiguration`, so code that already catches that keeps working.
+
+### 1.1.0
+
+No breaking changes.
+
+### 1.0.0
+
+#### Remove `threshold` from prompt injection detection
+
+`detect_prompt_injection(threshold=...)` and the `threshold` field on
+`PromptInjectionDetection` are removed. Only `mode` remains, and it is
+required.
+
+```py
+from arcjet import Mode, detect_prompt_injection
+
+detect_prompt_injection(mode=Mode.LIVE)
+```
+
+Drop `threshold` when you upgrade. Passing `threshold=` raises `TypeError`.
+This differs from the JS core SDK, which ignores leftover `threshold`.
+
+`PromptInjectionReason.score` remains deprecated. This release does not remove
+it.
+
+#### Require explicit `mode` on HTTP rule factories
+
+HTTP rule factories require `mode`. Omitting it raises `TypeError`. Pass `mode`
+on every `shield()`, `detect_bot()`, `token_bucket()`, `fixed_window()`,
+`sliding_window()`, `validate_email()`, `detect_sensitive_info()`,
+`filter_request()`, and `detect_prompt_injection()` call.
+
+```py
+from arcjet import Mode, detect_bot, shield
+
+rules = [
+    shield(mode=Mode.LIVE),
+    detect_bot(mode=Mode.LIVE, allow=["CATEGORY:SEARCH_ENGINE"]),
+]
+```
+
+`protect_signup()` forwards its nested `rate_limit`, `bots`, and `email`
+mappings to those factories, so each mapping must include `mode` too.
+
+JavaScript HTTP rules default to `"DRY_RUN"`. A Python default of `DRY_RUN`
+would silently turn `LIVE` configs into observe-only, so Python requires `mode`
+instead.
+
+Guard constructors still default to `Mode.LIVE`, matching the JavaScript Guard
+SDK. You can omit `mode` on Guard constructors.
+
+## Go SDK
+
+### 1.4.0
+
+Released November 16, 2026.
+
+#### Go 1.26 or later required
+
+The module now declares `go 1.26.0`. Go 1.25 is no longer supported.
+
+#### Rampart denies input over its scan limit
+
+A `SensitiveInfo` or `GuardSensitiveInfo` rule using the
+`sensitiveinfo/rampart` backend denies text longer than
+`Options.MaxInputChars` without scanning it. The default is 4,096 Unicode code
+points. Before, the backend scanned the first 4,096 characters, ignored the
+rest, and allowed the request. To accept longer text, raise the limit:
+
+```go
+backend, err := rampart.New(rampart.Options{MaxInputChars: 16384})
+```
+
+A custom backend can declare its own limit by implementing
+`SensitiveInfoBackendLimiter`.
+
+### 1.1.0 – 1.3.0
+
+No breaking changes.
+
+### 1.0.0
+
+Released September 17, 2026. This is the first stable release.
 
 ## Get help
 

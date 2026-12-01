@@ -541,8 +541,11 @@ the following options:
   100&nbsp;KB on Arcjet's servers. Arcjet allows up to 3 seconds to screen a
   value over 2&nbsp;KB, and a live rule fails closed if the scan doesn't
   finish. Set the client timeout above 3 seconds (the default is 2), so the
-  client doesn't stop waiting first, and deny the request when
-  `hasFailedOpen()` is true.
+  client doesn't stop waiting first. Deny the request when the conclusion is
+  `DENY`, which is what a client timeout returns in JS SDK 1.17.0 and Python
+  SDK 1.7.0 or later. In the Go SDK and earlier releases, a client timeout
+  fails open, so also deny when `hasFailedOpen()` / `has_failed_open()` /
+  `HasFailedOpen()` is true.
 - **Split the text** into parts, for text longer than about 100&nbsp;KB, and
   screen each part in its own `guard()` call. Each call screens up to two
   `SERVER` inputs longer than 2&nbsp;KB.
@@ -567,7 +570,7 @@ you build your application:
 
 - It requires a server runtime with filesystem and native-addon access. In JS
   that means Node.js, Bun, or Deno – it does **not** run on edge runtimes. In
-  Python it runs anywhere the SDK does (Python 3.10+).
+  Python it runs anywhere the SDK does (Python 3.11+).
 - A server build must not bundle it, or the runtime fails to locate the model
   weights.
 

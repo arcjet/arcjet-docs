@@ -347,9 +347,12 @@ shortcut for code too deep to receive a handle, where
 a separate, explicit call. Free `guard()`, `capture()`, and `flush()` then
 reach the registered client.
 
-**If nothing is registered, free `guard()` returns `DENY` with reason `ERROR`.**
-The error result explains the missing registration. Free `capture()` drops
-the event silently, and `flush()` returns immediately.
+**If nothing is registered, free `guard()` returns `DENY` with reason
+`ERROR`** and an error result. It does not throw. Before JS SDK 1.17.0 and
+Python SDK 1.7.0, it returned `ALLOW` with an error result, so
+`hasFailedOpen()` / `has_failed_open()` was `true`. Treat either as "policy
+did not run", not as a pass. Free `capture()` drops the event silently, and
+`flush()` returns immediately.
 
 <Tabs syncKey="language">
 <TabItem label="JavaScript / TypeScript">
@@ -365,9 +368,10 @@ registerArcjet(arcjet);
 import { capture, guard } from "@arcjet/guard";
 
 const decision = await guard({ label: "refund", rules: [limit(input)] });
-if (decision.hasFailedOpen()) {
-  // No rule was evaluated.
+if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
+  throw new Error("Refund did not pass the security check");
 }
+await issueRefund(id);
 capture({ action: "refund.issued", metadata: { invoice: id } });
 ```
 
@@ -395,9 +399,10 @@ test("refund captures an event", async () => {
 if a client is already registered. Recording is synchronous – once the code
 under test reaches `capture()`, the event is there with no flushing.
 
-`guard()` on the JavaScript test client records the call and returns `DENY`
-with reason `ERROR` because it evaluates no rules. `guardTool` and
-`guardAction` therefore block against this client.
+`guard()` on the test client records the call and returns `DENY` with reason
+`ERROR`, because no rule ran. Releases before 1.17.0 return a fail-open
+`ALLOW`. Either way, `guardTool` and `guardAction` **deny** against this
+client.
 
 </TabItem>
 <TabItem label="Python">
@@ -416,8 +421,9 @@ come in pairs:
 | `launch_arcjet()`      | `await guard(...)` | `await flush()` |
 | `launch_arcjet_sync()` | `guard_sync(...)`  | `flush_sync()`  |
 
-Calling the wrong pair returns an error denial and reports `AJ3007` on the
-registered client's logger.
+Calling the wrong pair returns `DENY` with reason `ERROR` and reports
+`AJ3007` on the registered client's logger. Before 1.7.0, it returned a
+fail-open `ALLOW`.
 
 The `_sync` suffix belongs to the free functions, not to the client. A client
 you hold has the same method names in both flavors, so a blocking client
