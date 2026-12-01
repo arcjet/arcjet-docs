@@ -449,9 +449,8 @@ Guard, and gate authored handlers you own with the authored-tool gate instead.
 
 ## Fail-closed default
 
-The authored-tool gate fails closed. If Guard cannot be evaluated, the tool
-handler does not run and the model receives the denial payload. Fail open only
-when you can accept running the action without a complete security decision.
+When a required check cannot finish, the authored-tool gate returns a denial
+to the model before the handler runs.
 
 If a tool can safely run during an outage, set the availability override for
 that tool. The handler can then run after an eligible failure, while service

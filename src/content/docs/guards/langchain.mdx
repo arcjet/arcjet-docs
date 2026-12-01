@@ -639,14 +639,10 @@ call, so don't reach for it as a gate.
 
 ## Fail-closed default
 
-A wrapped tool can only run once Guard allows the call. If a low-risk
-lookup can safely run during an outage, opt in on that tool rather than
-changing how you handle all tools. A service denial or a known live-rule
-denial still blocks.
-
-A service denial or known live-rule denial always blocks. For more information about fail-open versus
-fail-closed behavior, see
-<Link.Page href="/guards/reference#availability-and-fail-behavior">Availability and fail behavior</Link.Page>.
+A wrapped tool waits for Guard to allow the call. If a low-risk lookup can
+safely run during an outage, opt in on that tool. The wrapper still honors
+service denials and known live-rule denials. See
+<Link.Page href="/guards/reference#availability-and-fail-behavior">how Guard handles failed checks</Link.Page>.
 
 <Tabs syncKey="language">
 <TabItem label="JavaScript / TypeScript">
