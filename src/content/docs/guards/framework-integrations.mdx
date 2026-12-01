@@ -244,9 +244,9 @@ other JavaScript adapter namespaces.
 `guardTool` must produce an envelope the model can inspect. `guardAction`
 throws so application code can `catch`. These cannot share one handler.
 
-Only rate-limit denials set `retryable: true` and include `retryAfterSeconds`.
-When Guard is unavailable and `onGuardError` is `"deny"`, the payload uses
-`reason: "ERROR"`, `retryable: true`, and `retryAfterSeconds: 5`.
+Among policy denials, only rate limits are retryable and may carry
+`retryAfterSeconds`. For an availability failure, adapters that return a
+structured denial report `reason: "ERROR"` and a five-second retry hint.
 
 ## Denials and availability
 
@@ -254,16 +254,15 @@ Framework helpers block by default when evaluation cannot complete. For
 version-specific direct client behavior, see
 <Link.Page href="/guards/reference#availability-and-fail-behavior">Guard failure handling</Link.Page>.
 
-Every framework helper fails closed. The tool does not run, and the model
-receives the same `ArcjetDenialResult` it would receive for a policy denial,
-carrying `reason: "ERROR"`, `retryable: true`, and `retryAfterSeconds: 5`, in
-that framework's envelope. Set `onGuardError: "allow"` in JavaScript,
+The tool does not run. The wrapper reports the failure in the form its
+framework expects, such as a tool result, a hook block, or an exception.
+Set `onGuardError: "allow"` in JavaScript,
 `on_guard_error="allow"` in Python, or `OnGuardError: arcjet.OnGuardErrorAllow`
 in Go only for actions that can safely run without complete evaluation.
 Service denials, rejected credentials, and known live-rule denials remain
 binding.
 
-Two helpers report unavailability differently from the preceding table:
+Two Python helpers use exceptions to block execution:
 
 - Python LangChain `guard_tool` raises `ArcjetToolUnavailableError`, and a
   policy denial raises `ArcjetToolDeniedError`. Both subclass LangChain's
