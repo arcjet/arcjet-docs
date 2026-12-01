@@ -42,7 +42,7 @@ project lists them.
 
 The second is <Link.Page href="/shadow-ai">Discovery</Link.Page>. Its endpoint
 agent runs on managed macOS and Windows devices and records which AI providers
-people reach from those devices. When you prohibit a provider or client, the
+people reach from those devices. When you prohibit a provider, the
 agent blocks new connections to it on those devices and records each blocked
 attempt.
 
@@ -66,9 +66,7 @@ role that you choose. Deciding them is your organization's judgment.
 The fifth is decision records. Arcjet records each decision that a rule or a
 Guard policy makes, together with the rule or policy that made it. That
 includes each Hold, when a policy makes an action wait for the AI system's
-owner to approve or reject it, and the outcome. Console decision history
-follows your plan's log retention, and opt-in long-term retention keeps
-decisions for longer. On the Enterprise plan, a log drain exports decisions to
+owner to approve or reject it, and the outcome. Arcjet stores decision records for 30 days by default, and your plan sets how far back the Console shows them. Opt-in long-term retention stores them for longer and keeps them viewable in the Console for that period. On the Enterprise plan, a log drain exports decisions to
 your security information and event management (SIEM) system. These are records
 of Arcjet's own controls, not the logs that an AI system generates itself.
 
@@ -208,7 +206,7 @@ a decision to approve or prohibit it. The **Providers decided** signal shows
 the share of providers with a decision.
 
 A decision is useful only if it's enforced and you can see whether people
-follow it. When you prohibit a provider or client, the Discovery endpoint agent
+follow it. When you prohibit a provider, the Discovery endpoint agent
 blocks new connections to it on managed macOS and Windows devices and records
 each blocked attempt. Arcjet counts each use that Discovery observes and each
 attempt that it blocks on or after the date of the decision, and reports the
@@ -309,7 +307,7 @@ and Arcjet routes it to the AI system's owner, who approves or rejects it in
 the Console. Arcjet records each Hold and its outcome as a decision. Policies
 live in the Console, so you can change one without deploying code. To control
 those changes, require a second team administrator to approve a policy change
-before it's published, in your team's Guard settings. For examples, see
+before it's published, in your team's Guard settings. With that setting on, saving a change creates a pending revision, and the active revision stays in force until another team administrator approves it. The policy's revision history shows which revision is active. For examples, see
 <Link.Page href="/guards/policy-examples">Policy examples</Link.Page> and
 <Link.Page href="/coding-agents/policies">Coding agent policies</Link.Page>.
 
@@ -332,12 +330,12 @@ Four more subcategories ask for more than an Arcjet record can show on its own,
 so the **Governance** page marks them as not covered. Arcjet still produces
 records that you can cite for them, alongside your own evidence:
 
-| Subcategory  | What it asks for                         | Supporting Arcjet records                                                                                                                                                                             |
-| ------------ | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MAP 4.2      | Internal controls for components         | <Link.Page href="/guards/policy-examples#restrict-which-mcp-servers-a-tool-can-reach">Guard policies</Link.Page> on tools, MCP servers, and destinations                                             |
-| MEASURE 2.7  | Security and resilience evaluated        | <Link.Page href="/prompt-injection">Prompt injection</Link.Page>, <Link.Page href="/shield">Shield</Link.Page>, and tool call decisions                                                              |
-| MEASURE 2.10 | Privacy risk examined                    | <Link.Page href="/sensitive-info">Sensitive information</Link.Page> findings, by entity type                                                                                                         |
-| MANAGE 4.1   | Post-deployment monitoring               | Decision records, purpose drift notices, and <Link.Page href="/guards/capture">capture events</Link.Page>. Console decision history follows your plan's log retention, opt-in long-term retention keeps decisions for longer, and on the Enterprise plan a log drain exports them to your SIEM. For storage periods, see <Link.Page href="/privacy#data-retention">Data retention</Link.Page> |
+| Subcategory  | What it asks for                  | Supporting Arcjet records                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ------------ | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| MAP 4.2      | Internal controls for components  | <Link.Page href="/guards/policy-examples#restrict-which-mcp-servers-a-tool-can-reach">Guard policies</Link.Page> on tools, MCP servers, and destinations                                                                                                                                                                                                                                                                                                                                         |
+| MEASURE 2.7  | Security and resilience evaluated | <Link.Page href="/prompt-injection">Prompt injection</Link.Page>, <Link.Page href="/shield">Shield</Link.Page>, and tool call decisions                                                                                                                                                                                                                                                                                                                                                          |
+| MEASURE 2.10 | Privacy risk examined             | <Link.Page href="/sensitive-info">Sensitive information</Link.Page> findings, by entity type                                                                                                                                                                                                                                                                                                                                                                                                     |
+| MANAGE 4.1   | Post-deployment monitoring        | Decision records, purpose drift notices, and <Link.Page href="/guards/capture">capture events</Link.Page>. Arcjet stores decision records for 30 days by default, and your plan sets how far back the Console shows them. Opt-in long-term retention stores them for longer and keeps them viewable in the Console for that period. On the Enterprise plan, a log drain exports them to your SIEM. For storage periods, see <Link.Page href="/privacy#data-retention">Data retention</Link.Page> |
 
 For how these controls address the security risks of LLM applications, see
 <Link.Page href="/governance-frameworks/owasp-llm-top-10">OWASP Top 10 for LLM Applications</Link.Page>.
@@ -348,12 +346,12 @@ The remaining 64 subcategories ask for organizational decisions, documents, or
 model evaluation that Arcjet doesn't produce. They include the four with
 supporting records. The following table groups all 64 by function:
 
-| Function | Subcategories                                                                                                                   | What they ask for                                                                                                                                  |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GOVERN   | `GOVERN 1.1` to `GOVERN 1.4`, `GOVERN 2.2`, `GOVERN 2.3`, `GOVERN 3.x`, `GOVERN 4.x`, `GOVERN 5.x`, `GOVERN 6.2`                | Legal requirements, written policy, training, executive accountability, team diversity, culture, external feedback, and third-party contingency plans |
-| MAP      | `MAP 1.2` to `MAP 1.6`, `MAP 2.x`, `MAP 3.x`, `MAP 4.x`, `MAP 5.x`                                                              | Mission, business value, risk tolerance, requirements, categorization, benefits and costs, human oversight, component risks and controls, and impact assessment |
-| MEASURE  | `MEASURE 1.x`, every `MEASURE 2.x` subcategory except `MEASURE 2.4`, `MEASURE 3.x`, `MEASURE 4.x`                               | Metrics, independent assessment, model evaluation, emerging risks, and validation of the measurements themselves                                    |
-| MANAGE   | `MANAGE 1.x`, `MANAGE 2.1` to `MANAGE 2.3`, `MANAGE 3.x`, `MANAGE 4.x`                                                          | Whether a system proceeds, risk prioritization, residual risk, resources, unknown risks, third-party monitoring, post-deployment monitoring, improvement, and incident communication |
+| Function | Subcategories                                                                                                    | What they ask for                                                                                                                                                                    |
+| -------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| GOVERN   | `GOVERN 1.1` to `GOVERN 1.4`, `GOVERN 2.2`, `GOVERN 2.3`, `GOVERN 3.x`, `GOVERN 4.x`, `GOVERN 5.x`, `GOVERN 6.2` | Legal requirements, written policy, training, executive accountability, team diversity, culture, external feedback, and third-party contingency plans                                |
+| MAP      | `MAP 1.2` to `MAP 1.6`, `MAP 2.x`, `MAP 3.x`, `MAP 4.x`, `MAP 5.x`                                               | Mission, business value, risk tolerance, requirements, categorization, benefits and costs, human oversight, component risks and controls, and impact assessment                      |
+| MEASURE  | `MEASURE 1.x`, every `MEASURE 2.x` subcategory except `MEASURE 2.4`, `MEASURE 3.x`, `MEASURE 4.x`                | Metrics, independent assessment, model evaluation, emerging risks, and validation of the measurements themselves                                                                     |
+| MANAGE   | `MANAGE 1.x`, `MANAGE 2.1` to `MANAGE 2.3`, `MANAGE 3.x`, `MANAGE 4.x`                                           | Whether a system proceeds, risk prioritization, residual risk, resources, unknown risks, third-party monitoring, post-deployment monitoring, improvement, and incident communication |
 
 Some Arcjet controls help with this work without answering a subcategory on
 its own. For the human oversight in `MAP 3.5`, a Guard policy can return Hold,

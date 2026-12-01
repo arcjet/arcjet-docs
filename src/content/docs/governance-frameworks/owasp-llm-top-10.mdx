@@ -226,7 +226,8 @@ export async function issueRefund(
   });
 
   if (
-    decision.conclusion === "DENY" ||
+    // Refund only on an explicit ALLOW, never on a held or denied action.
+    decision.conclusion !== "ALLOW" ||
     decision.hasFailedOpen() ||
     // Refuse unless Arcjet fully evaluated a published policy.
     decision.policyEvaluation?.status !== "APPLIED"
@@ -268,7 +269,9 @@ approval limit. The action waits, and Arcjet routes it to the owner of the AI
 system, who approves or rejects it in the
 [Arcjet Console](https://console.arcjet.com). Arcjet records each Hold and its
 outcome as a decision, so the decision history shows every approval and
-rejection.
+rejection. While an action is held, `guard()` doesn't return `ALLOW`, so the
+example, which refunds only on `ALLOW`, doesn't issue the refund. Retry the
+refund after the owner approves it.
 
 Deciding which tools an agent gets, and how broad the credentials behind those
 tools are, is still your decision. Agent guards add a check on every call to
