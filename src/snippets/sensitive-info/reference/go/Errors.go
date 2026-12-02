@@ -24,12 +24,17 @@ var aj = must(arcjet.NewClient(arcjet.Config{
 }))
 
 func handler(w http.ResponseWriter, r *http.Request) {
-	message, _ := io.ReadAll(r.Body)
+	message, err := io.ReadAll(r.Body)
+	if err != nil {
+		// A partial body would be scanned as if it were complete.
+		http.Error(w, "bad request", http.StatusBadRequest)
+		return
+	}
 	decision, err := aj.Protect(r.Context(), r, arcjet.WithSensitiveInfoValue(string(message)))
 	if err != nil {
 		log.Printf("arcjet: %v", err)
 	}
-	if decision.IsErrored() {
+	if err != nil || decision.IsErrored() {
 		// Arcjet couldn't screen the text, so fail closed.
 		http.Error(w, "service unavailable", http.StatusServiceUnavailable)
 		return
