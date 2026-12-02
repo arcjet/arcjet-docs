@@ -22,11 +22,13 @@ export default {
 
     for (const { reason } of decision.results) {
       if (reason.isError()) {
-        // Fail open by logging the error and continuing
         console.warn("Arcjet error", reason.message);
-        // You could also fail closed here for very sensitive routes
-        //return new Response("Service unavailable", { status: 503 });
       }
+    }
+
+    if (decision.isErrored()) {
+      // Arcjet couldn't screen the text, so fail closed.
+      return new Response("Service unavailable", { status: 503 });
     }
 
     if (decision.isDenied()) {

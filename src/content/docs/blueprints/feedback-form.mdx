@@ -74,6 +74,11 @@ This installs the following components:
 The following example is the payment form component. You need to create a success
 page for the form to redirect to on submission.
 
+:::caution
+The form redacts card numbers with `@arcjet/redact`, which is deprecated and no
+longer maintained.
+:::
+
 ```tsx title="/app/components/Form.tsx"
 "use client";
 
@@ -91,7 +96,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import {redact} from "@arcjet/redact";
+import { redact } from "@arcjet/redact";
 
 export default function FeedbackForm() {
   const [feedback, setFeedback] = useState("");
@@ -104,8 +109,8 @@ export default function FeedbackForm() {
     event.preventDefault();
     setIsLoading(true);
 
-    const [redacted: redactedFeedback] = await redact(feedback, {
-          entities: ["credit-card-number"],
+    const [redactedFeedback] = await redact(feedback, {
+      entities: ["credit-card-number"],
     });
 
     const response = await fetch("/api/send-feedback", {
@@ -126,7 +131,8 @@ export default function FeedbackForm() {
       toast({
         title: "Submission Failed",
         description:
-          "There was an error submitting your feedback: " + responseData.message,
+          "There was an error submitting your feedback: " +
+          responseData.message,
         variant: "destructive",
       });
     }

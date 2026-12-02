@@ -25,12 +25,15 @@ const server = http.createServer(async function (
 
   for (const { reason } of decision.results) {
     if (reason.isError()) {
-      // Fail open by logging the error and continuing
       console.warn("Arcjet error", reason.message);
-      // You could also fail closed here for very sensitive routes
-      //res.writeHead(503, { "Content-Type": "application/json" });
-      //res.end(JSON.stringify({ error: "Service unavailable" }));
     }
+  }
+
+  if (decision.isErrored()) {
+    // Arcjet couldn't screen the text, so fail closed.
+    res.writeHead(503, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ error: "Service unavailable" }));
+    return;
   }
 
   if (decision.isDenied()) {

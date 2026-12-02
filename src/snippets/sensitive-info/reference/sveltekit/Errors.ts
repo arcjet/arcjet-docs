@@ -21,11 +21,13 @@ export async function GET(event: RequestEvent) {
 
   for (const { reason } of decision.results) {
     if (reason.isError()) {
-      // Fail open by logging the error and continuing
       console.warn("Arcjet error", reason.message);
-      // You could also fail closed here for very sensitive routes
-      //return error(503, { message: "Service unavailable" });
     }
+  }
+
+  if (decision.isErrored()) {
+    // Arcjet couldn't screen the text, so fail closed.
+    return error(503, { message: "Service unavailable" });
   }
 
   if (decision.isDenied()) {

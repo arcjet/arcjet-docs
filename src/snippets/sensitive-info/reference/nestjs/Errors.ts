@@ -62,10 +62,16 @@ export class PageController {
 
     for (const { reason } of decision.results) {
       if (reason.isError()) {
-        // Fail open to prevent an Arcjet error from blocking all requests. You
-        // may want to fail closed if this controller is very sensitive
         this.logger.error(`Arcjet error: ${reason.message}`);
       }
+    }
+
+    if (decision.isErrored()) {
+      // Arcjet couldn't screen the text, so fail closed.
+      throw new HttpException(
+        "Service unavailable",
+        HttpStatus.SERVICE_UNAVAILABLE,
+      );
     }
 
     if (decision.isDenied()) {

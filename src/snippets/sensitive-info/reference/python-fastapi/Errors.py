@@ -34,10 +34,11 @@ async def index(request: Request, body: Message):
 
     for result in decision.results:
         if result.reason_v2.type == "ERROR":
-            # Fail open by logging the error and continuing
             logger.warning("Arcjet error: %s", result.reason_v2.message)
-            # You could also fail closed here for very sensitive routes:
-            # return JSONResponse({"error": "Service unavailable"}, status_code=503)
+
+    if decision.is_error():
+        # Arcjet couldn't screen the text, so fail closed.
+        return JSONResponse({"error": "Service unavailable"}, status_code=503)
 
     if decision.is_denied():
         return JSONResponse({"error": "Forbidden"}, status_code=403)

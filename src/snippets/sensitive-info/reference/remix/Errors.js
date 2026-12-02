@@ -19,11 +19,16 @@ export async function action(args) {
 
   for (const { reason } of decision.results) {
     if (reason.isError()) {
-      // Fail open by logging the error and continuing
       console.warn("Arcjet error", reason.message);
-      // You could also fail closed here for very sensitive routes
-      // throw new Response("Service unavailable", { status: 503, statusText: "Service unavailable" });
     }
+  }
+
+  if (decision.isErrored()) {
+    // Arcjet couldn't screen the text, so fail closed.
+    throw new Response("Service unavailable", {
+      status: 503,
+      statusText: "Service unavailable",
+    });
   }
 
   if (decision.isDenied()) {

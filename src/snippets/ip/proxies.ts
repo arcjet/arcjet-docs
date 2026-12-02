@@ -2,7 +2,7 @@ import ip from "@arcjet/ip";
 
 // Some Request-like object, such as node's `http.IncomingMessage`, `Request` or
 // Next.js' `NextRequest`
-const request = new Request("/your-route");
+const request = new Request("https://example.com/your-route");
 
 // You can also pass a list of trusted proxies to ignore
 const proxyExcludedPublicIp = ip(request, {
