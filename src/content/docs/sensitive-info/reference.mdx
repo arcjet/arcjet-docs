@@ -168,26 +168,42 @@ Set `backend` to the [Rampart backend](#on-device-detection-with-rampart):
 `rampart()` in JS and Python, or the `Backend` that you create with
 `rampart.New` in Go.
 
+Without a `backend`, the rule runs the analyzer bundled with the SDK, which
+detects `EMAIL`, `PHONE_NUMBER`, `IP_ADDRESS`, and `CREDIT_CARD_NUMBER` only.
+Listing any other type without a backend that supports it, or a
+[custom `detect` function](#custom-entity-detection) that identifies it, is a
+configuration error.
+
 <Tabs syncKey="language">
 <TabItem label="JavaScript / TypeScript">
 
 ```ts
 type SensitiveInfoOptionsAllow = {
   mode?: "LIVE" | "DRY_RUN";
-  allow?: Array<ArcjetSensitiveInfoType>;
+  allow?: Array<ArcjetSensitiveInfoType | string>;
   // The detection backend. Pass `rampart()` from
   // `@arcjet/sensitive-info-rampart` (see below).
   backend?: SensitiveInfoBackend;
+  // Custom detection for the bundled analyzer: one entry per token, the
+  // entity name or `undefined`. Rampart ignores it.
+  detect?: (tokens: string[]) => ReadonlyArray<string | undefined>;
+  // Tokens passed to `detect` at a time (default: 1).
+  contextWindowSize?: number;
 };
 ```
 
 ```ts
 type SensitiveInfoOptionsDeny = {
   mode?: "LIVE" | "DRY_RUN";
-  deny?: Array<ArcjetSensitiveInfoType>;
+  deny?: Array<ArcjetSensitiveInfoType | string>;
   // The detection backend. Pass `rampart()` from
   // `@arcjet/sensitive-info-rampart` (see below).
   backend?: SensitiveInfoBackend;
+  // Custom detection for the bundled analyzer: one entry per token, the
+  // entity name or `undefined`. Rampart ignores it.
+  detect?: (tokens: string[]) => ReadonlyArray<string | undefined>;
+  // Tokens passed to `detect` at a time (default: 1).
+  contextWindowSize?: number;
 };
 ```
 
@@ -207,6 +223,11 @@ def detect_sensitive_info(
     # The detection backend. Pass `rampart()` from
     # `arcjet_sensitive_info_rampart` (see below).
     backend: SensitiveInfoBackend | None = None,
+    # Custom detection for the bundled analyzer: one entry per token, the
+    # entity name or None. Rampart ignores it.
+    detect: Callable[[list[str]], Sequence[str | None]] | None = None,
+    # Tokens passed to `detect` at a time (default: 1).
+    context_window_size: int | None = None,
     # Rate-limit characteristics (see https://docs.arcjet.com/fingerprints)
     characteristics: Sequence[str] = (),
 ) -> SensitiveInfoDetection: ...
@@ -225,6 +246,8 @@ type SensitiveInfoOptions struct {
 	Allow   []EntityType // mutually exclusive with Deny
 	Deny    []EntityType
 	Backend SensitiveInfoBackend // create with rampart.New
+	// Tokens passed to Config.SensitiveInfoDetect at a time (default: 1).
+	ContextWindowSize int
 }
 
 // Entity types: SensitiveInfoEmail, SensitiveInfoPhoneNumber,
@@ -259,7 +282,8 @@ best. To inspect the result of each rule, see [Decision](#decision).
 
 Sensitive information detection runs on-device. It pairs the
 [Rampart](https://huggingface.co/nationaldesignstudio/rampart) NER model, which
-understands context, with deterministic recognizers for structured types. The
+understands context, with deterministic recognizers for structured types. Card
+numbers come from the same card detection as the SDK's bundled analyzer. The
 rule detects names, addresses, and government or financial identifiers, as
 well as email addresses, card numbers, IP addresses, and phone numbers. For the
 full list, see [Entity types](#entity-types).
@@ -269,8 +293,10 @@ the text you scan stays in your environment. JavaScript and Python run a
 ~15&nbsp;MB quantized ONNX model. Go embeds the same ~15&nbsp;MB of weights in a
 nested module and runs inference in pure Go, with no cgo or ONNX runtime.
 
-Install the Rampart package alongside your Arcjet SDK. In Python, it ships as
-the `sensitive-info-rampart` extra of the `arcjet` package. In Go, it's a nested
+Install the Rampart package alongside your Arcjet SDK. In JavaScript, Rampart
+detects card numbers with `@arcjet/analyze`, which the SDK installs, so it
+needs a runtime with WebAssembly. In Python, Rampart ships as the
+`sensitive-info-rampart` extra of the `arcjet` package. In Go, it's a nested
 module that bundles the model weights:
 
 <Tabs syncKey="language">
@@ -410,8 +436,8 @@ rampart({
   maxInputChars: 100_000,
   // Deterministic recognizers to run alongside the model (default:
   // `defaultRecognizers`). This is the extension point for custom detection –
-  // add a recognizer that returns matched spans. Pass `[]` to rely on the
-  // model alone.
+  // add a recognizer that returns matched spans. Pass `[]` to turn off the
+  // recognizers. The model and card detection still run.
   recognizers: [
     ...defaultRecognizers,
     (value) => {
@@ -449,7 +475,7 @@ rampart(
         # Deterministic recognizers to run alongside the model (default:
         # `default_recognizers`). This is the extension point for custom
         # detection – add a recognizer that returns matched spans. Pass () to
-        # rely on the model alone.
+        # turn off the recognizers. The model and card detection still run.
         recognizers=(
             *default_recognizers,
             lambda value: [],  # Return a list of DetectedSpan(start, end, type).
@@ -475,9 +501,10 @@ backend, err := rampart.New(rampart.Options{
 	// can afford the extra latency.
 	MaxInputChars: 4096,
 	// Deterministic recognizers run alongside the model (default:
-	// rampart.DefaultRecognizers). Pass an empty non-nil slice to rely on the
-	// model alone. Phone numbers are left to the model because their digit
-	// shape overlaps with financial and government identifiers.
+	// rampart.DefaultRecognizers). Pass an empty non-nil slice to turn off
+	// the recognizers. The model and card detection still run. Phone numbers
+	// are left to the model because their digit shape overlaps with financial
+	// and government identifiers.
 	// Recognizers: []rampart.Recognizer{},
 })
 ```
@@ -510,16 +537,19 @@ agent guard policy. JavaScript counts UTF-16 code units, and Python and Go
 count Unicode code points.
 
 With `protect()`, the denial has an error reason instead of a sensitive
-information reason, because Arcjet didn't detect anything. The examples on this
-page block it with their catch-all denial. To return a clearer response, check
-for the error reason: `decision.reason.isError()` in JavaScript,
-`decision.reason_v2.type == "ERROR"` in Python, or `decision.Reason.IsError()`
-in Go:
+information reason, because Arcjet didn't scan the text. A scan that fails
+part way after finding a denied entity is also a denial with an error reason;
+for more information, see [Error handling](#error-handling). The examples on
+this page block both with their catch-all denial. To return a different
+response for them, check for the error reason: `decision.reason.isError()` in
+JavaScript, `decision.reason_v2.type == "ERROR"` in Python, or
+`decision.Reason.IsError()` in Go:
 
 ```ts
 if (decision.isDenied() && decision.reason.isError()) {
-  // The text is longer than the backend's scan limit.
-  return Response.json({ error: "Message too long" }, { status: 413 });
+  // Arcjet didn't complete a scan: the text is longer than the backend's
+  // scan limit, or the scan failed after finding a denied entity.
+  return Response.json({ error: "Message not accepted" }, { status: 400 });
 }
 ```
 
@@ -708,14 +738,40 @@ detects card numbers of 13 to 19 digits from a known card issuer, at that
 issuer's lengths, when the final digit is a valid
 [Luhn](https://en.wikipedia.org/wiki/Luhn_algorithm) check digit. The values
 `4242424242424242`, `4000 0566 5566 5556`, and `3782-8224-6310005` match, but
-`4242424242424241` doesn't. Spaces and dashes between groups of
-digits are ignored, because people often group the digits. The model's own card
-labels aren't used.
+`4242424242424241` doesn't. The model's own card labels aren't used.
+
+Arcjet detects the following issuers:
+
+| Issuer           | Prefixes                     | Lengths    |
+| ---------------- | ---------------------------- | ---------- |
+| Visa             | 4                            | 13, 16, 19 |
+| Mastercard       | 51–55, 2221–2720             | 16         |
+| American Express | 34, 37                       | 15         |
+| Discover         | 6011, 644–649, 65            | 16 to 19   |
+| JCB              | 3528–3589                    | 16 to 19   |
+| Diners Club      | 300–305, 309, 36, 38, 39     | 14 to 19   |
+| UnionPay         | 62, 8100–8171                | 16 to 19   |
+| Mir              | 2200–2204                    | 16 to 19   |
+| Maestro          | 50, 56–69                    | 16 to 19   |
+
+Maestro also issues 12 to 15 digit numbers, but at those lengths its prefixes
+match many tax IDs, national IDs, and phone numbers, so Arcjet doesn't detect
+them.
+
+People often split a card number into groups. Arcjet accepts groups separated
+by up to three whitespace or dash characters, including Unicode spaces and
+dashes, and groups separated by single dots, such as `4111.1111.1111.1111`.
+Arcjet also finds a card inside a longer run of numbers, such as a card after
+an order number. To keep unrelated numbers from forming a card, a card inside a
+longer run must be one unbroken group of digits or use a printed card layout,
+such as 4-4-4-4. Four groups that read as a screen size, such as
+`360 640 1080 1920`, aren't a card.
 
 #### Email addresses
 
 The values `alice@example.com` and `bob.smith@subdomain.example.com` match, but
-`alice.example.com` doesn't.
+`alice.example.com` and `alice@localhost` don't, because the domain needs a
+dot.
 
 #### IP addresses
 
@@ -730,6 +786,23 @@ Arcjet detects US Social Security numbers in the dashed form, such as
 
 Arcjet detects URLs that start with `http://`, `https://`, or `www.`. The model
 also detects URLs from context.
+
+#### Labeled fields
+
+The default recognizers also match the following labeled fields:
+
+- **Bank account numbers**: 6 to 17 digits after `Bank account:` or
+  `Account number:`, as in `Account number: 12345678`.
+- **Routing numbers**: 9 digits with a valid ABA check digit after
+  `Routing number:`, as in `Routing number: 021000021`.
+- **Secondary addresses**: a unit after `Apartment`, `Apt`, `Suite`, `Ste`, or
+  `Unit`, as in `Suite 400`.
+- **US states**: a state name after `State:`, as in `State: New York`.
+
+For bank accounts, routing numbers, and states, Arcjet reports the value
+without its label. The label can end with `:`, `#`, or `is`, except for
+states, which need `:`. The model detects these types without a label from
+context.
 
 #### Phone numbers
 
@@ -765,6 +838,16 @@ Offsets are UTF-16 code unit indexes in JS, code point indexes in Python, and
 byte offsets in Go – the indexes each language's regular expression matches
 return.
 
+Without a `backend`, the bundled analyzer can call a custom `detect` function
+instead: `detect` in JS and Python, or `Config.SensitiveInfoDetect` on the Go
+client. It receives the text split into tokens and returns one entry per token,
+in the same order: the entity name, or `undefined` (JS), `None` (Python), or
+an empty string (Go) for a token that isn't sensitive. Set `contextWindowSize`
+(JS), `context_window_size` (Python), or `ContextWindowSize` (Go) to pass more
+than one token at a time. A `detect` function can report names that aren't
+built-in types, and you list those names in `allow` or `deny`. Rampart doesn't
+call `detect`.
+
 ## Error handling
 
 By default, Arcjet fails open, so a service issue or misconfiguration doesn't
@@ -772,13 +855,24 @@ block your users. The SDK times out and fails open after 2,000&nbsp;ms. Most
 responses take 20&nbsp;ms to 30&nbsp;ms.
 
 If a rule hits an error, Arcjet returns an `ERROR` result for that rule. The
-`message` property on the result explains what went wrong. If every other rule
-that ran returned `ALLOW`, the overall conclusion is `ERROR`.
+`message` property on the result describes the error. If every other rule that
+ran returned `ALLOW`, the overall conclusion is `ERROR`. In JavaScript and Go,
+an `ERROR` decision counts as allowed. In Python, an `ERROR` decision is
+neither `is_allowed()` nor `is_denied()`.
+
+The text you scan never leaves your environment, so the Arcjet cloud API can't
+detect what a failed local scan missed. When the backend fails, the rule result
+is an `ERROR`. Its message doesn't include the backend's own error message,
+which can include the scanned text. If the scan
+fails after it found a denied entity, a live rule denies the request with an
+error reason instead. A rule in dry run mode lists the failure in the results
+and doesn't change the decision. With Guards, a local sensitive information rule
+whose scan fails after it found a denied entity reports a denial, and one whose
+scan fails without finding one reports an error.
 
 Sensitive information detection protects data, so deny the request when the
 decision is errored, unless your application can accept data that Arcjet didn't
-screen. The quick start examples fail closed this way. The following example
-logs the error and shows where to fail closed:
+screen. The following example logs each error and fails closed:
 
 <SlotByFramework>
   <ErrorsBun slot="bun" />

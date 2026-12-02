@@ -1,6 +1,6 @@
 import ip, { cloudflare } from "@arcjet/ip";
 
-const request = new Request("/your-route");
+const request = new Request("https://example.com/your-route");
 
 // Override the bundled Cloudflare ranges with your own list. This *replaces*
 // the bundled ranges, so include the full list from https://www.cloudflare.com/ips/

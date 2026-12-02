@@ -17,7 +17,7 @@ This page documents breaking changes and migrations between SDK releases.
 The latest releases are JS SDK
 [`1.17.0`](https://github.com/arcjet/arcjet-js/releases/tag/v1.17.0), Python
 SDK [`1.7.0`](https://github.com/arcjet/arcjet-py/releases/tag/v1.7.0), and Go
-SDK [`1.4.0`](https://github.com/arcjet/arcjet-go/releases/tag/v1.4.0).
+SDK [`1.5.0`](https://github.com/arcjet/arcjet-go/releases/tag/v1.5.0).
 
 ## JavaScript SDK
 
@@ -485,7 +485,7 @@ card numbers that were missed are now found, and some that were found are not.
 
 With `arcjet-sensitive-info-rampart`, card numbers come from the core package.
 `credit_card_recognizer` is deprecated and removed from `default_recognizers`.
-If card detection fails, the backend raises
+If card detection, the model, or a recognizer fails, the backend raises
 `arcjet.SensitiveInfoIncompleteScanError`. The rule still denies what the rest
 of the scan found.
 
@@ -593,6 +593,70 @@ Guard constructors still default to `Mode.LIVE`, matching the JavaScript Guard
 SDK. You can omit `mode` on Guard constructors.
 
 ## Go SDK
+
+### 1.5.0
+
+#### Guard fails closed
+
+A direct `Guard` call now returns `ConclusionDeny` with `ReasonError` when a
+required `LIVE` check has no result: a timeout, an unavailable response, or a
+missing or invalid verdict. Before, a missing result could look like an
+ordinary allow. Read `decision.ErrorResults()` to see which check failed, and
+handle any RPC error alongside the decision.
+
+`GuardAction` blocks by default. Set `OnGuardError: arcjet.OnGuardErrorAllow`
+on an action to let an unavailable check through. A Guard service denial or a
+`LIVE` rule denial still blocks. HTTP `Protect` is unchanged.
+
+#### Sensitive info entity names are validated
+
+`SensitiveInfo` and `GuardSensitiveInfo` rules return
+`ErrUnsupportedEntityType`, and `redact.New` returns an error, when a listed
+name isn't a built-in type and neither a custom detect function nor a backend
+can report it. Before, the name was accepted and matched nothing.
+
+A name that looks like a built-in type is rejected even with a detect function
+or a backend. A name looks like a built-in type when it matches one with case
+and punctuation ignored, or, at five or more letters and digits, is a prefix of
+one or one typo away from it. For a `SensitiveInfo` rule with a lookalike name,
+`NewClient` and `WithRule` return the error. Use the exact built-in name, or
+rename an
+intentional lookalike in both the rule and the detector or backend that
+reports it.
+
+#### Email and card detection
+
+Built-in email detection requires a dot in the domain or a bracketed literal
+such as `user@[192.0.2.1]`, so `user@localhost` isn't detected or redacted.
+
+Card numbers are detected with the same definition the Arcjet server uses. Some
+card numbers that were missed are found, and some that were found aren't. The
+new `arcjet.DetectCardNumbers` function finds card numbers with the bundled
+analyzer.
+
+With the `sensitiveinfo/rampart` backend, card numbers come from
+`DetectCardNumbers`. `rampart.CreditCardRecognizer` is deprecated and removed
+from `rampart.DefaultRecognizers`. If card detection or the model fails, the
+backend returns a `*arcjet.SensitiveInfoIncompleteScanError` that carries what
+the rest of the scan denied. A `LIVE` rule denies those with an error reason.
+
+#### Failed sensitive info scans are reported
+
+A `LIVE` `SensitiveInfo` rule that can't scan its value turns an `ALLOW` from
+Arcjet into an `ERROR` decision and lists the failed rule in its results.
+`decision.IsAllowed()` stays `true`, so check `decision.IsErrored()` to fail
+closed. In `DRY_RUN` mode, the failed rule is only listed.
+
+Without a backend, the rule denies input over
+`arcjet.BundledSensitiveInfoMaxInputChars` (8,388,608 characters) without
+scanning it, as it does for input over a backend's `MaxInputChars`.
+
+#### `redact` returns `ErrNotReversible`
+
+The `redact` package is deprecated. `Redact` returns `redact.ErrNotReversible`,
+with the redacted text and a `nil` `Unredact`, when one replacement stands for
+different values or the input already contains replacement text. Check the
+error before you call `Unredact`.
 
 ### 1.4.0
 

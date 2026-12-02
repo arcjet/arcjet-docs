@@ -29,6 +29,11 @@ func handler(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		log.Printf("arcjet: %v", err)
 	}
+	if decision.IsErrored() {
+		// Arcjet couldn't screen the text, so fail closed.
+		http.Error(w, "service unavailable", http.StatusServiceUnavailable)
+		return
+	}
 	if decision.IsDenied() {
 		http.Error(w, "bad request", http.StatusBadRequest)
 		return

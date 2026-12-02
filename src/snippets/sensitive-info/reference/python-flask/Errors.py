@@ -29,10 +29,11 @@ def index():
 
     for result in decision.results:
         if result.reason_v2.type == "ERROR":
-            # Fail open by logging the error and continuing
             logger.warning("Arcjet error: %s", result.reason_v2.message)
-            # You could also fail closed here for very sensitive routes:
-            # return jsonify(error="Service unavailable"), 503
+
+    if decision.is_error():
+        # Arcjet couldn't screen the text, so fail closed.
+        return jsonify(error="Service unavailable"), 503
 
     if decision.is_denied():
         return jsonify(error="Forbidden"), 403

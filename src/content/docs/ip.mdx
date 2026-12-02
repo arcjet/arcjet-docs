@@ -101,16 +101,50 @@ import IpCloudflareCustomRanges from "@/snippets/ip/cloudflare-custom-ranges.ts?
 
 ## API
 
-### `ip(request: RequestLike, options?: Options)`
+### `findIp(request: RequestLike, options?: Options)`
 
 Look up an IP address in a Request-like object, such as `Request`, Node's
-`http.IncomingMessage`, or Next.js' `NextRequest`.
+`http.IncomingMessage`, or Next.js' `NextRequest`. `findIp` is the default
+export, so the examples on this page import it as `ip`.
 
 **Types:**
 
 <DisplayType type="RequestLike" from="@arcjet/ip" />
 <DisplayType type="Options" from="@arcjet/ip" />
 <DisplayType type="Platform" from="@arcjet/ip" />
+
+### `findIpDetails(request: RequestLike, options?: Options)`
+
+Look up an IP address with the same options as `findIp`, and return
+`ClientIpDetails`, which describes where the address came from. An address
+found only in a forwarding header that no trusted proxy set has the provenance
+`unverified-header` and `verified: false`. The function doesn't log anything
+or send a decision.
+
+**Types:**
+
+<DisplayType type="ClientIpDetails" from="@arcjet/ip" />
+<DisplayType type="ClientIpProvenance" from="@arcjet/ip" />
+
+### `resolveClientIp(request: RequestLike, options?: ResolveOptions)`
+
+Look up an IP address with `ResolveOptions`, and return `ClientIpDetails`. A
+non-empty `ipSrc` takes precedence over the request, and must be a valid IPv4
+or IPv6 address; an invalid value throws. The function doesn't log anything or
+send a decision.
+
+**Types:**
+
+<DisplayType type="ResolveOptions" from="@arcjet/ip" />
+
+### `parseProxy(value: string)`
+
+Parse a CIDR range into a `Cidr` object, or return a plain IP address
+unchanged. Use it to build a list of trusted proxies.
+
+**Types:**
+
+<DisplayType type="Cidr" from="@arcjet/ip" />
 
 ### `cloudflare(options?: CloudflareOptions)`
 

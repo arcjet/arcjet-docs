@@ -2452,7 +2452,7 @@ blocking one makes the wrapper synchronous.
 - [Claude Agent SDK agent guard](https://docs.arcjet.com/guards/claude-agent-sdk)
 - [Claude Managed Agents agent guard](https://docs.arcjet.com/guards/claude-managed-agents)
 - [Nosecone security headers](https://docs.arcjet.com/nosecone/quick-start)
-- [`@arcjet/redact`](https://docs.arcjet.com/redact/quick-start)
+- [`@arcjet/redact`](https://docs.arcjet.com/redact/quick-start) (deprecated, no longer maintained)
 
 ### SDKs
 
