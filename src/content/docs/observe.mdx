@@ -155,10 +155,29 @@ spending your organization's shared rate budget on calls that can't succeed.
   creation.
 </Aside>
 
-Ask for read-only scopes: `read:compliance_activities` and
-`read:compliance_user_data`. A key can also carry
-`delete:compliance_user_data`, which permits hard-deleting chats, files, and
-projects. Arcjet never calls a delete endpoint.
+### Create the key
+
+Create the key in the product your organization uses.
+
+**Compliance Access Key (Claude Enterprise):**
+
+1. As the primary owner, go to
+   [claude.ai > Organization settings > API](https://claude.ai/admin-settings/api-access)
+   and turn on **Compliance API**. This applies to every linked organization.
+2. Select **Create key** and enter a name, such as `Arcjet`.
+3. Under **Scopes**, select only `read:compliance_activities` and
+   `read:compliance_user_data`. Don't select `delete:compliance_user_data`,
+   which permits hard-deleting chats, files, and projects. Arcjet never calls a
+   delete endpoint.
+4. Select **Create**, and then copy the key. Anthropic shows it only once.
+
+**Admin API key (Claude Console):**
+
+1. As an organization admin, turn on the Compliance API at
+   [Console > Settings > Security](https://platform.claude.com/settings/security).
+2. Go to [Console > Keys > Admin keys](https://platform.claude.com/keys/admin-keys)
+   and create an Admin API key.
+3. Copy the key. Anthropic shows it only once.
 
 For more information about the two credentials, see Anthropic's
 [Compliance API access](https://platform.claude.com/docs/en/manage-claude/compliance-api-access) documentation.
