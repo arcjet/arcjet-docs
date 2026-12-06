@@ -433,6 +433,10 @@ export const main = [
         label: "Remote rules",
         link: "/remote-rules",
       },
+      {
+        label: "Security webhooks",
+        link: "/integrations/security-webhooks",
+      },
     ],
   },
   {
