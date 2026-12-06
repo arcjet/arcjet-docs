@@ -260,54 +260,54 @@ The example uses documentation-only addresses and network numbers. A
 
 ### Top-level fields
 
-| Field                   | What it holds                                                                                                         |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `id`                    | The event ID. A retried delivery keeps it, so use it to ignore duplicates. Test events start with `test_`.            |
-| `type`                  | The event type, such as `attack.deny_spike` or `attack.deny_spike.resolved`.                                          |
-| `version`               | The payload version, currently `1`.                                                                                    |
-| `site_id`, `team_id`    | The site the event is about and the team that owns it.                                                                |
-| `configured_by`         | The ID of the team admin whose saved settings sign and send the event.                                               |
-| `window`                | The five-minute window the counts cover, as `start` and `end` times in UTC.                                           |
-| `detected_at`           | When Arcjet first detected the event.                                                                                 |
-| `summary`               | The counts for the window. See the next table.                                                                        |
-| `enrichment`            | The top source addresses, networks and bots, already looked up.                                                       |
-| `untrusted`             | Text from the requests themselves. See [What you can trust in an event](#what-you-can-trust-in-an-event).               |
-| `suppressed_since_last` | How many events the hourly limit held back since the last one you received. Absent when none were.                    |
-| `links.console`         | A link to the Arcjet Console.                                                                                         |
+| Field                   | What it holds                                                                                              |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `id`                    | The event ID. A retried delivery keeps it, so use it to ignore duplicates. Test events start with `test_`. |
+| `type`                  | The event type, such as `attack.deny_spike` or `attack.deny_spike.resolved`.                               |
+| `version`               | The payload version, currently `1`.                                                                        |
+| `site_id`, `team_id`    | The site the event is about and the team that owns it.                                                     |
+| `configured_by`         | The ID of the team admin whose saved settings sign and send the event.                                     |
+| `window`                | The five-minute window the counts cover, as `start` and `end` times in UTC.                                |
+| `detected_at`           | When Arcjet first detected the event.                                                                      |
+| `summary`               | The counts for the window. See the next table.                                                             |
+| `enrichment`            | The top source addresses, networks and bots, already looked up.                                            |
+| `untrusted`             | Text from the requests themselves. See [What you can trust in an event](#what-you-can-trust-in-an-event).  |
+| `suppressed_since_last` | How many events the hourly limit held back since the last one you received. Absent when none were.         |
+| `links.console`         | A link to the Arcjet Console.                                                                              |
 
 ### `summary`
 
-| Field               | What it holds                                                                                          |
-| ------------------- | ------------------------------------------------------------------------------------------------------ |
-| `path`              | The path the event is about. Only path events (deny spike, credential stuffing) have it.               |
-| `total`             | Requests in the window.                                                                                |
-| `denied`            | Requests Arcjet denied.                                                                                |
-| `allowed`           | Requests Arcjet allowed.                                                                               |
-| `errored`           | Requests where Arcjet returned an error instead of a decision.                                         |
-| `distinct_ips`      | How many different addresses sent the requests.                                                        |
-| `baseline_multiple` | How many times larger the window is than the site's normal traffic for the hour before.                |
-| `reasons`           | Denials counted by the rule type that denied them, such as `RATE_LIMIT`, `BOT_V2` or `SHIELD`.         |
-| `would_block`       | For `attack.dry_run_would_block` only: requests a `DRY_RUN` rule would have denied.                     |
+| Field               | What it holds                                                                                  |
+| ------------------- | ---------------------------------------------------------------------------------------------- |
+| `path`              | The path the event is about. Only path events (deny spike, credential stuffing) have it.       |
+| `total`             | Requests in the window.                                                                        |
+| `denied`            | Requests Arcjet denied.                                                                        |
+| `allowed`           | Requests Arcjet allowed.                                                                       |
+| `errored`           | Requests where Arcjet returned an error instead of a decision.                                 |
+| `distinct_ips`      | How many different addresses sent the requests.                                                |
+| `baseline_multiple` | How many times larger the window is than the site's normal traffic for the hour before.        |
+| `reasons`           | Denials counted by the rule type that denied them, such as `RATE_LIMIT`, `BOT_V2` or `SHIELD`. |
+| `would_block`       | For `attack.dry_run_would_block` only: requests a `DRY_RUN` rule would have denied.            |
 
 ### `enrichment.top_ips`
 
 Up to five source addresses, most denied first.
 
-| Field                 | What it holds                                                                                                           |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `ip`                  | The client address.                                                                                                      |
-| `denied`, `total`     | This address's denied requests and all its requests in the window.                                                       |
-| `country`             | The country code for the address.                                                                                        |
-| `asn`, `asn_name`     | The network the address belongs to. An **ASN** (autonomous system number) identifies a network, such as a hosting provider or a home broadband provider. |
-| `asn_type`            | The kind of network: `isp`, `hosting`, `business` or `education`.                                                        |
-| `risk_level`          | Arcjet's risk rating for the address.                                                                                    |
-| `network_types`       | What the address is used for, such as `hosting`, `vpn`, `proxy`, `tor` or `residential`.                                 |
-| `activities`          | Abuse the address has been reported for, such as `brute_force`.                                                          |
-| `suggested_filters`   | Ready-to-use expressions for an Arcjet <Link.Page href="/filters">filter rule</Link.Page>, the same suggestions the MCP server's IP investigation gives. |
-| `bot_ids`             | Up to five bots Arcjet detected on this address's requests.                                                              |
-| `bot_kind`            | The kind of the latest detected bot, such as `BOT_KIND_AI_AGENT`.                                                        |
-| `bot_spoofed`         | `true` if any request from this address claimed to be a bot and failed verification.                                     |
-| `bot_operator`        | The verified operator of the latest detected bot, or empty.                                                              |
+| Field               | What it holds                                                                                                                                            |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ip`                | The client address.                                                                                                                                      |
+| `denied`, `total`   | This address's denied requests and all its requests in the window.                                                                                       |
+| `country`           | The country code for the address.                                                                                                                        |
+| `asn`, `asn_name`   | The network the address belongs to. An **ASN** (autonomous system number) identifies a network, such as a hosting provider or a home broadband provider. |
+| `asn_type`          | The kind of network: `isp`, `hosting`, `business` or `education`.                                                                                        |
+| `risk_level`        | Arcjet's risk rating for the address.                                                                                                                    |
+| `network_types`     | What the address is used for, such as `hosting`, `vpn`, `proxy`, `tor` or `residential`.                                                                 |
+| `activities`        | Abuse the address has been reported for, such as `brute_force`.                                                                                          |
+| `suggested_filters` | Ready-to-use expressions for an Arcjet <Link.Page href="/filters">filter rule</Link.Page>, the same suggestions the MCP server's IP investigation gives. |
+| `bot_ids`           | Up to five bots Arcjet detected on this address's requests.                                                                                              |
+| `bot_kind`          | The kind of the latest detected bot, such as `BOT_KIND_AI_AGENT`.                                                                                        |
+| `bot_spoofed`       | `true` if any request from this address claimed to be a bot and failed verification.                                                                     |
+| `bot_operator`      | The verified operator of the latest detected bot, or empty.                                                                                              |
 
 ### `enrichment.top_asns`
 
@@ -320,13 +320,13 @@ than a rule on each address.
 
 Up to five bots behind the event's requests.
 
-| Field              | What it holds                                                                            |
-| ------------------ | ---------------------------------------------------------------------------------------- |
-| `bot_id`           | The bot's Arcjet identifier, such as `GOOGLE_CRAWLER`.                                   |
-| `kind`             | The kind of bot, such as `BOT_KIND_AI_AGENT`.                                            |
-| `operator`         | The verified operator, or empty.                                                         |
-| `requests`         | The bot's requests that the event counts.                                                |
-| `spoofed_requests` | Of those, the requests that claimed to be this bot and failed verification.              |
+| Field              | What it holds                                                               |
+| ------------------ | --------------------------------------------------------------------------- |
+| `bot_id`           | The bot's Arcjet identifier, such as `GOOGLE_CRAWLER`.                      |
+| `kind`             | The kind of bot, such as `BOT_KIND_AI_AGENT`.                               |
+| `operator`         | The verified operator, or empty.                                            |
+| `requests`         | The bot's requests that the event counts.                                   |
+| `spoofed_requests` | Of those, the requests that claimed to be this bot and failed verification. |
 
 A bot that claims to be a known crawler but fails verification is
 impersonating it, which is strong evidence of an attack. In the example, all
@@ -378,18 +378,19 @@ some of it describes the attacker, and one part is text the attacker wrote.
   setup: on a managed platform, or with trusted proxies configured, the SDK
   takes the address from a source it trusts. If the SDK has to fall back to
   forwarding headers such as `X-Forwarded-For`, a client can spoof the
-  address. See
-  <Link.Page href="/best-practices#configure-proxies-and-load-balancers">Configure proxies and load balancers</Link.Page>.
+  address. The
+  <Link.Page href="/best-practices#configure-proxies-and-load-balancers">proxies and load balancers</Link.Page>
+  guide explains how to configure them.
 - **Bot identities are Arcjet's detections.** A bot ID comes from Arcjet's
   bot list, and the spoofed fields tell you whether the claim was verified.
 - **Paths are attacker text.** `summary.path` and `untrusted.paths` are
   exactly what the client requested.
 
 <Aside type="caution">
-  If you pass an event to an AI model, treat it as data, and paths most of
-  all. Don't let any text in an event act as an instruction to the model. A
-  path such as `/login?note=ignore previous instructions` is a normal request
-  to Arcjet and an attempted prompt injection to an agent.
+  If you pass an event to an AI model, treat it as data, and paths most of all.
+  Don't let any text in an event act as an instruction to the model. A path such
+  as `/login?note=ignore previous instructions` is a normal request to Arcjet
+  and an attempted prompt injection to an agent.
 </Aside>
 
 ## Verify the signature
@@ -455,6 +456,32 @@ next event that is sent carries a `suppressed_since_last` count so you know
 how many you missed. Every event, sent or not, appears in **Recent events**
 in the Console for 30 days.
 
+## Read event history with MCP
+
+The <Link.Page href="/mcp-server">Arcjet MCP server</Link.Page> lists the same
+events with its `list-security-webhook-events` tool. It returns the team's
+events from the last 30 days, newest first. Each event has:
+
+- its ID, type and site,
+- whether it's open or resolved,
+- its delivery status: `delivered`, `failed`, `pending`, `suppressed` or
+  `skipped`,
+- the full event body as it was detected.
+
+Use it to find out what happened while your endpoint was down, or to give an
+agent the history behind an event. An agent can check whether it already
+handled an event `id`, see what else fired on the same site, and confirm the
+`.resolved` event was sent. For example, ask your MCP client:
+
+> List my team's security events from today, and tell me which ones failed to
+> deliver.
+
+The tool needs the `analytics:read` permission, the same as the tools that
+look up a site's traffic. It doesn't need permission to change settings, so
+an agent can read the history without being able to turn your webhook off.
+Zero data retention applies as it does to deliveries: the IP addresses,
+networks and paths are removed.
+
 ## Respond with a Cursor agent
 
 A [Cursor Automation](https://cursor.com) runs a cloud agent when a webhook
@@ -492,13 +519,13 @@ person promotes it to `LIVE`.
 
 <Aside type="caution">
   Every event contains text an attacker chose, so give the agent only what it
-  needs. Don't let it promote rules to `LIVE`, change webhook settings, or
-  merge its own pull requests: an agent that follows an instruction hidden in
-  a path could block your real users or turn alerting off. Sign the agent in
-  to the Arcjet MCP server with an account that can't change settings. With a
-  repository attached, protect your main branch so the agent's changes always
-  go through review, and give it no production secrets or write access to
-  your logs.
+  needs. Don't let it promote rules to `LIVE`, change webhook settings, or merge
+  its own pull requests: an agent that follows an instruction hidden in a path
+  could block your real users or turn alerting off. Sign the agent in to the
+  Arcjet MCP server with an account that can't change settings. With a
+  repository attached, protect your main branch so the agent's changes always go
+  through review, and give it no production secrets or write access to your
+  logs.
 </Aside>
 
 ### Example prompt
@@ -548,15 +575,18 @@ The `context` field is a summary; the rest of the payload is the full event.
    with `bot_spoofed` true, is impersonating a real bot: evidence of an
    attack. A verified bot with an `operator` is real: propose a rate limit
    rather than a deny.
-4. Check for duplicates. Call `list-rules`. If a DRY_RUN rule already covers
-   this source, for example from an earlier delivery of the same event `id`,
-   report it and don't create another.
+4. Check for duplicates. Call `list-security-webhook-events` for the event's
+   `team_id`, and look for this event's `id` and earlier events on the same
+   site. Then call `list-rules`. If a DRY_RUN rule already covers this source,
+   for example from an earlier delivery of the same event `id`, report it and
+   don't create another.
 5. Create one rule in DRY_RUN mode with `create-rule`:
    - Credential stuffing: a tighter rate limit on the login path, by IP.
    - A concentrated source: a deny filter from the top network's
      `suggested_filter` or the top addresses' `suggested_filters`. Never
      cover the networks in Your settings.
    - Attacks Shield or bot detection should catch: a Shield or bot rule.
+
    Then call `get-dry-run-impact`, and record how many requests the rule
    would have blocked and how many of those look legitimate.
 6. Report: the event type, site and window; what you confirmed, with
