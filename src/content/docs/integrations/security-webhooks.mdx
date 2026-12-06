@@ -1,0 +1,323 @@
+---
+title: "Security webhooks"
+description: "Get a signed webhook when Arcjet detects an attack on your site, with the attacking IPs, networks and bots already looked up, and send it to your own systems or a Cursor agent."
+---
+
+import { Aside } from "@astrojs/starlight/components";
+import Comments from "/src/components/Comments.astro";
+import { Link } from "@/components/link";
+
+Arcjet makes a decision on every request your application protects, and most
+of those decisions need no attention. Sometimes they do: a burst of denied
+requests on one path, a wave of failed logins from hundreds of addresses, or
+Arcjet itself returning errors. Security webhooks tell you when that happens.
+
+A webhook is an HTTP request that one service sends to another when something
+happens. When Arcjet detects an attack on one of your sites, it sends a
+`POST` request to a URL you choose. The request body describes the attack:
+which site and path, how many requests, which rules denied them, and the
+addresses, networks and bots behind them. You can send it to an alerting tool,
+a chat channel, an incident system, or a coding agent that investigates and
+drafts a response.
+
+Each event is signed, so your receiver can confirm it came from Arcjet. Each
+event is also aggregated: Arcjet sends one event for an attack, updates it
+while the attack continues, and sends a second event when the attack ends. A
+large attack does not become thousands of requests to your endpoint.
+
+## How detection works
+
+Every minute, Arcjet looks at the last five minutes of decisions for each site
+you've turned on and compares them with the hour before. That hour is the
+_baseline_: what normal traffic looks like for the site right now. An event
+fires when the recent window is both large in absolute terms and a multiple
+of the baseline. Both conditions matter. A site that normally sees ten denied
+requests an hour shouldn't page anyone for thirty, and a site under constant
+light scanning shouldn't stay quiet when the scanning jumps tenfold.
+
+The window ends two minutes before the check runs, which gives late decisions
+time to arrive. An event usually reaches you within a few minutes of the
+attack starting.
+
+An event stays open while the attack continues. When the window has been
+quiet for 10 minutes, or an hour after the event opened, Arcjet resolves it
+and sends a matching `.resolved` event. You always receive the original event
+before its `.resolved` event, and you never receive a `.resolved` event for
+an event that wasn't delivered.
+
+## Event types
+
+| Event                        | Fires when                                                                                                            |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `attack.deny_spike`          | Denied requests on one path reach at least 200, and at least 5 times the baseline                                     |
+| `attack.credential_stuffing` | Rate limit or bot denials on a login path reach at least 100, from at least 20 IP addresses, and 3 times the baseline |
+| `attack.dry_run_would_block` | A rule in `DRY_RUN` mode would have denied at least 100 requests, and at least 5 times the baseline                   |
+| `arcjet.error_spike`         | At least 20% of a site's decisions return an error, with at least 25 errors                                           |
+| `<type>.resolved`            | The event above has ended                                                                                             |
+
+**Credential stuffing** is an attack in which stolen usernames and passwords
+are tried against a login form, usually from many addresses at once to avoid
+per-address limits. Arcjet counts a path as a login path when it starts with
+`/login`, `/signin`, `/sign-in`, `/auth`, `/session`, `/token`, `/oauth` or
+`/password`. You can add up to 20 more prefixes for a site.
+
+A **`DRY_RUN`** rule logs what it would have done without blocking anything.
+You use it to test a rule against real traffic before you enforce it. The
+`attack.dry_run_would_block` event tells you that a rule you're testing would
+have stopped an attack that got through, which is usually the signal to
+promote it to `LIVE`. See <Link.Page href="/remote-rules">Remote rules</Link.Page>
+for more information.
+
+Events have no severity field. Prioritize by type. `arcjet.error_spike` is the
+most urgent: when Arcjet can't make a decision, the SDK _fails open_ and lets
+the request through, so the site is running without protection until the
+errors stop.
+
+### Thresholds
+
+The minimum counts for the three attack events are defaults. If a site has
+heavy traffic and the defaults fire too often, raise them; if it has light
+traffic, lower them. Each value is between 10 and 100,000. The baseline
+multiples are fixed, and the `arcjet.error_spike` threshold can't be changed.
+
+The <Link.Page href="/mcp-server">Arcjet MCP server</Link.Page> sets them with
+its `update-site-security-webhook` tool. For example, ask your MCP client to
+raise the deny spike threshold on a site to 500.
+
+## Set up a security webhook
+
+Setup has two parts. A team admin connects one webhook endpoint for the whole
+team. Then you turn on each site that should send events. Sites are off by
+default.
+
+### Before you begin
+
+- You need to be an admin of your Arcjet team to connect the endpoint.
+- Your endpoint must accept HTTPS `POST` requests on a public address. Arcjet
+  never follows redirects, so use the final URL.
+
+### Connect the endpoint
+
+1. In the [Arcjet Console](https://console.arcjet.com), open your team's
+   **Settings** and expand **Security webhook** under **Integrations**.
+2. Enter your endpoint URL.
+3. Choose a format. **Standard** sends the event as JSON. **Cursor** adds a
+   short text summary for a Cursor Automation to read. For more information,
+   see [Respond with a Cursor agent](#respond-with-a-cursor-agent).
+4. If your endpoint expects an `Authorization` header, enter its value. A
+   value without a scheme is sent as `Bearer <value>`.
+5. Select **Connect**.
+
+Arcjet shows the signing secret once. Copy it into your receiver's secret
+store before you close the panel, because you can't view it again. If you
+lose it, rotate it.
+
+<Aside type="note">
+  Arcjet stores the signing secret and the `Authorization` value in an encrypted
+  credential store and never returns them. The `Authorization` value is tied to
+  your endpoint's host. If you change the URL to a different host, enter the
+  value again or remove it.
+</Aside>
+
+### Turn on your sites
+
+Each site in the team is listed below the endpoint. Select a site to turn it
+on. By default it sends every event type. To limit it, clear the event types
+you don't want.
+
+### Send a test event
+
+Select **Send test event**. Arcjet signs and sends a test event to your
+endpoint and shows the status code your receiver returned. The **Recent
+events** table shows real events as they fire, with the delivery state of
+each.
+
+## What an event contains
+
+Each event is a JSON object. Arcjet has already looked up each attacking
+address, so your receiver or agent doesn't need to.
+
+```json
+{
+  "id": "sev_01jxyz…",
+  "type": "attack.credential_stuffing",
+  "version": 1,
+  "site_id": "site_01jxyz…",
+  "team_id": "team_01jxyz…",
+  "window": {
+    "start": "2026-12-05T15:40:00.000Z",
+    "end": "2026-12-05T15:45:00.000Z"
+  },
+  "detected_at": "2026-12-05T15:47:03.000Z",
+  "summary": {
+    "path": "/login",
+    "total": 2052,
+    "denied": 1840,
+    "allowed": 212,
+    "errored": 0,
+    "distinct_ips": 640,
+    "baseline_multiple": 37,
+    "reasons": { "RATE_LIMIT": 1512, "BOT_V2": 328 }
+  },
+  "enrichment": {
+    "top_ips": [
+      {
+        "ip": "198.51.100.23",
+        "denied": 96,
+        "total": 101,
+        "country": "NL",
+        "asn": "64500",
+        "asn_name": "ExampleHost",
+        "asn_type": "hosting",
+        "suggested_filters": [
+          "ip.src eq 198.51.100.23",
+          "ip.src.asnum eq \"64500\""
+        ]
+      }
+    ],
+    "top_asns": [
+      {
+        "asn": "64500",
+        "name": "ExampleHost",
+        "type": "hosting",
+        "denied": 1104,
+        "suggested_filter": "ip.src.asnum eq \"64500\""
+      }
+    ],
+    "top_bots": []
+  },
+  "untrusted": { "paths": ["/login", "/api/session"] },
+  "configured_by": "user_01jxyz…"
+}
+```
+
+- `summary` counts the requests in the window and the rules that denied them.
+  `baseline_multiple` is how many times larger the window is than normal.
+- `enrichment.top_ips` lists up to five addresses with their country, network
+  and threat data. An **ASN** (autonomous system number) identifies the network
+  an address belongs to, such as a hosting provider or a home broadband
+  provider. Attacks often come from many addresses on the same network, so a
+  rule on the ASN can be more effective than a rule on each address.
+- `suggested_filters` are ready-to-use expressions for an Arcjet
+  <Link.Page href="/filters">filter rule</Link.Page>, the same suggestions the
+  MCP server's IP investigation gives.
+- `top_bots` lists the bots behind the event. A bot that claims to be a known
+  crawler but fails verification is marked as spoofed, which is strong
+  evidence of an attack.
+- `configured_by` identifies the team admin whose saved credentials signed the
+  request.
+
+<Aside type="caution">
+  The paths, IP addresses, user agents and bot names in an event come from the
+  attacker. Treat them as data. If you pass an event to an AI model, don't let
+  anything in it act as an instruction to the model.
+</Aside>
+
+With <Link.Page href="/privacy#zero-data-retention">zero data retention</Link.Page>
+turned on for your team, events contain no IP addresses, networks or paths. The
+counts and bot categories remain.
+
+## Verify the signature
+
+Arcjet signs every event with the [Standard Webhooks](https://www.standardwebhooks.com/)
+scheme, an open specification that many webhook providers use. Each request
+carries three headers:
+
+- `webhook-id`: the event ID. A retried delivery reuses it.
+- `webhook-timestamp`: when the request was signed, in Unix seconds.
+- `webhook-signature`: an HMAC-SHA256 signature of the ID, timestamp and body.
+
+HMAC is a way of signing a message with a shared secret. Only Arcjet and your
+receiver hold the signing secret, so a valid signature proves that Arcjet sent
+the request and that nobody changed it on the way. Checking the timestamp
+stops an attacker from replaying an old request.
+
+The Standard Webhooks libraries do both checks. In Node.js:
+
+```ts
+import { Webhook } from "standardwebhooks";
+
+const webhook = new Webhook(process.env.ARCJET_WEBHOOK_SECRET!);
+
+export async function POST(request: Request) {
+  const body = await request.text();
+  try {
+    const event = webhook.verify(body, Object.fromEntries(request.headers)) as {
+      id: string;
+      type: string;
+    };
+    // Handle the event. Use event.id to ignore a repeat delivery.
+    return new Response(null, { status: 204 });
+  } catch {
+    return new Response("Invalid signature", { status: 401 });
+  }
+}
+```
+
+Verify against the raw request body. If you parse the JSON and serialize it
+again, the bytes change and the signature no longer matches.
+
+### Rotate the signing secret
+
+Select **Rotate signing secret** to issue a new one. For the next 24 hours,
+Arcjet signs each event with both the old and the new secret, so your
+receiver keeps accepting events while you deploy the new secret. Standard
+Webhooks libraries accept a request if any of its signatures is valid.
+
+## Delivery and retries
+
+Your endpoint should respond with a `2xx` status within 10 seconds. If it
+responds with `408`, `429` or a `5xx` status, or doesn't respond, Arcjet
+retries up to six times with increasing delays, starting at 30 seconds. Any
+other status fails the delivery at once.
+
+Delivery is _at least once_: in rare cases the same event can arrive twice.
+Use `webhook-id` to ignore a repeat.
+
+To protect your endpoint during a sustained attack, Arcjet sends at most 20
+events an hour. Events past that limit are recorded but not sent, and the
+next event that is sent carries a `suppressed_since_last` count so you know
+how many you missed. Every event, sent or not, appears in **Recent events**
+in the Console for 30 days.
+
+## Respond with a Cursor agent
+
+A [Cursor Automation](https://cursor.com) runs a cloud agent when a webhook
+arrives. With the Cursor format and the Arcjet MCP server, the agent can
+investigate an attack and draft a rule to stop it:
+
+1. In Cursor, create an Automation with a webhook trigger. Don't attach a
+   repository: the agent works through Arcjet, not your code.
+2. Add the Arcjet MCP server, `https://api.arcjet.com/mcp`. Sign in with an
+   account that can read the site and create rules, and no more.
+3. Write a prompt that tells the agent to confirm the attack, propose a
+   rule, create it in `DRY_RUN` mode, and report what it did.
+4. Save the Automation and generate its auth header.
+5. In the Arcjet Console, connect the Automation's webhook URL with the
+   **Cursor** format, and enter the auth header value as the `Authorization`
+   value.
+
+When an event arrives, the agent reads the summary and the event, checks the
+traffic with the MCP server, and creates a `DRY_RUN` rule for a person to
+review. Once the rule's dry-run results look right, a person promotes it to
+`LIVE`.
+
+<Aside type="caution">
+  Don't let the agent promote rules to `LIVE` or change webhook settings. The
+  event contains values the attacker chose, and an agent that follows an
+  instruction hidden in them could block your real users or turn alerting off.
+  Sign the agent in to the MCP server with an account that can't change
+  settings.
+</Aside>
+
+## Turn it off
+
+To stop one site sending events, clear its checkbox in the **Security
+webhook** panel. The site keeps its event types and thresholds for when you
+turn it on again.
+
+To stop everything, select **Delete integration**. Arcjet deletes the
+endpoint, its stored secret and `Authorization` value, and the team's event
+history.
+
+<Comments />
