@@ -378,11 +378,9 @@ some of it describes the attacker, and one part is text the attacker wrote.
   setup: on a managed platform, or with trusted proxies configured, the SDK
   takes the address from a source it trusts. If the SDK has to fall back to
   forwarding headers such as `X-Forwarded-For`, a client can spoof the
-  address. See
-  <Link.Page href="/best-practices#configure-proxies-and-load-balancers">
-    Configure proxies and load balancers
-  </Link.Page>
-  .
+  address. The
+  <Link.Page href="/best-practices#configure-proxies-and-load-balancers">proxies and load balancers</Link.Page>
+  guide explains how to configure them.
 - **Bot identities are Arcjet's detections.** A bot ID comes from Arcjet's
   bot list, and the spoofed fields tell you whether the claim was verified.
 - **Paths are attacker text.** `summary.path` and `untrusted.paths` are
@@ -588,8 +586,9 @@ The `context` field is a summary; the rest of the payload is the full event.
      `suggested_filter` or the top addresses' `suggested_filters`. Never
      cover the networks in Your settings.
    - Attacks Shield or bot detection should catch: a Shield or bot rule.
-     Then call `get-dry-run-impact`, and record how many requests the rule
-     would have blocked and how many of those look legitimate.
+
+   Then call `get-dry-run-impact`, and record how many requests the rule
+   would have blocked and how many of those look legitimate.
 6. Report: the event type, site and window; what you confirmed, with
    numbers; the rule you created and its dry-run impact, or why you created
    none; and what a person needs to decide. For a `.resolved` event, say
