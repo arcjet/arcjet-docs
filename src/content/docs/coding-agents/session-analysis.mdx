@@ -27,8 +27,9 @@ clears them after reviewing the session, or they expire.
 
 1. The agent runs a tool, and the hook sends the result to Arcjet.
 2. Arcjet screens the result and reviews the session's activity for signs of
-   an attack, such as prompt injection, credential access, or data
-   exfiltration. Some of this analysis runs in the background.
+   an attack, such as prompt injection, credential access, data exfiltration,
+   or an attack on other systems. Some of this analysis runs in the
+   background.
 3. A finding sets a flag on the session. Arcjet passes the session's active
    flags to every later tool-call policy as the `session_flags` input.
 4. The `coding-agent.session-analysis` policy refuses risky tool kinds while a
@@ -47,6 +48,7 @@ appear in **Activity**.
 | `prompt_injection` | A tool result tried to override the agent's instructions | Shell, web, MCP, and file writes |
 | `data_exfiltration` | A tool call looks like it sends local data out | Shell, web, MCP, and file writes |
 | `code_execution_risk` | A tool call looks like it runs untrusted code | Shell, web, MCP, and file writes |
+| `offensive_security` | The agent's actions look like an attack on systems other than the developer's project: reconnaissance, credential dumping, password cracking, exploitation, or lateral movement, or fetching a tool built for those | Shell, web, MCP, and file writes |
 | `elevated_risk` | The session as a whole looks like an attack | Shell, web, MCP, and file writes |
 | `credential_access` | A tool call looks like it reads credentials, or a tool result contains a `SECRET` that the policy's sensitive information detector denies | Web and MCP calls |
 | `sensitive_data_exposure` | A tool result contains any other entity type that the policy's sensitive information detector denies | Web and MCP calls |
@@ -56,6 +58,28 @@ appear in **Activity**.
 Arcjet keeps improving how it detects each of these, so the signals behind a
 flag can change without notice. Write policies against the flag names, not
 against assumptions about what triggers them.
+
+### Offensive security activity
+
+`offensive_security` covers an agent that attacks systems instead of building
+software. _Reconnaissance_ maps a network to find targets, such as scanning
+for open ports or listing the hosts in a DNS zone. _Credential dumping_ copies
+passwords or password hashes out of an operating system. _Lateral movement_
+uses access to one machine to reach others. An agent can do any of these with
+ordinary programs, such as `nc`, `dig`, `ssh`, and `curl`, so no list of tool
+names can catch them.
+
+Arcjet's background review reads what the session does as a sequence and
+scores how likely it is to be one of these activities. A high score sets the
+flag. Work on the developer's own project, such as running its tests against a
+local database, isn't offensive activity.
+
+The flag complements the
+<Link.Page href="/coding-agents/policies#offensive-security-tools">`coding-agent.offensive-tooling`</Link.Page>
+starter. That policy refuses a known tool before it runs, by name. The flag
+catches the behavior when the names are ordinary or renamed, but because the
+review runs in the background, the lock starts a few tool calls after the
+activity that set it. Publish both for the two layers.
 
 The starter keeps local work moving where it can. A credential or sensitive
 information finding locks only the web and MCP calls that could send data out,
@@ -185,6 +209,7 @@ full_lock := {
 	"prompt_injection",
 	"data_exfiltration",
 	"code_execution_risk",
+	"offensive_security",
 	"elevated_risk",
 }
 
@@ -213,7 +238,8 @@ Edit the sets in place rather than publishing a second policy:
   `egress_lock`. For example, add `workspace_transfer` to `full_lock` to lock
   on workspace writes.
 - To make a flag less strict, move it from `full_lock` to `egress_lock`, or
-  remove it to stop locking on it.
+  remove it to stop locking on it. For example, a team whose developers do
+  authorized security testing can remove `offensive_security`.
 - To refuse shell commands such as `curl` after a credential or sensitive
   information finding, add `shell` to `egress`.
 - To change which entity types set `sensitive_data_exposure`, edit
@@ -324,6 +350,10 @@ test.
 - Session analysis can't undo what the agent did before a flag was set. The
   agent has already read the result, and a background flag can arrive after
   more tool calls.
+- `offensive_security` comes from the background review, so an agent can run
+  several commands of an attack before the lock applies. To refuse known
+  attack tools before they run, also publish
+  <Link.Page href="/coding-agents/policies#offensive-security-tools">`coding-agent.offensive-tooling`</Link.Page>.
 - Detection reduces risk but doesn't catch every attack. Use session analysis
   alongside policies that restrict what the agent can reach, such as
   <Link.Page href="/guards/threat-detection">threat detection</Link.Page>.

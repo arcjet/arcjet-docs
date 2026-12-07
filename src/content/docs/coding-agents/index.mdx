@@ -30,8 +30,8 @@ Arcjet adds the following controls to a coding agent:
   Arcjet IP threat intelligence rates as high or critical risk.
 - Limit which models developers can use.
 - Flag a session when Arcjet finds a risk in what the agent read or did, such
-  as a prompt injection in a fetched page, and refuse the risky tool calls that
-  follow.
+  as a prompt injection in a fetched page or reconnaissance of other systems,
+  and refuse the risky tool calls that follow.
 - Record each session in the Console, including prompts, tool calls, tool
   results, subagents, and session start and end.
 - Run each rule in dry run first, review what it would have denied, and then
@@ -50,13 +50,16 @@ from the Console and adjust.
 | Prevent `git push --force` and `git reset --hard`              | <Link.Page href="/coding-agents/policies#a-rewrite-of-shared-history">`coding-agent.rewrite-history`</Link.Page>  |
 | Protect CI configuration and version-control internals         | <Link.Page href="/coding-agents/policies#writes-to-protected-paths">`coding-agent.protected-paths`</Link.Page>    |
 | Allow only approved MCP servers                                | <Link.Page href="/coding-agents/policies#an-mcp-server-allowlist">`coding-agent.mcp-allowlist`</Link.Page>        |
+| Stop agents registering their own MCP servers                  | <Link.Page href="/coding-agents/policies#mcp-server-registration">`coding-agent.mcp-config`</Link.Page>          |
 | Allow only approved outbound domains                           | <Link.Page href="/coding-agents/policies#an-outbound-domain-allowlist">`coding-agent.egress-allowlist`</Link.Page> |
 | Deny high-risk destinations                                    | <Link.Page href="/coding-agents/policies#threat-detection">`coding-agent.destination-threat`</Link.Page>         |
 | Keep card numbers and Social Security numbers out of prompts   | <Link.Page href="/coding-agents/policies#sensitive-information-in-a-developers-prompt">`coding-agent.sensitive-info`</Link.Page> |
 | Allow only approved models                                     | <Link.Page href="/coding-agents/policies#allowed-models">`coding-agent.model-allowlist`</Link.Page>               |
 | Refuse tool calls while the agent skips its own approvals      | <Link.Page href="/coding-agents/policies#require-human-approval">`coding-agent.no-auto-mode`</Link.Page>          |
 | Block the AWS CLI, AWS APIs, and AWS credentials               | <Link.Page href="/coding-agents/policies#block-aws-access">`coding-agent.aws-access`</Link.Page>                  |
-| Lock a session after a prompt injection, credential read, or exfiltration attempt | <Link.Page href="/coding-agents/session-analysis">`coding-agent.session-analysis`</Link.Page> |
+| Refuse offensive security tools such as `nmap` and `mimikatz`, however the command is written | <Link.Page href="/coding-agents/policies#offensive-security-tools">`coding-agent.offensive-tooling`</Link.Page> |
+| Find package runners and containers that fetch unpinned versions | <Link.Page href="/coding-agents/policies#unpinned-packages">`coding-agent.unpinned-packages`</Link.Page>       |
+| Lock a session after a prompt injection, credential read, exfiltration attempt, or attack on other systems | <Link.Page href="/coding-agents/session-analysis">`coding-agent.session-analysis`</Link.Page> |
 
 ## How it works
 

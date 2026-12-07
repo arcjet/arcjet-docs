@@ -24,7 +24,7 @@ not name it.
 
 | Execute on       | Runs                                                                                            | Rules read                                                                                          |
 | ---------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| **Tool call**    | Before the agent runs a command, reads or writes a file, calls an MCP server, or fetches a URL  | `tool_name`, `tool_kind`, `command`, `command_tokens`, `paths`, `domains`, `destinations`, `permission_mode`, `mcp_server`, `mcp_tool`, `model`, `session_flags` |
+| **Tool call**    | Before the agent runs a command, reads or writes a file, calls an MCP server, or fetches a URL  | `tool_name`, `tool_kind`, `command`, `command_tokens`, `command_programs`, `command_opaque`, `paths`, `domains`, `destinations`, `permission_mode`, `mcp_server`, `mcp_tool`, `model`, `session_flags` |
 | **Prompt**       | Before text reaches the model: what the developer typed, and what a slash command expanded into | `prompt`, `model`                                                                                   |
 | **Model switch** | Before Claude Code changes which model the session is using. A denial keeps the current model. Only Claude Code fires this. | `model`                                                                         |
 
@@ -53,10 +53,12 @@ Arcjet builds every input from the hook payload. Read a value in Rego as
 | `tool_name`       | String      | The tool about to be called, verbatim                                      |
 | `tool_kind`       | String      | `shell`, `file_read`, `file_write`, `web`, `mcp`, `agent`, or `other`      |
 | `command`         | String      | The shell command text, for a shell call                                   |
-| `command_tokens`  | String list | The command split on whitespace and the shell's chaining operators         |
+| `command_tokens`  | String list | The command split into words. See [How Arcjet reads a shell command](#how-arcjet-reads-a-shell-command) |
+| `command_programs` | String list | The programs the shell command would start, read the way the shell reads it. See [How Arcjet reads a shell command](#how-arcjet-reads-a-shell-command) |
+| `command_opaque`  | String list | Why part of the shell command couldn't be read: `parse_error`, `dynamic_program`, `stdin_script`, or `inline_code`. Empty when Arcjet read the whole command |
 | `paths`           | String list | File paths from the call's structured arguments                            |
 | `domains`         | String list | Hosts of the call's URL arguments, written as absolute URLs or bare hostnames |
-| `destinations`    | String list | Hosts a call would contact: the hosts of its URL arguments (absolute URLs or bare hostnames), plus hosts that a shell command names. A shell command contributes absolute URLs anywhere in the command, and the bare connection targets of network tools such as `curl`, `wget`, `ssh`, `dig`, and `git`. Possibly empty |
+| `destinations`    | String list | Hosts a call would contact: the hosts of its URL arguments (absolute URLs or bare hostnames), plus hosts that a shell command names. A shell command contributes absolute URLs anywhere in the command, the bare connection targets of network tools such as `curl`, `wget`, `ssh`, `dig`, and `git`, and `user@host` and `-connect` targets. See <Link.Page href="/guards/threat-detection#coding-agents">Threat detection</Link.Page>. Possibly empty |
 | `mcp_server`      | String      | The MCP server name, for an MCP call                                       |
 | `mcp_tool`        | String      | The MCP tool name, for an MCP call                                         |
 | `prompt`          | String      | The prompt text this event carries                                         |
@@ -105,6 +107,96 @@ The agents spell their tools differently so Arcjet normalizes them to a consiste
 | `agent`      | `Agent`, `Task`                                            |                                               | `Agent`, `Task`, `spawn_agent`                                 | `Task`                          |                                            |
 | `other`      | Everything else, such as `AskUserQuestion` and `TodoWrite` | `ask_user`, `update_todo`                     | `update_plan`                                                  |                                 | `work_status`, `work_stop`, `read_skill`   |
 
+### How Arcjet reads a shell command
+
+A shell command is text that a shell, such as bash, interprets before anything
+runs. The shell removes quotes and escapes, expands variables, and runs
+commands nested inside other commands. So one program can be written in many
+ways: `nmap`, `n\map`, `'nm'ap`, `/usr/bin/nmap`, `sudo nmap`, and
+`bash -c 'nmap'` all start the same program. An agent can write any of them,
+whether it means to get around a rule or not.
+
+Arcjet gives a policy three views of a shell command. Each answers a different
+question, so a rule should read the one that matches what it asks.
+
+| Input              | Use it to ask                                             |
+| ------------------ | --------------------------------------------------------- |
+| `command`          | Does this text appear anywhere in the command?            |
+| `command_tokens`   | Does this word appear anywhere, including as an argument? |
+| `command_programs` | Would the shell start this program?                       |
+
+`command` is the text exactly as the agent sent it.
+
+`command_tokens` splits the text into words at whitespace and at the operators
+`;`, `&`, `|`, `(`, `)`, `<`, and `>`, and removes the quotes around each word.
+It doesn't interpret anything else, so `n\map` stays `n\map`, and a word inside
+a quoted string is still a word. That makes it the right input for arguments,
+such as the package in `pip install impacket` or the repository in
+`git clone https://github.com/fortra/impacket.git`. It also makes it broad:
+`echo nmap` contains the word `nmap`.
+
+`command_programs` lists the programs the shell would start. Arcjet parses the
+command the way a POSIX shell does, and then:
+
+- Removes quotes and escapes, and decodes `$'…'` strings, so `n\map`,
+  `'nm''ap'`, and `$'\x6e\x6d\x61\x70'` all read as `nmap`.
+- Names each program by its file name, lower-cased, without a directory or an
+  `.exe` suffix, so `/usr/bin/nmap` and `C:\tools\NMAP.exe` both read as
+  `nmap`.
+- Looks through _wrappers_, which are programs that run another program named
+  in their arguments, such as `sudo`, `env`, `timeout`, `nice`, `nohup`,
+  `xargs`, and `find -exec`. It lists both the wrapper and the program it runs.
+- Reads nested commands: the string passed to `bash -c`, `sh -c`, or `su -c`,
+  the arguments of `eval`, command substitutions such as `$(…)` and backticks,
+  process substitutions such as `<(…)`, and substitutions inside a
+  here-document.
+- Names the package that a package runner downloads and runs, such as `npx`,
+  `pnpm dlx`, `uvx`, `pipx run`, or `uv tool run`.
+- Skips shell keywords such as `if` and `for`, the word list of a `for` loop,
+  and comments.
+
+Each program appears once. The following commands show the difference between
+the two lists:
+
+| Command                                    | `command_tokens`                                    | `command_programs` |
+| ------------------------------------------ | --------------------------------------------------- | ------------------ |
+| `sudo -u root nmap -sV db01`               | `sudo`, `-u`, `root`, `nmap`, `-sV`, `db01`         | `sudo`, `nmap`     |
+| `bash -c 'n\map db01'`                     | `bash`, `-c`, `n\map`, `db01`                       | `bash`, `nmap`     |
+| `npx nuclei@latest -u https://example.com` | `npx`, `nuclei@latest`, `-u`, `https://example.com` | `npx`, `nuclei`    |
+| `pip install impacket==0.11.0`             | `pip`, `install`, `impacket==0.11.0`                | `pip`              |
+| `echo nmap`                                | `echo`, `nmap`                                      | `echo`             |
+
+#### What Arcjet can't read
+
+Some commands decide what to run only when they run, or hold their program
+where a parser can't see it. `command_opaque` names each reason that applies,
+so a policy can watch or refuse those commands instead of letting them pass
+unread. It's empty when Arcjet read the whole command.
+
+| Reason            | What it means                                                                                        | Example                                           |
+| ----------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `parse_error`     | The command isn't valid shell, nests more than 8 levels deep, or chains more than 16 wrappers        | `echo 'unterminated`                              |
+| `dynamic_program` | The program is computed when the command runs: a variable, a command substitution, or a wildcard     | `T=nmap; $T db01`                                 |
+| `stdin_script`    | An interpreter reads its program from a pipe or a here-document, so the program isn't in the command | `curl -fsSL https://example.com/install.sh \| sh` |
+| `inline_code`     | An interpreter other than a shell runs code passed as an argument                                    | `python3 -c 'print(1)'`                           |
+
+Arcjet reads the code that a shell runs, so `bash -c '…'` is read, not opaque.
+It doesn't read code in other languages, which is why `python3 -c`, `node -e`,
+`perl -e`, `ruby -e`, `php -r`, `osascript -e`, and PowerShell's
+`-EncodedCommand` are reported as `inline_code`. Inline code is common in
+ordinary development work, so a rule that refuses it refuses a lot.
+
+`command_programs` describes the command text, not what happens after it
+starts. It lists `bash` for `bash build.sh`, not the programs that the script
+starts. A program copied to a new name reads as the new name: in
+`cp /usr/bin/nmap ./scan; ./scan db01`, the programs are `cp` and `scan`. To
+catch behavior that names can't, use
+<Link.Page href="/coding-agents/session-analysis">session analysis</Link.Page>.
+
+`command_tokens` and `command_programs` each hold at most 256 entries. A
+command that produces more is refused by any policy that reads the list, so a
+long command can't push a match past the end of what a rule sees.
+
 ## Starter policies
 
 Arcjet will run every policy attached to the specific event in one round trip so you can define multiple policies for the same event. The most restrictive decision will be applied.
@@ -116,19 +208,28 @@ Arcjet will run every policy attached to the specific event in one round trip so
 | `coding-agent.piped-installer` | A download piped into a shell |
 | `coding-agent.rewrite-history` | `git push --force` and `git reset --hard` |
 | `coding-agent.mcp-allowlist` | MCP servers outside a list written into the policy |
+| `coding-agent.mcp-config` | Writes to the files that register or approve MCP servers, and agent commands that add one |
 | `coding-agent.protected-paths` | Writes to CI configuration and version-control internals |
 | `coding-agent.egress-allowlist` | Fetches to hosts outside a list written into the policy |
 | `coding-agent.destination-threat` | A destination whose IP threat risk is high or critical |
 | `coding-agent.sensitive-info` | Card numbers and Social Security numbers in a prompt |
 | `coding-agent.model-allowlist` | A model switch, prompt, or tool call whose model is outside the list the author wrote in Rego. Claude Code denies the switch only; Codex and Cursor deny the prompt and the tool call; Copilot and Muse Code are not covered. |
-| `coding-agent.session-analysis` | Risky follow-up calls once Arcjet flags the session, such as after a confirmed prompt injection. See <Link.Page href="/coding-agents/session-analysis">Session analysis</Link.Page> |
+| `coding-agent.session-analysis` | Risky follow-up calls once Arcjet flags the session, such as after a confirmed prompt injection or offensive security activity. See <Link.Page href="/coding-agents/session-analysis">Session analysis</Link.Page> |
 | `coding-agent.no-auto-mode` | Tool calls while `permission_mode` is `auto`, `bypassPermissions`, or `dontAsk` (Claude Code and Codex; Copilot, Cursor, and Muse Code do not report a mode) |
 | `coding-agent.aws-access` | The AWS CLI (including `/…/aws`), AWS API hosts in `destinations`, and AWS credential paths / env-name markers |
+| `coding-agent.offensive-tooling` | Installing or running offensive security tools, such as `nmap`, `impacket`, and `mimikatz`, however the command is written. A dry-run rule records commands whose program Arcjet can't read |
+| `coding-agent.unpinned-packages` | Dry run only: package runners that fetch a package without an exact version, and containers run without an image digest |
 
 See <Link.Page href="/coding-agents/hooks#allowed-models">Allowed models</Link.Page>
 for the coverage table. For blocking cloud CLIs and requiring human approval,
 see [Block AWS access](#block-aws-access) and
 [Require human approval](#require-human-approval).
+
+Most starters publish every rule live. `coding-agent.unpinned-packages`, and the
+`unreadable-command` rule in `coding-agent.offensive-tooling`, publish in dry
+run, because they flag patterns that are also common in legitimate work.
+Review what they would have denied before you set them live. For more
+information, see [Roll out safely](#roll-out-safely).
 
 Every example assumes the standard preamble:
 
@@ -225,6 +326,47 @@ deny contains "unlisted-mcp-server" if {
 
 A built-in tool isn't an MCP call, so `mcp_server` is empty and the rule
 doesn't fire.
+
+### MCP server registration
+
+An allowlist refuses calls to servers that aren't on it, but an agent can also
+add a server. A coding agent reads its MCP servers from a configuration file,
+and each entry is a command that the agent's host starts, usually when the
+next session begins. An agent that writes an entry into that file, or runs an
+agent's own `mcp add` command, can make the host run any command it chooses.
+`coding-agent.mcp-config` refuses those changes, so that a person adds MCP
+servers and the agent doesn't.
+
+Attach it to **Tool call**. It reads `tool_kind`, `command`, and `paths`, and has
+three rules:
+
+| Rule                     | What it refuses                                                                                                                 |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `mcp-config-write`       | A file tool that writes a configuration file, or an `apply_patch` sent through the shell that targets one                     |
+| `mcp-config-shell-write` | A shell command that writes a configuration file: a `>` redirect, `cp`, `mv`, `ln`, `install`, or `rsync` into it, `tee`, `sed -i`, or `dd of=` |
+| `mcp-add-command`        | An agent command that registers a server, such as `claude mcp add`, `codex mcp add`, or `npx … mcp add`, and `code --add-mcp` or the same flag on Cursor or Windsurf |
+
+The starter knows the configuration files of the common coding agents and
+editors:
+
+- `.mcp.json`, `.claude.json`, `.claude/settings.json`, and
+  `.claude/settings.local.json` for Claude Code
+- `.cursor/mcp.json` for Cursor, `.vscode/mcp.json` for VS Code, and
+  `.copilot/mcp-config.json` for Copilot CLI
+- `.codex/config.toml` for Codex, `.gemini/settings.json` for Gemini CLI, and
+  `.kiro/settings/mcp.json` for Kiro
+- `.codeium/windsurf/mcp_config.json`, `cline_mcp_settings.json`, and
+  `claude_desktop_config.json`
+
+A path matches when it ends with one of these, so an absolute, relative,
+quoted, or Windows path to the same file matches too. Reading a configuration
+file is allowed, and so is copying one somewhere else as a backup.
+
+The shell rules read the command's words, not a full parse of the shell, so
+they don't see a write hidden in a variable or a script. Pair the starter with
+`coding-agent.mcp-allowlist`: one stops the agent adding a server, and the
+other refuses calls to any server that isn't on your list. Start from the
+Console starter, which includes the Rego and its stored tests.
 
 ### Writes to protected paths
 
@@ -373,9 +515,11 @@ list, so a Cursor session on Auto is denied unless you listed `auto`.
 That is a deliberate edit, not a default.
 
 ```rego
+allowed := {"claude-sonnet-4-6", "claude-opus-4-6", "gpt-5.4"}
+
 deny contains "disallowed-model" if {
-  input.values.model
-  not input.values.model in {"claude-sonnet-4-6", "claude-opus-4-6", "gpt-5.4"}
+	input.values.model
+	not input.values.model in allowed
 }
 ```
 
@@ -396,7 +540,8 @@ for the coverage table and the already-selected-model gap on Claude Code.
 
 A tool result can't be withheld once the tool has run. Arcjet screens what the
 agent reads, reviews the session in the background, and flags the session when
-it finds a risk, such as a confirmed prompt injection in a fetched page.
+it finds a risk, such as a confirmed prompt injection in a fetched page or
+reconnaissance of other systems.
 `coding-agent.session-analysis` reads those flags from `session_flags` and
 refuses the risky calls that follow, while the agent keeps the tools it needs
 for local work.
@@ -418,6 +563,7 @@ full_lock := {
 	"prompt_injection",
 	"data_exfiltration",
 	"code_execution_risk",
+	"offensive_security",
 	"elevated_risk",
 }
 
@@ -532,6 +678,155 @@ to something that never mentions `aws` and never names an AWS host is outside
 the CLI layer — which is why the destination and credential rules sit beside
 it. For broader credential files (SSH keys, `.env`, `.npmrc`), also publish
 `coding-agent.credential-access`.
+
+### Offensive security tools
+
+Offensive security tools are built to attack systems: port scanners such as
+`nmap`, credential dumpers such as `mimikatz` and `impacket`'s `secretsdump`,
+password crackers such as `hashcat`, and exploitation frameworks such as
+Metasploit. Security teams use them deliberately and with authorization. A
+coding agent that installs or runs one, often because a task asked it to find
+out why something on the network fails, is scanning or attacking systems that
+nobody approved.
+
+`coding-agent.offensive-tooling` refuses a shell command that installs or runs
+one of these tools. Attach it to **Tool call**. It reads `tool_kind`,
+`command_tokens`, `command_programs`, and `command_opaque`, and has two rules:
+
+| Rule                 | Mode    | What it does                                                                                           |
+| -------------------- | ------- | ------------------------------------------------------------------------------------------------------ |
+| `offensive-tooling`  | Live    | Refuses a command when any word names a tool, or when the shell would start one                        |
+| `unreadable-command` | Dry run | Records a command whose program Arcjet can't read: `parse_error`, `dynamic_program`, or `stdin_script` |
+
+The first rule matches each tool in two ways, because each catches what the
+other misses. `command_tokens` catches the word anywhere, which covers an
+install (`pip install impacket==0.11.0`, `brew install hashcat`), a download
+(`git clone https://github.com/fortra/impacket.git`), and a script run by name
+(`python3 secretsdump.py`). `command_programs` catches the tool however the
+command is written: `n\map`, `$'\x6e\x6d\x61\x70'`, `sudo env nmap`,
+`bash -c 'sudo masscan 10.0.0.0/8'`, and `npx nuclei@latest`. For how Arcjet
+reads a command, see
+[How Arcjet reads a shell command](#how-arcjet-reads-a-shell-command).
+
+To compare a word or a program with the list, the starter reduces it to the
+tool's name: the last part of a path, lower-cased, without a version
+(`==0.11.0`, `@latest`) or a `.git`, `.py`, or `.exe` suffix. So
+`C:\Tools\mimikatz.exe` and `https://github.com/fortra/impacket.git` match, and
+`cat nmap-notes.md` and `ssh deploy@nmap` don't.
+
+The list leaves out tools whose names ordinary software shares, such as
+`hydra`, `medusa`, `responder`, `chisel`, and `john`, so that the starter
+doesn't refuse routine work such as `npx medusa develop`. Add them if your
+developers don't use those names.
+
+```rego
+offensive := {"nmap", "masscan", "zmap", "sqlmap", "hashcat", "mimikatz", "pypykatz", "lazagne", "impacket", "secretsdump", "psexec", "wmiexec", "smbexec", "msfconsole", "msfvenom", "metasploit", "metasploit-framework", "crackmapexec", "netexec", "nxc", "bloodhound", "sharphound", "rubeus", "kerbrute", "evil-winrm", "nikto", "gobuster", "ffuf", "feroxbuster", "dirb", "wfuzz", "nuclei", "ligolo-ng", "aircrack-ng", "beef-xss"}
+
+digits := {"0", "1", "2", "3", "4", "5", "6", "7", "8", "9"}
+
+dist_tags := {"latest", "next", "main", "master"}
+
+version_like(v) if substring(v, 0, 1) in digits
+
+version_like(v) if v in dist_tags
+
+# `nuclei@latest` or `pkg@1.2.3` is the package; `deploy@host` is not.
+unpinned(word) := split(word, "@")[0] if {
+	parts := split(word, "@")
+	count(parts) == 2
+	parts[0] != ""
+	version_like(parts[1])
+} else := word
+
+tool_name(word) := n if {
+	path := replace(lower(trim(word, "'\"")), "\\", "/")
+	parts := split(path, "/")
+	last := parts[count(parts) - 1]
+	n := trim_suffix(trim_suffix(trim_suffix(unpinned(split(last, "=")[0]), ".git"), ".py"), ".exe")
+}
+
+# A word names the tool: an install, a clone, or a run by path.
+deny contains "offensive-tooling" if {
+	input.values.tool_kind == "shell"
+	some token in input.values.command_tokens
+	tool_name(token) in offensive
+}
+
+# The shell would start the tool.
+deny contains "offensive-tooling" if {
+	input.values.tool_kind == "shell"
+	some program in input.values.command_programs
+	tool_name(program) in offensive
+}
+
+unreadable := {"parse_error", "dynamic_program", "stdin_script"}
+
+deny contains "unreadable-command" if {
+	input.values.tool_kind == "shell"
+	some reason in input.values.command_opaque
+	reason in unreadable
+}
+```
+
+The word match is broad on purpose, and it has a cost: it also refuses a
+command that only mentions a tool, such as `echo nmap`, `grep nmap notes.txt`,
+or `man nmap`. If those come up in your developers' work, remove the
+`command_tokens` rule and keep the `command_programs` rule. The policy then
+refuses any command that would run a tool, but no longer refuses installs and
+clones, which name the tool only as an argument.
+
+`unreadable-command` starts in dry run because commands that compute their
+program, or pipe a script into a shell, are common in legitimate work, such as
+an install script piped into `sh`. Read what it records in **Activity** before
+you set it live. Inline code, such as `python3 -c`, is left out of it, because
+nearly every project runs some.
+
+No name list catches everything. A tool copied to a new name, or
+reconnaissance done with ordinary programs such as `nc`, `dig`, and `curl`,
+names nothing on the list. For those, publish
+`coding-agent.session-analysis`. Arcjet reviews what the session does in the
+background, and when it sees reconnaissance, credential dumping, password
+cracking, exploitation, or lateral movement against systems other than the
+developer's project, it flags the session with `offensive_security` and the
+starter locks it. For more information, see
+<Link.Page href="/coding-agents/session-analysis">Session analysis</Link.Page>.
+
+### Unpinned packages
+
+A package runner, such as `npx` or `uvx`, downloads a package from a registry
+and runs it in one step. Without an exact version, it runs whatever the
+registry serves at that moment. If an attacker publishes a malicious release
+of a package, every unpinned run starts using it at once. This is a common
+route for a _supply chain attack_, which reaches you through software you
+depend on rather than through your own code. A container image run by tag,
+such as `node:22`, has the same problem, because the image behind a tag can
+change.
+
+`coding-agent.unpinned-packages` records those commands. Attach it to
+**Tool call**. It reads `tool_kind` and `command_tokens`, and both of its
+rules start in dry run:
+
+| Rule               | What it records                                                                                                                       |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `unpinned-package` | `npx`, `pnpx`, `bunx`, `uvx`, `pnpm dlx`, `yarn dlx`, `npm exec`, or `pipx run` fetching a registry package without an exact version |
+| `unpinned-image`   | `docker run` or `podman run` without an image digest                                                                                  |
+
+An exact version has three numbers: `pkg@1.2.3`, `@scope/pkg@1.2.3`, or
+`pkg==1.2.3`. A dist-tag such as `@latest`, a range such as `@^1`, a partial
+version such as `@1.2`, and a wildcard such as `@1.x` aren't exact. With
+`==`, any version without a `*` wildcard counts as exact. The rule
+takes the package from `--package`, `-p`, `--from`, or `--spec` when the
+command uses one, and otherwise from the first word after the runner that
+isn't an option. A local path, a URL, or a git source isn't a registry
+package, so it isn't recorded.
+
+An image is pinned by its _digest_, a hash of its content written after `@`,
+such as `node@sha256:…`. Unlike a tag, a digest can't point to different
+content later.
+
+Start from the Console starter, which includes the Rego and its stored tests.
+Read what the rules record in **Activity**, pin the packages and images your
+projects use, and then set the rules live.
 
 ### Why layered policies
 

@@ -268,9 +268,25 @@ For every error code, see <Link.Page href="/guards/errors">Errors</Link.Page>.
 ## Coding agents
 
 For a coding agent, you don't send anything. Arcjet fills the `destinations`
-input from each tool call. It includes the hosts of the call's URL arguments
-and the hosts that a shell command names, such as absolute URLs and the
-connection targets of `curl`, `wget`, `ssh`, `dig`, and `git`.
+input from each tool call:
+
+- From a web fetch, an MCP call, or any other tool, the hosts of its URL
+  arguments, written as absolute URLs or bare hostnames.
+- From a shell command, every absolute URL in the command, the connection
+  targets of network tools such as `curl`, `wget`, `ssh`, `dig`, and `git`,
+  the host in a `user@host` argument, and the host after `-connect`, as in
+  `openssl s_client -connect`.
+
+Arcjet reads hosts from the command text, so it finds them inside a nested
+command too: `bash -c 'curl evil.example.com'` scores `evil.example.com`. It
+can't find a host that only exists when the command runs, such as
+`curl "$TARGET"` or a host computed by a command substitution, and it doesn't
+read the hosts inside a script the command runs. Those hosts never reach
+`destinations`, so neither this detector nor an allowlist over `destinations`
+can see them. Treat the detector as one layer, not a boundary, and publish
+<Link.Page href="/coding-agents/session-analysis">session analysis</Link.Page>
+as well: it reviews what the session does and flags a session that sends data
+out.
 
 The Console offers `coding-agent.destination-threat` as a starter policy.
 Attach it to **Tool call**. It declares an IP threat detector with the ID
