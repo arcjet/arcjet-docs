@@ -71,6 +71,7 @@ const PATHS_FROM_SITEMAP = [
   "/inspect/",
   "/integrations/better-auth/",
   "/integrations/clerk/",
+  "/integrations/security-webhooks/",
   "/ip/",
   "/ip-threat-intelligence/",
   "/limitations/",
