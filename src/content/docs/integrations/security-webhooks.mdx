@@ -68,6 +68,15 @@ The <Link.Page href="/mcp-server">Arcjet MCP server</Link.Page> sets them with
 its `update-site-security-webhook` tool. For example, ask your MCP client to
 raise the deny spike threshold on a site to 500.
 
+<Aside type="caution" title="Reserve settings access for trusted operators">
+  The `update-site-security-webhook` tool requires `settings:write`. This
+  permission lets an MCP client disable site webhooks, replace the event
+  types they send, and change authentication paths or thresholds. Give
+  agents that investigate webhook events a credential without
+  `settings:write`. Event payloads can contain attacker-controlled text
+  that tries to direct the agent to turn off or suppress alerts.
+</Aside>
+
 ## Set up a security webhook
 
 Setup has two parts. A team admin connects one webhook endpoint for the whole
