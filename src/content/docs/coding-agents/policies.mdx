@@ -34,6 +34,38 @@ A `model` rule on Tool call or Prompt does nothing for Claude Code,
 Copilot, or Muse Code, and that is intended. It is not an INCOMPLETE
 policy.
 
+### Limit a policy to working directories
+
+A coding agent policy can run only on calls that an agent makes from certain
+folders. In the Console, list them under **Working directories**, one glob per
+line. In a policy document, the field is `codingAgentCwdGlobs`. For example,
+`**/claims-intake/**` limits the policy to the `claims-intake` folder and
+everything in it.
+
+Arcjet checks the working directory together with **Execute on**, before it
+reads any input. A call from a folder that matches none of the globs doesn't
+run the policy: Arcjet doesn't read or size-check its inputs and records no
+decision for it. A policy with a long-command rule therefore can't refuse
+calls from other folders. A `cwd` check in Rego can't do this, because Arcjet
+reads every input the policy declares before its Rego runs.
+
+A glob matches the whole path:
+
+- `*` matches within one folder name, and `**` matches any number of folders.
+- Case is ignored, and `\` reads as `/`, so the same glob matches Windows
+  paths.
+- A glob starts with `/`, a drive such as `C:/`, or `**`.
+- A policy can have at most 16 globs, each at most 256 bytes. Anything else is
+  refused with `AJV2016`.
+
+An empty list runs the policy in every folder. A call that reports no working
+directory still runs the policy, and so does a working directory longer than
+4,096 characters, so leaving the field out or padding it doesn't skip a
+policy.
+
+The agent reports its own working directory, so working directories limit
+where a policy applies. They aren't a security boundary.
+
 ## The input contract
 
 Arcjet builds every input from the hook payload. Read a value in Rego as
@@ -196,6 +228,15 @@ catch behavior that names can't, use
 `command_tokens` and `command_programs` each hold at most 256 entries. A
 command that produces more is refused by any policy that reads the list, so a
 long command can't push a match past the end of what a rule sees.
+
+That refusal happens before the policy's Rego runs, so it applies wherever the
+agent works and whatever the rule is about. A `gh pr create` with a long
+`--body`, or a heredoc that writes a file, can be refused by a rule about
+`git push`. To match a word in a command that can be long, read `command` and
+check it with `contains`, `startswith`, or `split`. To keep a policy to the
+folders it's about, set its
+<Link.Page href="/coding-agents/policies#limit-a-policy-to-working-directories">working directories</Link.Page>
+rather than checking `cwd` in Rego.
 
 ## Starter policies
 
@@ -857,6 +898,9 @@ after injection or sensitive-information findings earlier in the session.
    developer typed, and **Model switch** for a Claude Code model change.
    Write the allowed model ids in Rego. The hook file does not name the
    policy. Choose the boxes that match when you want the rule to run.
+   Optional: list
+   <Link.Page href="/coding-agents/policies#limit-a-policy-to-working-directories">working directories</Link.Page>
+   to run the policy only in some folders.
 3. Add rules in the visual builder, or start from the closest starter policy
    and edit its Rego.
 4. Add stored tests. A test input is the contract's `values`, so a test for

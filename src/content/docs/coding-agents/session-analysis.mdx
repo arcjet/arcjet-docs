@@ -89,10 +89,21 @@ you add them to the policy.
 
 ## When flags apply
 
-Arcjet screens some tool results before it answers the hook, so the next tool
-call usually sees the flag. Other analysis runs in the background, and its
-flag applies from the first tool call after the analysis finishes. The agent
-can make more tool calls before then, and Arcjet doesn't refuse those.
+Arcjet sets some flags before it answers the hook, so the next tool call sees
+them:
+
+- It screens web and MCP results in full before it answers.
+- It scans file, shell, and other results for a `SECRET` that the policy
+  denies before it answers, and sets `credential_access` if it finds one. The
+  rest of the screen runs after the answer.
+
+Other analysis runs in the background, and its flag applies from the first
+tool call after the analysis finishes. The agent can make more tool calls
+before then, and Arcjet doesn't refuse those. When a tool call touches a
+credential file, such as `.env` or `~/.aws/credentials`, Arcjet reviews the
+session within seconds rather than about a minute later. Whether
+that review sets a flag depends on what the agent did. Reading `.env` with
+every value masked might not set one.
 
 ## Turn on session analysis
 
