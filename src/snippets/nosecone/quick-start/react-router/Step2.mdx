@@ -1,0 +1,37 @@
+import { Code } from "@astrojs/starlight/components";
+import SelectableContent from "@/components/SelectableContent";
+
+import Step2EntryServerTS from "./Step2EntryServer.tsx?raw";
+import Step2EntryServerJS from "./Step2EntryServer.jsx?raw";
+
+Nosecone applies headers to all your pages from the server entry point of your
+React Router application.
+
+React Router renders inline scripts to hydrate your app, and the default
+`Content-Security-Policy` header blocks inline scripts. To allow only the
+scripts that React Router renders, create a nonce for each request, add it to
+`script-src`, and pass it to `<ServerRouter>`. React Router 7.18 and later
+applies the nonce to `<Scripts>`, `<Links>`, and `<ScrollRestoration>`. In
+development, the policy also allows the inline styles that Vite injects.
+
+If your project doesn't have an `app/entry.server.tsx` file, create it with
+`npx react-router reveal entry.server`. Then update it:
+
+<SelectableContent client:load syncKey="language">
+  <div slot="TS" slotIdx="1">
+    <Code
+      code={Step2EntryServerTS}
+      lang="tsx"
+      title="app/entry.server.tsx"
+      ins={[7, { range: "20-40" }, 69, 71]}
+    />
+  </div>
+  <div slot="JS" slotIdx="2">
+    <Code
+      code={Step2EntryServerJS}
+      lang="jsx"
+      title="app/entry.server.jsx"
+      ins={[6, { range: "18-38" }, 64, 66]}
+    />
+  </div>
+</SelectableContent>

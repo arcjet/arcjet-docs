@@ -1,0 +1,74 @@
+import { Code } from "@astrojs/starlight/components";
+import SelectableContent from "@/components/SelectableContent";
+
+import Step2NonceTS from "./Step2Nonce.ts?raw";
+import Step2NonceJS from "./Step2Nonce.js?raw";
+import Step2EntryServerTS from "./Step2EntryServer.tsx?raw";
+import Step2EntryServerJS from "./Step2EntryServer.jsx?raw";
+import Step2RootTS from "./Step2Root.tsx?raw";
+import Step2RootJS from "./Step2Root.jsx?raw";
+
+Nosecone applies headers to all your pages from the server entry point of your
+Remix application.
+
+Remix renders inline scripts to hydrate your app, and the default
+`Content-Security-Policy` header blocks inline scripts. To allow only the
+scripts that Remix renders, create a nonce for each request, add it to
+`script-src`, and pass it to `<RemixServer>`, `<Scripts>`, and
+`<ScrollRestoration>`. In development, the policy also allows the inline styles
+that Vite injects.
+
+Create a React context to pass the nonce from the server entry point to your
+root route:
+
+<SelectableContent client:load syncKey="language">
+  <div slot="TS" slotIdx="1">
+    <Code code={Step2NonceTS} lang="ts" title="app/nonce.ts" />
+  </div>
+  <div slot="JS" slotIdx="2">
+    <Code code={Step2NonceJS} lang="js" title="app/nonce.js" />
+  </div>
+</SelectableContent>
+
+If your project doesn't have an `app/entry.server.tsx` file, create it with
+`npx remix reveal entry.server`. Then replace its contents with:
+
+<SelectableContent client:load syncKey="language">
+  <div slot="TS" slotIdx="1">
+    <Code
+      code={Step2EntryServerTS}
+      lang="tsx"
+      title="app/entry.server.tsx"
+      ins={[7, 9, { range: "19-39" }, 50, 55, 57, 59]}
+    />
+  </div>
+  <div slot="JS" slotIdx="2">
+    <Code
+      code={Step2EntryServerJS}
+      lang="jsx"
+      title="app/entry.server.jsx"
+      ins={[6, 8, { range: "18-38" }, 49, 54, 56, 58]}
+    />
+  </div>
+</SelectableContent>
+
+Pass the nonce to `<Scripts>` and `<ScrollRestoration>` in your root route:
+
+<SelectableContent client:load syncKey="language">
+  <div slot="TS" slotIdx="1">
+    <Code
+      code={Step2RootTS}
+      lang="tsx"
+      title="app/root.tsx"
+      ins={[9, 12, 24, 25]}
+    />
+  </div>
+  <div slot="JS" slotIdx="2">
+    <Code
+      code={Step2RootJS}
+      lang="jsx"
+      title="app/root.jsx"
+      ins={[8, 11, 23, 24]}
+    />
+  </div>
+</SelectableContent>

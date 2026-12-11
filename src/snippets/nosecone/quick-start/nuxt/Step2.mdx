@@ -1,0 +1,29 @@
+import { Code } from "@astrojs/starlight/components";
+import SelectableContent from "@/components/SelectableContent";
+
+import Step2TS from "@repo/nuxt/server/plugins/nosecone/QuickStart.ts?raw";
+import Step2JS from "@repo/nuxt/server/plugins/nosecone/QuickStart.js?raw";
+
+Nosecone applies headers to all your routes with a
+[Nitro plugin](https://nuxt.com/docs/4.x/directory-structure/server#server-plugins)
+in your Nuxt application.
+
+Nuxt renders inline scripts in each page, such as the runtime config and the
+page payload, and the default `Content-Security-Policy` header blocks inline
+scripts. To allow only those scripts, the plugin adds the hash of each inline
+script in the page `<head>` and at the end of `<body>` to `script-src`. It
+doesn't hash scripts in your rendered page content. In development, the policy
+also allows the inline styles that Vite injects.
+
+<SelectableContent client:load syncKey="language">
+  <div slot="TS" slotIdx="1">
+    Create the `server/plugins/nosecone.ts` file in your project with the
+    contents:
+    <Code code={Step2TS} lang="ts" title="server/plugins/nosecone.ts" />
+  </div>
+  <div slot="JS" slotIdx="2">
+    Create the `server/plugins/nosecone.js` file in your project with the
+    contents:
+    <Code code={Step2JS} lang="js" title="server/plugins/nosecone.js" />
+  </div>
+</SelectableContent>

@@ -1,0 +1,45 @@
+import { Aside, Code } from "@astrojs/starlight/components";
+import SelectableContent from "@/components/SelectableContent";
+
+import Step2Config from "@repo/astro/src/nosecone/quick-start/Config.mjs?raw";
+import Step2MiddlewareTS from "@repo/astro/src/nosecone/quick-start/Middleware.ts?raw";
+import Step2MiddlewareJS from "@repo/astro/src/nosecone/quick-start/Middleware.mjs?raw";
+
+Astro provides the `Content-Security-Policy` header itself, so you configure it
+in Astro with the Nosecone default directives. Astro adds `script-src` and
+`style-src` with the hashes of the scripts and styles that it renders.
+
+Update your `astro.config.mjs` to configure
+[`security.csp`](https://docs.astro.build/en/reference/configuration-reference/#securitycsp):
+
+<Code
+  code={Step2Config}
+  lang="js"
+  title="astro.config.mjs"
+  ins={{ range: "10-30" }}
+/>
+
+Astro's CSP support has some limitations, such as no support for the
+`<ClientRouter />` component. For details, see the
+[Astro configuration reference](https://docs.astro.build/en/reference/configuration-reference/#securitycsp).
+
+Nosecone applies the other headers to all your pages rendered on demand with
+[middleware](https://docs.astro.build/en/guides/middleware/) in your Astro
+application.
+
+<SelectableContent client:load syncKey="language">
+  <div slot="TS" slotIdx="1">
+    Create the `src/middleware.ts` file in your project with the contents:
+    <Code code={Step2MiddlewareTS} lang="ts" title="src/middleware.ts" />
+  </div>
+  <div slot="JS" slotIdx="2">
+    Create the `src/middleware.js` file in your project with the contents:
+    <Code code={Step2MiddlewareJS} lang="js" title="src/middleware.js" />
+  </div>
+</SelectableContent>
+
+<Aside type="note" title="Prerendered pages">
+  Astro builds prerendered pages ahead of time, so middleware can't set their
+  response headers. For those pages, Astro adds the policy as a `<meta>` element
+  instead. Set the other headers in your hosting platform's configuration.
+</Aside>

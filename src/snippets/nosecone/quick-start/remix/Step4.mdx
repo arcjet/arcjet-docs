@@ -1,0 +1,31 @@
+Inspect the headers with the `curl` command:
+
+```sh
+curl -I -X GET localhost:5173
+```
+
+The printed headers look something like this. The nonce changes on every
+request:
+
+```txt
+HTTP/1.1 200 OK
+Vary: Origin
+content-security-policy: base-uri 'none'; child-src 'none'; connect-src 'self'; default-src 'self'; font-src 'self'; form-action 'self'; frame-ancestors 'none'; frame-src 'none'; img-src 'self' blob: data:; manifest-src 'self'; media-src 'self'; object-src 'none'; script-src 'self' 'nonce-c6df52ba-e0f0-49e8-a2f8-559a90a20fb0'; style-src 'self' 'unsafe-inline'; worker-src 'self';
+content-type: text/html
+cross-origin-embedder-policy: require-corp
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+origin-agent-cluster: ?1
+referrer-policy: no-referrer
+strict-transport-security: max-age=31536000; includeSubDomains
+x-content-type-options: nosniff
+x-dns-prefetch-control: off
+x-download-options: noopen
+x-frame-options: SAMEORIGIN
+x-permitted-cross-domain-policies: none
+x-xss-protection: 0
+Date: Fri, 11 Dec 2026 20:06:38 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+```

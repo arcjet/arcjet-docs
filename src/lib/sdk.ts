@@ -1214,10 +1214,8 @@ export const RETIRED_SDK_DOC_ROUTES = {
   ],
   "/bot-protection/quick-start/": [
     "/sdk/bun/plus/hono",
-    "/sdk/fastify",
     "/sdk/node/plus/express",
     "/sdk/node/plus/hono",
-    "/sdk/react-router",
   ],
   "/bot-protection/reference/": [
     "/sdk/astro",
@@ -1262,7 +1260,6 @@ export const RETIRED_SDK_DOC_ROUTES = {
     "/sdk/bun/plus/hono",
     "/sdk/node/plus/express",
     "/sdk/node/plus/hono",
-    "/sdk/nuxt",
   ],
   "/filters/reference/": [
     "/sdk/astro",
@@ -1292,17 +1289,11 @@ export const RETIRED_SDK_DOC_ROUTES = {
     "/sdk/sveltekit",
   ],
   "/nosecone/quick-start/": [
-    "/sdk/astro",
     "/sdk/bun/plus/hono",
-    "/sdk/fastify",
-    "/sdk/nest",
     "/sdk/node/plus/express",
     "/sdk/node/plus/hono",
-    "/sdk/nuxt",
     "/sdk/python/plus/fastapi",
     "/sdk/python/plus/flask",
-    "/sdk/react-router",
-    "/sdk/remix",
   ],
   "/prompt-injection/quick-start/": [
     "/sdk/bun/plus/hono",
