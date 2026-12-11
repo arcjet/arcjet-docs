@@ -253,7 +253,7 @@ test.describe("SDK route descriptions", () => {
 
 test.describe("Unsupported SDK copies", () => {
   for (const [from, to] of [
-    ["/sdk/nuxt/rate-limiting/quick-start/", "/rate-limiting/quick-start/"],
+    ["/sdk/nuxt/rate-limiting/reference/", "/rate-limiting/reference/"],
     [
       "/sdk/node/plus/express/rate-limiting/quick-start/",
       "/sdk/node/rate-limiting/quick-start/",
@@ -267,16 +267,16 @@ test.describe("Unsupported SDK copies", () => {
   }
 
   test("are not linked from the SDK switcher", async ({ page }) => {
-    await page.goto("/sdk/next/rate-limiting/quick-start/", {
+    await page.goto("/sdk/next/rate-limiting/reference/", {
       waitUntil: "domcontentloaded",
     });
     const switcher = page.locator(".toc-toggle").first();
     await switcher.click();
     await expect(
-      page.locator('a[href="/sdk/node/rate-limiting/quick-start/"]').first(),
+      page.locator('a[href="/sdk/node/rate-limiting/reference/"]').first(),
     ).toBeAttached();
     await expect(
-      page.locator('a[href="/sdk/nuxt/rate-limiting/quick-start/"]'),
+      page.locator('a[href="/sdk/nuxt/rate-limiting/reference/"]'),
     ).toHaveCount(0);
   });
 });
@@ -297,7 +297,7 @@ test.describe("SDK routes in sitemap", () => {
     expect(response.status()).toBe(200);
 
     const urls = sitemapUrls(await response.text());
-    expect(urls.has(`${SITE}/sdk/nuxt/rate-limiting/quick-start/`)).toBe(false);
+    expect(urls.has(`${SITE}/sdk/nuxt/rate-limiting/reference/`)).toBe(false);
   });
 
   test("legacy framework hub URLs are omitted", async ({ request }) => {

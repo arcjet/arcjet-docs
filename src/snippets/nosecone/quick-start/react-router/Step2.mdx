@@ -1,5 +1,6 @@
 import { Code } from "@astrojs/starlight/components";
 import SelectableContent from "@/components/SelectableContent";
+import { removeTSCCommentDirectives } from "@/lib/utils";
 
 import Step2EntryServerTS from "./Step2EntryServer.tsx?raw";
 import Step2EntryServerJS from "./Step2EntryServer.jsx?raw";
@@ -20,7 +21,7 @@ If your project doesn't have an `app/entry.server.tsx` file, create it with
 <SelectableContent client:load syncKey="language">
   <div slot="TS" slotIdx="1">
     <Code
-      code={Step2EntryServerTS}
+      code={removeTSCCommentDirectives(Step2EntryServerTS)}
       lang="tsx"
       title="app/entry.server.tsx"
       ins={[7, { range: "20-40" }, 69, 71]}

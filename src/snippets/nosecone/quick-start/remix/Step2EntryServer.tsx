@@ -2,10 +2,13 @@ import { PassThrough } from "node:stream";
 
 import type { EntryContext } from "@remix-run/node";
 import { createReadableStreamFromReadable } from "@remix-run/node";
+// @ts-expect-error: installed in a Remix app.
 import { RemixServer } from "@remix-run/react";
+// @ts-expect-error: installed in a Remix app.
 import { isbot } from "isbot";
 import { defaults, nosecone } from "nosecone";
 import { renderToPipeableStream } from "react-dom/server";
+// @ts-expect-error: `app/nonce.ts` from the previous step.
 import { NonceContext } from "./nonce";
 
 const ABORT_DELAY = 5_000;

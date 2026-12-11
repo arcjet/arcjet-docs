@@ -1,8 +1,10 @@
 import { PassThrough } from "node:stream";
 
 import type { EntryContext, RouterContextProvider } from "react-router";
+// @ts-expect-error: installed in a React Router app.
 import { createReadableStreamFromReadable } from "@react-router/node";
 import { ServerRouter } from "react-router";
+// @ts-expect-error: installed in a React Router app.
 import { isbot } from "isbot";
 import { defaults, nosecone } from "nosecone";
 import type { RenderToPipeableStreamOptions } from "react-dom/server";

@@ -1,6 +1,7 @@
 import { NestFactory } from "@nestjs/core";
 import type { NextFunction, Request, Response } from "express";
 import { nosecone } from "nosecone";
+// @ts-expect-error: `AppModule` is your application's root module.
 import { AppModule } from "./app.module";
 
 async function bootstrap() {

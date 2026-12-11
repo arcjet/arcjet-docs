@@ -4,8 +4,10 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  // @ts-expect-error: installed in a Remix app.
 } from "@remix-run/react";
 import type { ReactNode } from "react";
+// @ts-expect-error: `app/nonce.ts` from the previous step.
 import { useNonce } from "./nonce";
 
 export function Layout({ children }: { children: ReactNode }) {

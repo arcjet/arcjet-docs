@@ -1,5 +1,6 @@
 import { Code } from "@astrojs/starlight/components";
 import SelectableContent from "@/components/SelectableContent";
+import { removeTSCCommentDirectives } from "@/lib/utils";
 
 import Step2NonceTS from "./Step2Nonce.ts?raw";
 import Step2NonceJS from "./Step2Nonce.js?raw";
@@ -36,7 +37,7 @@ If your project doesn't have an `app/entry.server.tsx` file, create it with
 <SelectableContent client:load syncKey="language">
   <div slot="TS" slotIdx="1">
     <Code
-      code={Step2EntryServerTS}
+      code={removeTSCCommentDirectives(Step2EntryServerTS)}
       lang="tsx"
       title="app/entry.server.tsx"
       ins={[7, 9, { range: "19-39" }, 50, 55, 57, 59]}
@@ -57,7 +58,7 @@ Pass the nonce to `<Scripts>` and `<ScrollRestoration>` in your root route:
 <SelectableContent client:load syncKey="language">
   <div slot="TS" slotIdx="1">
     <Code
-      code={Step2RootTS}
+      code={removeTSCCommentDirectives(Step2RootTS)}
       lang="tsx"
       title="app/root.tsx"
       ins={[9, 12, 24, 25]}
