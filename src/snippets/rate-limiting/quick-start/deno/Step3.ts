@@ -1,4 +1,5 @@
-import arcjet, { tokenBucket } from "@arcjet/deno";
+import arcjet, { tokenBucket } from "@arcjet/node";
+import http from "node:http";
 
 // Get your Arcjet key at <https://console.arcjet.com>.
 // Set it as an environment variable instead of hard coding it.
@@ -22,17 +23,21 @@ const aj = arcjet({
   ],
 });
 
-Deno.serve(
-  { port: 3000 },
-  aj.handler(async function (request) {
-    const userId = "user123"; // Replace with your authenticated user ID
-    const decision = await aj.protect(request, { userId, requested: 5 }); // Deduct 5 tokens from the bucket
-    console.log("Arcjet decision", decision);
+const server = http.createServer(async function (
+  req: http.IncomingMessage,
+  res: http.ServerResponse,
+) {
+  const userId = "user123"; // Replace with your authenticated user ID
+  const decision = await aj.protect(req, { userId, requested: 5 }); // Deduct 5 tokens from the bucket
+  console.log("Arcjet decision", decision);
 
-    if (decision.isDenied()) {
-      return Response.json({ error: "Too Many Requests" }, { status: 429 });
-    }
+  if (decision.isDenied()) {
+    res.writeHead(429, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ error: "Too Many Requests" }));
+  } else {
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ message: "Hello world" }));
+  }
+});
 
-    return Response.json({ message: "Hello world" });
-  }),
-);
+server.listen(3000);

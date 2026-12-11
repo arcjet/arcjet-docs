@@ -1,4 +1,5 @@
-import arcjet, { filter } from "@arcjet/deno";
+import arcjet, { filter } from "@arcjet/node";
+import http from "node:http";
 
 // Get your Arcjet key at <https://console.arcjet.com>.
 // Set it as an environment variable instead of hard coding it.
@@ -24,15 +25,19 @@ const aj = arcjet({
   ],
 });
 
-Deno.serve(
-  { port: 3000 },
-  aj.handler(async function (request) {
-    const decision = await aj.protect(request);
+const server = http.createServer(async function (
+  req: http.IncomingMessage,
+  res: http.ServerResponse,
+) {
+  const decision = await aj.protect(req);
 
-    if (decision.isDenied()) {
-      return new Response("Forbidden", { status: 403 });
-    }
+  if (decision.isDenied()) {
+    res.writeHead(403, { "Content-Type": "text/plain" });
+    res.end("Forbidden");
+  } else {
+    res.writeHead(200, { "Content-Type": "text/plain" });
+    res.end("Hello world");
+  }
+});
 
-    return new Response("Hello world");
-  }),
-);
+server.listen(3000);

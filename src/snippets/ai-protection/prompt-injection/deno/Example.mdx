@@ -2,8 +2,8 @@ import Step from "./Example.ts?raw";
 import { Code } from "@astrojs/starlight/components";
 
 This example uses the [Vercel AI SDK](https://sdk.vercel.ai/) to create a
-simple AI chat endpoint with Deno, and Arcjet to block prompt injection attacks
-before they reach the AI model.
+simple AI chat endpoint with a `node:http` server on Deno, and Arcjet to block
+prompt injection attacks before they reach the AI model.
 
 We assume you already have a Deno project set up.
 
@@ -17,7 +17,7 @@ export ARCJET_ENV="development"
 # The example calls OpenAI through the Vercel AI SDK
 export OPENAI_API_KEY="sk-..."
 
-deno add npm:@arcjet/deno npm:ai npm:@ai-sdk/openai
+deno add npm:@arcjet/node npm:ai npm:@ai-sdk/openai
 ```
 
 Create an AI chat endpoint:
@@ -27,7 +27,7 @@ Create an AI chat endpoint:
 Then run the server:
 
 ```shell
-deno run --allow-env --allow-net --allow-read --watch index.ts
+deno run --allow-env --allow-net --allow-read --allow-sys --watch index.ts
 ```
 
 Send a message that tries to override the model's instructions. Arcjet denies

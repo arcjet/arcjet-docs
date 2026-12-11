@@ -1,5 +1,7 @@
-import arcjet, { sensitiveInfo } from "@arcjet/deno";
+import arcjet, { sensitiveInfo } from "@arcjet/node";
 import { rampart } from "@arcjet/sensitive-info-rampart";
+import http from "node:http";
+import { text } from "node:stream/consumers";
 
 const aj = arcjet({
   key: Deno.env.get("ARCJET_KEY")!, // Get your Arcjet key from https://console.arcjet.com
@@ -14,27 +16,28 @@ const aj = arcjet({
   ],
 });
 
-Deno.serve(
-  { port: 3000 },
-  aj.handler(async (req) => {
-    const message = await req.text();
+const server = http.createServer(async function (
+  req: http.IncomingMessage,
+  res: http.ServerResponse,
+) {
+  const message = await text(req);
 
-    const decision = await aj.protect(req, {
-      sensitiveInfoValue: message,
-    });
-    console.log("Arcjet decision", decision);
+  const decision = await aj.protect(req, {
+    sensitiveInfoValue: message,
+  });
+  console.log("Arcjet decision", decision);
 
-    if (decision.isDenied()) {
-      return new Response("Bad request - sensitive information detected", {
-        status: 400,
-      });
-    }
-
+  if (decision.isDenied()) {
+    res.writeHead(400, { "Content-Type": "text/plain" });
+    res.end("Bad request - sensitive information detected");
+  } else if (decision.isErrored()) {
     // Fail closed when Arcjet couldn't complete the check.
-    if (decision.isErrored()) {
-      return new Response("Service unavailable", { status: 503 });
-    }
+    res.writeHead(503, { "Content-Type": "text/plain" });
+    res.end("Service unavailable");
+  } else {
+    res.writeHead(200, { "Content-Type": "text/plain" });
+    res.end("Hello world");
+  }
+});
 
-    return new Response("Hello world");
-  }),
-);
+server.listen(3000);

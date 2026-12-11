@@ -1,5 +1,5 @@
 import "jsr:@std/dotenv/load";
-import arcjetDeno from "npm:@arcjet/deno";
+import arcjetNode from "@arcjet/node";
 import pinoPretty from "npm:pino-pretty";
 import pino from "npm:pino";
 
@@ -9,7 +9,7 @@ if (!arcjetKey) {
   throw new Error("Cannot find `ARCJET_KEY` environment variable");
 }
 
-const arcjet = arcjetDeno({
+const arcjet = arcjetNode({
   key: arcjetKey,
   log: pino(
     {

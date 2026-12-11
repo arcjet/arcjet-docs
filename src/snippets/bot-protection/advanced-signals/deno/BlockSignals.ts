@@ -1,6 +1,7 @@
 import "jsr:@std/dotenv/load";
 
-import arcjet, { detectBot } from "@arcjet/deno";
+import arcjet, { detectBot } from "@arcjet/node";
+import http from "node:http";
 
 const aj = arcjet({
   key: Deno.env.get("ARCJET_KEY")!,
@@ -12,20 +13,19 @@ const aj = arcjet({
   ],
 });
 
-Deno.serve(
-  { port: 3000 },
-  aj.handler(async (req) => {
-    const decision = await aj.protect(req);
+const server = http.createServer(async function (
+  req: http.IncomingMessage,
+  res: http.ServerResponse,
+) {
+  const decision = await aj.protect(req);
 
-    if (decision.isDenied()) {
-      return new Response(JSON.stringify({ error: "Forbidden" }), {
-        status: 403,
-        headers: { "Content-Type": "application/json" },
-      });
-    }
+  if (decision.isDenied()) {
+    res.writeHead(403, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ error: "Forbidden" }));
+  } else {
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ message: "success" }));
+  }
+});
 
-    return new Response(JSON.stringify({ message: "success" }), {
-      headers: { "Content-Type": "application/json" },
-    });
-  }),
-);
+server.listen(3000);
