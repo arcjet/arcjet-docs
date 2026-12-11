@@ -527,7 +527,7 @@ test.describe("legacyFrameworkVercelRedirects", () => {
       redirects.some(
         (r) =>
           r.source === "/rate-limiting/quick-start" &&
-          r.has[0]?.value === "nuxt",
+          r.has[0]?.value === "bun-hono",
       ),
     ).toBe(false);
     expect(
