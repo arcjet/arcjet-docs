@@ -1,0 +1,32 @@
+import { Code } from "@astrojs/starlight/components";
+import SelectableContent from "@/components/SelectableContent";
+import { removeTSCCommentDirectives } from "@/lib/utils";
+
+import Step3TS from "@repo/nuxt/server/api/filters/QuickStart.get.ts?raw";
+import Step3JS from "@repo/nuxt/server/api/filters/QuickStart.get.js?raw";
+
+Arcjet protection runs on HTTP requests.
+Nuxt uses _[server routes][nuxt-server-routes]_ to handle requests on the
+server.
+That's where Arcjet can be added.
+
+<SelectableContent client:load syncKey="language">
+  <Fragment slot="TS" slotIdx="1">
+    Create a new server route at `server/api/protected.get.ts`:
+    <Code
+      code={removeTSCCommentDirectives(Step3TS)}
+      lang="ts"
+      title="server/api/protected.get.ts"
+    />
+  </Fragment>
+  <Fragment slot="JS" slotIdx="2">
+    Create a new server route at `server/api/protected.get.js`:
+    <Code
+      code={removeTSCCommentDirectives(Step3JS)}
+      lang="js"
+      title="server/api/protected.get.js"
+    />
+  </Fragment>
+</SelectableContent>
+
+[nuxt-server-routes]: https://nuxt.com/docs/4.x/directory-structure/server#server-routes

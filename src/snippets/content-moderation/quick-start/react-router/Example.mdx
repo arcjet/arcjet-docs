@@ -1,0 +1,38 @@
+import Step from "./Example.ts?raw";
+import { Code } from "@astrojs/starlight/components";
+import { Link } from "@/components/link";
+import { removeTSCCommentDirectives } from "@/lib/utils";
+
+This example screens inbound text with content moderation before you store or
+display it.
+
+Content moderation is a Guard rule, so this example uses `@arcjet/guard` inside
+your React Router action – not `protect()`.
+
+We assume you already have a React Router project set up. For helper options and
+denial behavior, see the <Link.Page href="/guards">Agent guards</Link.Page>
+guide.
+
+Install the dependencies:
+
+```shell
+# Export your Arcjet API key from https://console.arcjet.com
+export ARCJET_KEY="ajkey_..."
+
+npm install @arcjet/guard
+```
+
+Create the example:
+
+<Code
+  code={removeTSCCommentDirectives(Step)}
+  lang="ts"
+  title="app/routes/messages.ts"
+/>
+
+This file has no default export, so it is a resource route that returns the
+response directly. Register it in `app/routes.ts`, for example with
+`route("messages", "routes/messages.ts")`. Then send a test `POST` request to
+`/messages`.
+
+Requests appear in your [Arcjet Console](https://console.arcjet.com) in real time.

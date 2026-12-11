@@ -1,5 +1,6 @@
 import "jsr:@std/dotenv/load";
-import arcjetDeno, { tokenBucket } from "npm:@arcjet/deno";
+import arcjetNode, { tokenBucket } from "@arcjet/node";
+import http from "node:http";
 
 const arcjetKey = Deno.env.get("ARCJET_KEY");
 
@@ -7,7 +8,7 @@ if (!arcjetKey) {
   throw new Error("Cannot find `ARCJET_KEY` environment variable");
 }
 
-const arcjet = arcjetDeno({
+const arcjet = arcjetNode({
   key: arcjetKey,
   rules: [
     tokenBucket({
@@ -20,20 +21,24 @@ const arcjet = arcjetDeno({
   ],
 });
 
-Deno.serve(
-  { port: 3000 },
-  arcjet.handler(async function (request) {
-    // Replace `userId` with your authenticated user ID.
-    const userId = "user123";
-    const decision = await arcjet.protect(request, {
-      requested: 5,
-      userId,
-    });
+const server = http.createServer(async function (
+  req: http.IncomingMessage,
+  res: http.ServerResponse,
+) {
+  // Replace `userId` with your authenticated user ID.
+  const userId = "user123";
+  const decision = await arcjet.protect(req, {
+    requested: 5,
+    userId,
+  });
 
-    if (decision.isDenied()) {
-      return new Response("Forbidden", { status: 403 });
-    }
+  if (decision.isDenied()) {
+    res.writeHead(403, { "Content-Type": "text/plain" });
+    res.end("Forbidden");
+  } else {
+    res.writeHead(200, { "Content-Type": "text/plain" });
+    res.end("Hello world");
+  }
+});
 
-    return new Response("Hello world");
-  }),
-);
+server.listen(3000);

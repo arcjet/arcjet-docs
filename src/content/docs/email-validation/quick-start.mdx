@@ -2,25 +2,35 @@
 title: "Email validation"
 titleByFramework:
   default: "Email validation"
+  astro: "Email validation for Astro"
   bun: "Email validation for Bun"
+  deno: "Email validation for Deno"
+  fastify: "Email validation for Fastify"
   go: "Email validation for Go"
   nest-js: "Email validation for NestJS"
   next-js: "Email validation for Next.js"
   node-js: "Email validation for Node.js"
+  nuxt: "Email validation for Nuxt"
   python-fastapi: "Email validation for Python + FastAPI"
   python-flask: "Email validation for Python + Flask"
+  react-router: "Email validation for React Router"
   remix: "Email validation for Remix"
   sveltekit: "Email validation for SvelteKit"
-description: "Quick start guide for adding Arcjet email validation to your Next.js, NestJS, Node.js, Bun, Python, Remix, or SvelteKit app."
+description: "Quick start guide for adding Arcjet email validation to your Astro, Bun, Deno, Fastify, Go, NestJS, Next.js, Node.js, Nuxt, Python, React Router, Remix, or SvelteKit app."
 sdkDescription: "Quick start guide for adding Arcjet email validation to your {sdk} app."
 frameworks:
+  - astro
   - bun
+  - deno
+  - fastify
   - go
   - nest-js
   - next-js
   - node-js
+  - nuxt
   - python-fastapi
   - python-flask
+  - react-router
   - remix
   - sveltekit
 ajToc:
@@ -35,10 +45,28 @@ ajToc:
         anchor: "3-validate-an-email-address"
       - text: 4. Start server
         anchor: "4-start-server"
-        framework: ["bun", "go", "node-js", "python-fastapi", "python-flask"]
+        framework:
+          [
+            "bun",
+            "deno",
+            "fastify",
+            "go",
+            "node-js",
+            "python-fastapi",
+            "python-flask",
+          ]
       - text: 4. Start app
         anchor: "4-start-app"
-        framework: ["nest-js", "next-js", "sveltekit"]
+        framework:
+          [
+            "astro",
+            "nest-js",
+            "next-js",
+            "nuxt",
+            "react-router",
+            "remix",
+            "sveltekit",
+          ]
   - text: "FAQs"
     anchor: "faqs"
   - text: "What next?"
@@ -90,6 +118,23 @@ import GoStep1 from "@/snippets/email-validation/quick-start/go/Step1.mdx";
 import GoStep2 from "@/snippets/email-validation/quick-start/go/Step2.mdx";
 import GoStep3 from "@/snippets/email-validation/quick-start/go/Step3.mdx";
 import GoStep4 from "@/snippets/email-validation/quick-start/go/Step4.mdx";
+import AstroStep1 from "@/snippets/shared/astro/Install.mdx";
+import AstroStep2 from "@/snippets/get-started/astro/Step2.mdx";
+import AstroStep3 from "@/snippets/email-validation/quick-start/astro/Step3.mdx";
+import AstroStep4 from "@/snippets/email-validation/quick-start/astro/Step4.mdx";
+import DenoStep1 from "@/snippets/email-validation/quick-start/deno/Step1.mdx";
+import DenoStep3 from "@/snippets/email-validation/quick-start/deno/Step3.mdx";
+import DenoStep4 from "@/snippets/email-validation/quick-start/deno/Step4.mdx";
+import FastifyStep1 from "@/snippets/email-validation/quick-start/fastify/Step1.mdx";
+import FastifyStep3 from "@/snippets/email-validation/quick-start/fastify/Step3.mdx";
+import FastifyStep4 from "@/snippets/email-validation/quick-start/fastify/Step4.mdx";
+import NuxtStep1 from "@/snippets/shared/nuxt/Install.mdx";
+import NuxtStep2 from "@/snippets/shared/nuxt/Key.mdx";
+import NuxtStep3 from "@/snippets/email-validation/quick-start/nuxt/Step3.mdx";
+import NuxtStep4 from "@/snippets/email-validation/quick-start/nuxt/Step4.mdx";
+import ReactRouterStep1 from "@/snippets/email-validation/quick-start/react-router/Step1.mdx";
+import ReactRouterStep3 from "@/snippets/email-validation/quick-start/react-router/Step3.mdx";
+import ReactRouterStep4 from "@/snippets/email-validation/quick-start/react-router/Step4.mdx";
 
 Arcjet lets you validate and verify an email address. This is useful for
 preventing users from signing up with fake email addresses and can significantly
@@ -114,13 +159,18 @@ This guide shows you how to add email validation and verification to your
 In your project root, install the SDK:
 
 <SlotByFramework>
+  <AstroStep1 slot="astro" />
   <Step1Bun slot="bun" />
+  <DenoStep1 slot="deno" />
+  <FastifyStep1 slot="fastify" />
   <GoStep1 slot="go" />
   <Step1NestJs slot="nest-js" />
   <Step1NextJs slot="next-js" />
   <Step1NodeJs slot="node-js" />
+  <NuxtStep1 slot="nuxt" />
   <Step1PythonFastapi slot="python-fastapi" />
   <Step1PythonFlask slot="python-flask" />
+  <ReactRouterStep1 slot="react-router" />
   <Step1Remix slot="remix" />
   <Step1SvelteKit slot="sveltekit" />
 </SlotByFramework>
@@ -129,16 +179,21 @@ In your project root, install the SDK:
 
 <GetKey />
 
-Add the actor key to a `.env.local` file in your project root.
+Add the actor key to an environment file in your project root.
 
 <SlotByFramework>
+  <AstroStep2 slot="astro" />
   <Step2SetEnv slot="bun" />
+  <Step2SetEnv slot="deno" />
+  <Step2SetEnv slot="fastify" />
   <GoStep2 slot="go" />
   <Step2 slot="next-js" />
   <Step2SetEnv slot="nest-js" />
   <Step2SetEnv slot="node-js" />
+  <NuxtStep2 slot="nuxt" />
   <Step2PythonFastapi slot="python-fastapi" />
   <Step2PythonFlask slot="python-flask" />
+  <Step2 slot="react-router" />
   <Step2 slot="remix" />
   <Step2 slot="sveltekit" />
 </SlotByFramework>
@@ -151,25 +206,35 @@ deny decision. Pass exactly one of `allow` or `deny`. An empty `allow` list
 allows no email types.
 
 <SlotByFramework>
+  <AstroStep3 slot="astro" />
   <Step3Bun slot="bun" />
+  <DenoStep3 slot="deno" />
+  <FastifyStep3 slot="fastify" />
   <GoStep3 slot="go" />
   <Step3NestJs slot="nest-js" />
   <Step3NextJs slot="next-js" />
   <Step3NodeJs slot="node-js" />
+  <NuxtStep3 slot="nuxt" />
   <Step3PythonFastapi slot="python-fastapi" />
   <Step3PythonFlask slot="python-flask" />
+  <ReactRouterStep3 slot="react-router" />
   <Step3Remix slot="remix" />
   <Step3SvelteKit slot="sveltekit" />
 </SlotByFramework>
 
 <SlotByFramework>
+  <AstroStep4 slot="astro" />
   <Step4Bun slot="bun" />
+  <DenoStep4 slot="deno" />
+  <FastifyStep4 slot="fastify" />
   <GoStep4 slot="go" />
   <Step4NestJs slot="nest-js" />
   <Step4 slot="next-js" />
   <Step4NodeJs slot="node-js" />
+  <NuxtStep4 slot="nuxt" />
   <Step4PythonFastapi slot="python-fastapi" />
   <Step4PythonFlask slot="python-flask" />
+  <ReactRouterStep4 slot="react-router" />
   <Step4Remix slot="remix" />
   <Step4SvelteKit slot="sveltekit" />
 </SlotByFramework>

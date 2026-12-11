@@ -1,0 +1,13 @@
+import Step from "./Step3.ts?raw";
+import { Code } from "@astrojs/starlight/components";
+
+Scan a free-text tool argument with `localDetectSensitiveInfo` in the
+`guardHooks()` gate on `beforeToolCall`. Don't pass an opaque ID such as an
+order number – those values don't contain personal information.
+
+The Rampart backend needs a filesystem and native add-ons, which Cloudflare
+Workers don't provide. On Workers, the rule uses the built-in detector, which
+detects email addresses, phone numbers, IP addresses, and card numbers. `Env`
+comes from `npx wrangler types`:
+
+<Code code={Step} lang="ts" title="agent.ts" />

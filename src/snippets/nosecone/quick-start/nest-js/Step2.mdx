@@ -1,0 +1,31 @@
+import { Code } from "@astrojs/starlight/components";
+import SelectableContent from "@/components/SelectableContent";
+import { removeTSCCommentDirectives } from "@/lib/utils";
+
+import Step2TS from "./Step2.ts?raw";
+import Step2JS from "./Step2.js?raw";
+
+Nosecone creates headers that you can set on every response with
+[global middleware](https://docs.nestjs.com/middleware#global-middleware) in
+your NestJS application. This example uses the default Express platform.
+
+Update the `bootstrap` function in your `main` file:
+
+<SelectableContent client:load syncKey="language">
+  <div slot="TS" slotIdx="1">
+    <Code
+      code={removeTSCCommentDirectives(Step2TS)}
+      lang="ts"
+      title="src/main.ts"
+      ins={[2, 3, { range: "9-13" }]}
+    />
+  </div>
+  <div slot="JS" slotIdx="2">
+    <Code
+      code={Step2JS}
+      lang="js"
+      title="src/main.js"
+      ins={[2, { range: "8-12" }]}
+    />
+  </div>
+</SelectableContent>

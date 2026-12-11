@@ -12,11 +12,6 @@ declare module "npm:pino-pretty" {
   export { default } from "pino-pretty";
 }
 
-declare module "npm:@arcjet/deno" {
-  export * from "@arcjet/deno";
-  export { default } from "@arcjet/deno";
-}
-
 declare module "npm:nosecone" {
   export * from "nosecone";
   export { default } from "nosecone";

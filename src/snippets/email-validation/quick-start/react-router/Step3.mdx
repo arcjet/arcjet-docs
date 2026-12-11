@@ -1,0 +1,26 @@
+import { Code } from "@astrojs/starlight/components";
+import SelectableContent from "@/components/SelectableContent";
+import { removeTSCCommentDirectives as removeComments } from "@/lib/utils";
+import Step3TS from "./Step3.tsx?raw";
+import Step3JS from "./Step3.jsx?raw";
+
+React Router handles form submissions in a route
+_[action](https://reactrouter.com/start/framework/actions)_. That's where
+Arcjet checks the email address.
+
+<SelectableContent client:load syncKey="language">
+  <Fragment slot="TS" slotIdx="1">
+
+    Replace the contents of `app/routes/home.tsx` with the following code:
+
+    <Code code={removeComments(Step3TS)} lang="ts" title="app/routes/home.tsx" />
+
+  </Fragment>
+  <Fragment slot="JS" slotIdx="2">
+
+    Replace the contents of `app/routes/home.jsx` with the following code:
+
+    <Code code={Step3JS} lang="js" title="app/routes/home.jsx" />
+
+  </Fragment>
+</SelectableContent>

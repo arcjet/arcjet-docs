@@ -1,0 +1,27 @@
+import { Code } from "@astrojs/starlight/components";
+import SelectableContent from "@/components/SelectableContent";
+import { removeTSCCommentDirectives as removeComments } from "@/lib/utils";
+import Step3TS from "./Step3.tsx?raw";
+import Step3JS from "./Step3.jsx?raw";
+
+React Router runs the route's [action][react-router-action] for `POST`
+requests. Add Arcjet there.
+
+<SelectableContent client:load syncKey="language">
+  <div slot="TS" slotIdx="1">
+
+    Replace the index route at `app/routes/home.tsx` with the following code:
+
+    <Code code={removeComments(Step3TS)} lang="ts" title="app/routes/home.tsx" />
+
+  </div>
+  <div slot="JS" slotIdx="2">
+
+    Replace the index route at `app/routes/home.jsx` with the following code:
+
+    <Code code={Step3JS} lang="js" title="app/routes/home.jsx" />
+
+  </div>
+</SelectableContent>
+
+[react-router-action]: https://reactrouter.com/start/framework/actions

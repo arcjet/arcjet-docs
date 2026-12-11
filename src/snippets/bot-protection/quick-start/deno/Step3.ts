@@ -1,7 +1,8 @@
 import "jsr:@std/dotenv/load";
 
-import arcjet, { detectBot } from "@arcjet/deno";
+import arcjet, { detectBot } from "@arcjet/node";
 import { isSpoofedBot } from "@arcjet/inspect";
+import http from "node:http";
 
 const aj = arcjet({
   key: Deno.env.get("ARCJET_KEY")!, // Get your Arcjet key from https://console.arcjet.com
@@ -20,32 +21,34 @@ const aj = arcjet({
   ],
 });
 
-Deno.serve(
-  { port: 3000 },
-  aj.handler(async (req) => {
-    const decision = await aj.protect(req);
+const server = http.createServer(async function (
+  req: http.IncomingMessage,
+  res: http.ServerResponse,
+) {
+  const decision = await aj.protect(req);
 
+  if (decision.isDenied()) {
     // Bots not in the allow list will be blocked
-    if (decision.isDenied()) {
-      return new Response("Forbidden", { status: 403 });
-    }
-
+    res.writeHead(403, { "Content-Type": "text/plain" });
+    res.end("Forbidden");
+  } else if (decision.ip.isHosting()) {
     // Requests from hosting IPs are likely from bots, so they can usually be
     // blocked. However, consider your use case - if this is an API endpoint
     // then hosting IPs might be legitimate.
     // https://docs.arcjet.com/blueprints/vpn-proxy-detection
-    if (decision.ip.isHosting()) {
-      return new Response("Forbidden", { status: 403 });
-    }
-
+    res.writeHead(403, { "Content-Type": "text/plain" });
+    res.end("Forbidden");
+  } else if (decision.results.some(isSpoofedBot)) {
     // Paid Arcjet accounts include additional verification checks using IP data.
     // Verification isn't always possible, so we recommend checking the results
     // separately.
     // https://docs.arcjet.com/bot-protection/reference#bot-verification
-    if (decision.results.some(isSpoofedBot)) {
-      return new Response("Forbidden", { status: 403 });
-    }
+    res.writeHead(403, { "Content-Type": "text/plain" });
+    res.end("Forbidden");
+  } else {
+    res.writeHead(200, { "Content-Type": "text/plain" });
+    res.end("Hello world");
+  }
+});
 
-    return new Response("Hello world");
-  }),
-);
+server.listen(3000);

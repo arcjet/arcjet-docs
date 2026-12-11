@@ -1,7 +1,8 @@
 import "jsr:@std/dotenv/load";
 
-import arcjet, { detectBot, shield, tokenBucket } from "npm:@arcjet/deno";
+import arcjet, { detectBot, shield, tokenBucket } from "@arcjet/node";
 import { isSpoofedBot } from "@arcjet/inspect";
+import http from "node:http";
 
 const aj = arcjet({
   key: Deno.env.get("ARCJET_KEY")!, // Get your actor key from https://console.arcjet.com
@@ -33,38 +34,42 @@ const aj = arcjet({
   ],
 });
 
-Deno.serve(
-  { port: 3000 },
-  aj.handler(async (req) => {
-    const decision = await aj.protect(req, { requested: 5 }); // Deduct 5 tokens from the bucket
-    console.log("Arcjet decision", decision.conclusion);
+const server = http.createServer(async function (
+  req: http.IncomingMessage,
+  res: http.ServerResponse,
+) {
+  const decision = await aj.protect(req, { requested: 5 }); // Deduct 5 tokens from the bucket
+  console.log("Arcjet decision", decision.conclusion);
 
-    if (decision.isDenied()) {
-      if (decision.reason.isRateLimit()) {
-        return new Response("Too many requests", { status: 429 });
-      } else if (decision.reason.isBot()) {
-        return new Response("No bots allowed", { status: 403 });
-      } else {
-        return new Response("Forbidden", { status: 403 });
-      }
+  if (decision.isDenied()) {
+    if (decision.reason.isRateLimit()) {
+      res.writeHead(429, { "Content-Type": "text/plain" });
+      res.end("Too many requests");
+    } else if (decision.reason.isBot()) {
+      res.writeHead(403, { "Content-Type": "text/plain" });
+      res.end("No bots allowed");
+    } else {
+      res.writeHead(403, { "Content-Type": "text/plain" });
+      res.end("Forbidden");
     }
-
+  } else if (decision.ip.isHosting()) {
     // Requests from hosting IPs are likely from bots, so they can usually be
     // blocked. However, consider your use case - if this is an API endpoint
     // then hosting IPs might be legitimate.
     // https://docs.arcjet.com/blueprints/vpn-proxy-detection
-    if (decision.ip.isHosting()) {
-      return new Response("Forbidden", { status: 403 });
-    }
-
+    res.writeHead(403, { "Content-Type": "text/plain" });
+    res.end("Forbidden");
+  } else if (decision.results.some(isSpoofedBot)) {
     // Paid Arcjet accounts include additional verification checks using IP data.
     // Verification isn't always possible, so we recommend checking the decision
     // separately.
     // https://docs.arcjet.com/bot-protection/reference#bot-verification
-    if (decision.results.some(isSpoofedBot)) {
-      return new Response("Forbidden", { status: 403 });
-    }
+    res.writeHead(403, { "Content-Type": "text/plain" });
+    res.end("Forbidden");
+  } else {
+    res.writeHead(200, { "Content-Type": "text/plain" });
+    res.end("Hello world");
+  }
+});
 
-    return new Response("Hello world");
-  }),
-);
+server.listen(3000);

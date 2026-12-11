@@ -1,0 +1,24 @@
+Astro prerenders pages by default. To render your home page on demand, add
+`export const prerender = false` to the frontmatter of `src/pages/index.astro`.
+Then inspect the headers with the `curl` command:
+
+```sh
+curl -I -X GET localhost:4321
+```
+
+The response includes these headers:
+
+- `content-security-policy`, with the Nosecone default directives and the
+  hashes that Astro adds to `script-src` and `style-src`
+- `cross-origin-embedder-policy: require-corp`
+- `cross-origin-opener-policy: same-origin`
+- `cross-origin-resource-policy: same-origin`
+- `origin-agent-cluster: ?1`
+- `referrer-policy: no-referrer`
+- `strict-transport-security: max-age=31536000; includeSubDomains`
+- `x-content-type-options: nosniff`
+- `x-dns-prefetch-control: off`
+- `x-download-options: noopen`
+- `x-frame-options: SAMEORIGIN`
+- `x-permitted-cross-domain-policies: none`
+- `x-xss-protection: 0`
