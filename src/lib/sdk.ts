@@ -1239,14 +1239,9 @@ export const RETIRED_SDK_DOC_ROUTES = {
     "/sdk/react-router",
   ],
   "/content-moderation/quick-start/": [
-    "/sdk/astro",
     "/sdk/bun/plus/hono",
-    "/sdk/deno",
-    "/sdk/fastify",
     "/sdk/node/plus/express",
     "/sdk/node/plus/hono",
-    "/sdk/nuxt",
-    "/sdk/react-router",
   ],
   "/email-validation/quick-start/": [
     "/sdk/bun/plus/hono",
@@ -1330,14 +1325,9 @@ export const RETIRED_SDK_DOC_ROUTES = {
     "/sdk/react-router",
   ],
   "/sensitive-info/quick-start/": [
-    "/sdk/astro",
     "/sdk/bun/plus/hono",
-    "/sdk/deno",
-    "/sdk/fastify",
     "/sdk/node/plus/express",
     "/sdk/node/plus/hono",
-    "/sdk/nuxt",
-    "/sdk/react-router",
   ],
   "/sensitive-info/reference/": [
     "/sdk/astro",

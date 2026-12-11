@@ -1,0 +1,31 @@
+import Step from "./Example.ts?raw";
+import { Code } from "@astrojs/starlight/components";
+import { Link } from "@/components/link";
+
+This example screens inbound text with content moderation before the Think
+turn starts. Think has no inbound hook, so call `guard()` directly.
+
+We assume you already have a Cloudflare Think project set up. For helper
+options and denial behavior, see the <Link.Page href="/guards/cloudflare-think">Cloudflare Think agent guard</Link.Page>.
+
+Install the dependencies:
+
+```shell
+npm install @arcjet/guard @cloudflare/think
+```
+
+Add your Arcjet key from the [Arcjet Console](https://console.arcjet.com) to a
+`.env.local` file in your project root:
+
+```ini title=".env.local"
+ARCJET_KEY=ajkey_yourkey
+```
+
+Create the example. `Env` comes from `npx wrangler types`:
+
+<Code code={Step} lang="ts" title="agent.ts" />
+
+Then start the agent with `npx wrangler dev` and call `ask()` with a test
+prompt.
+
+Requests appear in your [Arcjet Console](https://console.arcjet.com) in real time.
