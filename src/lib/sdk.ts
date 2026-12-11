@@ -1330,14 +1330,9 @@ export const RETIRED_SDK_DOC_ROUTES = {
     "/sdk/sveltekit",
   ],
   "/rate-limiting/quick-start/": [
-    "/sdk/astro",
     "/sdk/bun/plus/hono",
-    "/sdk/deno",
-    "/sdk/fastify",
     "/sdk/node/plus/express",
     "/sdk/node/plus/hono",
-    "/sdk/nuxt",
-    "/sdk/react-router",
   ],
   "/rate-limiting/reference/": [
     "/sdk/astro",
@@ -1370,14 +1365,9 @@ export const RETIRED_SDK_DOC_ROUTES = {
     "/sdk/react-router",
   ],
   "/shield/quick-start/": [
-    "/sdk/astro",
     "/sdk/bun/plus/hono",
-    "/sdk/deno",
-    "/sdk/fastify",
     "/sdk/node/plus/express",
     "/sdk/node/plus/hono",
-    "/sdk/nuxt",
-    "/sdk/react-router",
   ],
   "/shield/reference/": [
     "/sdk/astro",

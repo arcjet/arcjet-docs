@@ -1,0 +1,27 @@
+import { Code } from "@astrojs/starlight/components";
+import SelectableContent from "@/components/SelectableContent";
+import { removeTSCCommentDirectives as removeComments } from "@/lib/utils";
+import Step3Tsx from "./Step3.tsx?raw";
+import Step3Jsx from "./Step3.jsx?raw";
+
+React Router uses _[loaders][react-router-loader]_ to handle `GET` requests to
+routes. Add Arcjet to the loader.
+
+<SelectableContent client:load syncKey="language">
+  <Fragment slotIdx="1" slot="JS">
+
+    Create a file such as `home.jsx` in the `routes/` folder with the following code:
+
+    <Code code={Step3Jsx} lang="js" title="routes/home.jsx" />
+
+  </Fragment>
+  <Fragment slotIdx="2" slot="TS">
+
+    Create a file such as `home.tsx` in the `routes/` folder with the following code:
+
+    <Code code={removeComments(Step3Tsx)} lang="ts" title="routes/home.tsx" />
+
+  </Fragment>
+</SelectableContent>
+
+[react-router-loader]: https://reactrouter.com/start/framework/data-loading#server-data-loading

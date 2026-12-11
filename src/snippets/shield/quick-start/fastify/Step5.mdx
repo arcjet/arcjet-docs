@@ -1,0 +1,16 @@
+import { Aside } from "@astrojs/starlight/components";
+
+<Aside type="caution" title="This blocks your client">
+  Running this simulation triggers Arcjet Shield and blocks your client for 15
+  minutes. You can't configure this threshold or manage blocked clients.
+</Aside>
+
+```sh
+curl -v -H "x-arcjet-suspicious: true" http://localhost:3000
+```
+
+The sixth request returns a `403 Forbidden` response:
+
+```json
+{ "error": "Forbidden" }
+```

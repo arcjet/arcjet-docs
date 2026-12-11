@@ -2,25 +2,35 @@
 title: "Shield WAF"
 titleByFramework:
   default: "Shield WAF"
+  astro: "Shield WAF for Astro"
   bun: "Shield WAF for Bun"
+  deno: "Shield WAF for Deno"
+  fastify: "Shield WAF for Fastify"
   go: "Shield WAF for Go"
   nest-js: "Shield WAF for NestJS"
   next-js: "Shield WAF for Next.js"
   node-js: "Shield WAF for Node.js"
+  nuxt: "Shield WAF for Nuxt"
   python-fastapi: "Shield WAF for Python + FastAPI"
   python-flask: "Shield WAF for Python + Flask"
+  react-router: "Shield WAF for React Router"
   remix: "Shield WAF for Remix"
   sveltekit: "Shield WAF for SvelteKit"
-description: "Quick start guide for adding protection to your Next.js, Node.js, Bun, Python, Remix, or SvelteKit app with Arcjet Shield WAF."
+description: "Quick start guide for adding protection to your Astro, Bun, Deno, Fastify, Go, NestJS, Next.js, Node.js, Nuxt, Python, React Router, Remix, or SvelteKit app with Arcjet Shield WAF."
 sdkDescription: "Quick start guide for protecting your {sdk} app with Arcjet Shield WAF."
 frameworks:
+  - astro
   - bun
+  - deno
+  - fastify
   - go
   - nest-js
   - next-js
   - node-js
+  - nuxt
   - python-fastapi
   - python-flask
+  - react-router
   - remix
   - sveltekit
 ajToc:
@@ -35,10 +45,10 @@ ajToc:
         anchor: "3-protect-a-route"
       - text: 4. Start server
         anchor: "4-start-server"
-        framework: ["bun", "go", "node-js", "python-fastapi", "python-flask"]
+        framework: ["bun", "deno", "fastify", "go", "node-js", "python-fastapi", "python-flask"]
       - text: 4. Start app
         anchor: "4-start-app"
-        framework: ["nest-js", "next-js", "remix", "sveltekit"]
+        framework: ["astro", "nest-js", "next-js", "nuxt", "react-router", "remix", "sveltekit"]
       - text: 5. Simulate a suspicious request
         anchor: "5-simulate-a-suspicious-request"
   - text: "FAQs"
@@ -102,6 +112,30 @@ import GoStep2 from "@/snippets/shield/quick-start/go/Step2.mdx";
 import GoStep3 from "@/snippets/shield/quick-start/go/Step3.mdx";
 import GoStep4 from "@/snippets/shield/quick-start/go/Step4.mdx";
 import GoStep5 from "@/snippets/shield/quick-start/go/Step5.mdx";
+import AstroStep1 from "@/snippets/shared/astro/Install.mdx";
+import AstroStep2 from "@/snippets/get-started/astro/Step2.mdx";
+import AstroStep3 from "@/snippets/shield/quick-start/astro/Step3.mdx";
+import AstroStep4 from "@/snippets/shield/quick-start/astro/Step4.mdx";
+import AstroStep5 from "@/snippets/shield/quick-start/astro/Step5.mdx";
+import DenoStep1 from "@/snippets/shield/quick-start/deno/Step1.mdx";
+import DenoStep2 from "@/snippets/shield/quick-start/deno/Step2.mdx";
+import DenoStep3 from "@/snippets/shield/quick-start/deno/Step3.mdx";
+import DenoStep4 from "@/snippets/shield/quick-start/deno/Step4.mdx";
+import DenoStep5 from "@/snippets/shield/quick-start/deno/Step5.mdx";
+import FastifyStep1 from "@/snippets/shield/quick-start/fastify/Step1.mdx";
+import FastifyStep3 from "@/snippets/shield/quick-start/fastify/Step3.mdx";
+import FastifyStep4 from "@/snippets/shield/quick-start/fastify/Step4.mdx";
+import FastifyStep5 from "@/snippets/shield/quick-start/fastify/Step5.mdx";
+import NuxtStep1 from "@/snippets/shared/nuxt/Install.mdx";
+import NuxtStep2 from "@/snippets/shared/nuxt/Key.mdx";
+import NuxtStep3 from "@/snippets/shield/quick-start/nuxt/Step3.mdx";
+import NuxtStep4 from "@/snippets/shield/quick-start/nuxt/Step4.mdx";
+import NuxtStep5 from "@/snippets/shield/quick-start/nuxt/Step5.mdx";
+import ReactRouterStep1 from "@/snippets/shield/quick-start/react-router/Step1.mdx";
+import ReactRouterStep2 from "@/snippets/shield/quick-start/react-router/Step2.mdx";
+import ReactRouterStep3 from "@/snippets/shield/quick-start/react-router/Step3.mdx";
+import ReactRouterStep4 from "@/snippets/shield/quick-start/react-router/Step4.mdx";
+import ReactRouterStep5 from "@/snippets/shield/quick-start/react-router/Step5.mdx";
 
 Arcjet Shield WAF protects your application against common attacks, including
 the [OWASP Top 10](https://owasp.org/www-project-top-ten/).
@@ -125,13 +159,18 @@ application from common attacks.
 In your project root, install the SDK:
 
 <SlotByFramework>
+  <AstroStep1 slot="astro" />
   <Step1Bun slot="bun" />
+  <DenoStep1 slot="deno" />
+  <FastifyStep1 slot="fastify" />
   <GoStep1 slot="go" />
   <Step1NestJs slot="nest-js" />
   <Step1NextJs slot="next-js" />
   <Step1NodeJs slot="node-js" />
+  <NuxtStep1 slot="nuxt" />
   <Step1PythonFastapi slot="python-fastapi" />
   <Step1PythonFlask slot="python-flask" />
+  <ReactRouterStep1 slot="react-router" />
   <Step1Remix slot="remix" />
   <Step1SvelteKit slot="sveltekit" />
 </SlotByFramework>
@@ -140,16 +179,21 @@ In your project root, install the SDK:
 
 <GetKey />
 
-Add the actor key to a `.env.local` file in your project root.
+Add the actor key to an environment file in your project root.
 
 <SlotByFramework>
+  <AstroStep2 slot="astro" />
   <Step2SetEnv slot="bun" />
+  <DenoStep2 slot="deno" />
+  <Step2SetEnv slot="fastify" />
   <GoStep2 slot="go" />
   <Step2SetEnv slot="nest-js" />
   <Step2 slot="next-js" />
   <Step2SetEnv slot="node-js" />
+  <NuxtStep2 slot="nuxt" />
   <Step2PythonFastapi slot="python-fastapi" />
   <Step2PythonFlask slot="python-flask" />
+  <ReactRouterStep2 slot="react-router" />
   <Step2 slot="remix" />
   <Step2 slot="sveltekit" />
 </SlotByFramework>
@@ -157,25 +201,35 @@ Add the actor key to a `.env.local` file in your project root.
 ### 3. Protect a route
 
 <SlotByFramework>
+  <AstroStep3 slot="astro" />
   <Step3Bun slot="bun" />
+  <DenoStep3 slot="deno" />
+  <FastifyStep3 slot="fastify" />
   <GoStep3 slot="go" />
   <Step3NestJs slot="nest-js" />
   <Step3NextJs slot="next-js" />
   <Step3NodeJs slot="node-js" />
+  <NuxtStep3 slot="nuxt" />
   <Step3PythonFastapi slot="python-fastapi" />
   <Step3PythonFlask slot="python-flask" />
+  <ReactRouterStep3 slot="react-router" />
   <Step3Remix slot="remix" />
   <Step3SvelteKit slot="sveltekit" />
 </SlotByFramework>
 
 <SlotByFramework>
+  <AstroStep4 slot="astro" />
   <Step4Bun slot="bun" />
+  <DenoStep4 slot="deno" />
+  <FastifyStep4 slot="fastify" />
   <GoStep4 slot="go" />
   <Step4NestJs slot="nest-js" />
   <Step4 slot="next-js" />
   <Step4NodeJs slot="node-js" />
+  <NuxtStep4 slot="nuxt" />
   <Step4PythonFastapi slot="python-fastapi" />
   <Step4PythonFlask slot="python-flask" />
+  <ReactRouterStep4 slot="react-router" />
   <Step4Remix slot="remix" />
   <Step4SvelteKit slot="sveltekit" />
 </SlotByFramework>
@@ -188,13 +242,18 @@ requests and denies the sixth. This simulates the threshold being reached and
 is a constant, so you can use it as part of your tests.
 
 <SlotByFramework>
+  <AstroStep5 slot="astro" />
   <Step5Bun slot="bun" />
+  <DenoStep5 slot="deno" />
+  <FastifyStep5 slot="fastify" />
   <GoStep5 slot="go" />
   <Step5NestJs slot="nest-js" />
   <Step5 slot="next-js" />
   <Step5NodeJs slot="node-js" />
+  <NuxtStep5 slot="nuxt" />
   <Step5PythonFastapi slot="python-fastapi" />
   <Step5PythonFlask slot="python-flask" />
+  <ReactRouterStep5 slot="react-router" />
   <Step5Remix slot="remix" />
   <Step5SvelteKit slot="sveltekit" />
 </SlotByFramework>

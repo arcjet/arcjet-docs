@@ -2,10 +2,14 @@
 title: "Rate limiting"
 titleByFramework:
   default: "Rate limiting"
+  astro: "Rate limiting for Astro"
   bun: "Rate limiting for Bun"
   claude-agent-sdk: "Rate limiting for Claude Agent SDK"
   claude-managed-agents: "Rate limiting for Claude Managed Agents"
+  cloudflare-think: "Rate limiting for Cloudflare Think"
   crewai: "Rate limiting for CrewAI"
+  deno: "Rate limiting for Deno"
+  fastify: "Rate limiting for Fastify"
   genkit: "Rate limiting for Genkit"
   go: "Rate limiting for Go"
   google-adk: "Rate limiting for Google ADK"
@@ -16,22 +20,28 @@ titleByFramework:
   nest-js: "Rate limiting for NestJS"
   next-js: "Rate limiting for Next.js"
   node-js: "Rate limiting for Node.js"
+  nuxt: "Rate limiting for Nuxt"
   openai-agents: "Rate limiting for OpenAI Agents"
   python-fastapi: "Rate limiting for Python + FastAPI"
   python-flask: "Rate limiting for Python + Flask"
+  react-router: "Rate limiting for React Router"
   remix: "Rate limiting for Remix"
   strands-agents: "Rate limiting for Strands Agents"
   sveltekit: "Rate limiting for SvelteKit"
   tanstack-ai: "Rate limiting for TanStack AI"
   vercel-ai: "Rate limiting for Vercel AI SDK"
   vercel-eve: "Rate limiting for Vercel Eve"
-description: "Quick start guide for adding Arcjet rate limiting to your Next.js, NestJS, Node.js, Bun, Python, Remix, or SvelteKit app."
+description: "Quick start guide for adding Arcjet rate limiting to your Astro, Bun, Deno, Fastify, NestJS, Next.js, Node.js, Nuxt, Python, React Router, Remix, or SvelteKit app."
 sdkDescription: "Quick start guide for adding Arcjet rate limiting to your {sdk} app."
 frameworks:
+  - astro
   - bun
   - claude-agent-sdk
   - claude-managed-agents
+  - cloudflare-think
   - crewai
+  - deno
+  - fastify
   - genkit
   - go
   - google-adk
@@ -42,9 +52,11 @@ frameworks:
   - nest-js
   - next-js
   - node-js
+  - nuxt
   - openai-agents
   - python-fastapi
   - python-flask
+  - react-router
   - remix
   - strands-agents
   - sveltekit
@@ -66,10 +78,10 @@ ajToc:
         anchor: "3-add-a-rate-limit-to-a-route"
       - text: 4. Start server
         anchor: "4-start-server"
-        framework: ["bun", "go", "node-js", "python-fastapi", "python-flask"]
+        framework: ["bun", "deno", "fastify", "go", "node-js", "python-fastapi", "python-flask"]
       - text: 4. Start app
         anchor: "4-start-app"
-        framework: ["claude-agent-sdk", "genkit", "langchain", "langgraph", "mastra", "microsoft-agent-framework", "nest-js", "next-js", "openai-agents", "remix", "sveltekit", "vercel-ai", "vercel-eve"]
+        framework: ["astro", "claude-agent-sdk", "cloudflare-think", "genkit", "langchain", "langgraph", "mastra", "microsoft-agent-framework", "nest-js", "next-js", "nuxt", "openai-agents", "react-router", "remix", "sveltekit", "vercel-ai", "vercel-eve"]
   - text: "FAQs"
     anchor: "faqs"
   - text: "What next?"
@@ -199,6 +211,36 @@ import MicrosoftAgentFrameworkStep2 from "@/snippets/rate-limiting/quick-start/m
 import MicrosoftAgentFrameworkStep3 from "@/snippets/rate-limiting/quick-start/microsoft-agent-framework/Step3.mdx";
 import MicrosoftAgentFrameworkStep4 from "@/snippets/rate-limiting/quick-start/microsoft-agent-framework/Step4.mdx";
 
+import AstroStep1 from "@/snippets/shared/astro/Install.mdx";
+import AstroStep2 from "@/snippets/get-started/astro/Step2.mdx";
+import AstroStep3 from "@/snippets/rate-limiting/quick-start/astro/Step3.mdx";
+import AstroStep4 from "@/snippets/rate-limiting/quick-start/astro/Step4.mdx";
+
+import CloudflareThinkStep1 from "@/snippets/rate-limiting/quick-start/cloudflare-think/Step1.mdx";
+import CloudflareThinkStep2 from "@/snippets/rate-limiting/quick-start/cloudflare-think/Step2.mdx";
+import CloudflareThinkStep3 from "@/snippets/rate-limiting/quick-start/cloudflare-think/Step3.mdx";
+import CloudflareThinkStep4 from "@/snippets/rate-limiting/quick-start/cloudflare-think/Step4.mdx";
+
+import DenoStep1 from "@/snippets/rate-limiting/quick-start/deno/Step1.mdx";
+import DenoStep2 from "@/snippets/rate-limiting/quick-start/deno/Step2.mdx";
+import DenoStep3 from "@/snippets/rate-limiting/quick-start/deno/Step3.mdx";
+import DenoStep4 from "@/snippets/rate-limiting/quick-start/deno/Step4.mdx";
+
+import FastifyStep1 from "@/snippets/rate-limiting/quick-start/fastify/Step1.mdx";
+import FastifyStep2 from "@/snippets/rate-limiting/quick-start/fastify/Step2.mdx";
+import FastifyStep3 from "@/snippets/rate-limiting/quick-start/fastify/Step3.mdx";
+import FastifyStep4 from "@/snippets/rate-limiting/quick-start/fastify/Step4.mdx";
+
+import NuxtStep1 from "@/snippets/shared/nuxt/Install.mdx";
+import NuxtStep2 from "@/snippets/shared/nuxt/Key.mdx";
+import NuxtStep3 from "@/snippets/rate-limiting/quick-start/nuxt/Step3.mdx";
+import NuxtStep4 from "@/snippets/rate-limiting/quick-start/nuxt/Step4.mdx";
+
+import ReactRouterStep1 from "@/snippets/rate-limiting/quick-start/react-router/Step1.mdx";
+import ReactRouterStep2 from "@/snippets/rate-limiting/quick-start/react-router/Step2.mdx";
+import ReactRouterStep3 from "@/snippets/rate-limiting/quick-start/react-router/Step3.mdx";
+import ReactRouterStep4 from "@/snippets/rate-limiting/quick-start/react-router/Step4.mdx";
+
 Arcjet rate limiting lets you define rules which limit the number of
 requests a client can make over a period of time.
 
@@ -225,10 +267,14 @@ client:load /> app.
 In your project root, install the SDK:
 
 <SlotByFramework>
+  <AstroStep1 slot="astro" />
   <BunStep1 slot="bun" />
   <ClaudeAgentSdkStep1 slot="claude-agent-sdk" />
   <ClaudeManagedAgentsStep1 slot="claude-managed-agents" />
+  <CloudflareThinkStep1 slot="cloudflare-think" />
   <CrewaiStep1 slot="crewai" />
+  <DenoStep1 slot="deno" />
+  <FastifyStep1 slot="fastify" />
   <GenkitStep1 slot="genkit" />
   <GoStep1 slot="go" />
   <GoogleAdkStep1 slot="google-adk" />
@@ -239,9 +285,11 @@ In your project root, install the SDK:
   <NestJsStep1 slot="nest-js" />
   <NextJsStep1 slot="next-js" />
   <NodeJsStep1 slot="node-js" />
+  <NuxtStep1 slot="nuxt" />
   <OpenaiAgentsStep1 slot="openai-agents" />
   <PythonFastapiStep1 slot="python-fastapi" />
   <PythonFlaskStep1 slot="python-flask" />
+  <ReactRouterStep1 slot="react-router" />
   <RemixStep1 slot="remix" />
   <StrandsAgentsStep1 slot="strands-agents" />
   <SvelteKitStep1 slot="sveltekit" />
@@ -255,10 +303,14 @@ In your project root, install the SDK:
 <GetKey />
 
 <SlotByFramework>
+  <AstroStep2 slot="astro" />
   <BunStep2 slot="bun" />
   <ClaudeAgentSdkStep2 slot="claude-agent-sdk" />
   <ClaudeManagedAgentsStep2 slot="claude-managed-agents" />
+  <CloudflareThinkStep2 slot="cloudflare-think" />
   <CrewaiStep2 slot="crewai" />
+  <DenoStep2 slot="deno" />
+  <FastifyStep2 slot="fastify" />
   <GenkitStep2 slot="genkit" />
   <GoStep2 slot="go" />
   <GoogleAdkStep2 slot="google-adk" />
@@ -269,9 +321,11 @@ In your project root, install the SDK:
   <NestJsStep2 slot="nest-js" />
   <NextJsStep2 slot="next-js" />
   <NodeJsStep2 slot="node-js" />
+  <NuxtStep2 slot="nuxt" />
   <OpenaiAgentsStep2 slot="openai-agents" />
   <PythonFastapiStep2 slot="python-fastapi" />
   <PythonFlaskStep2 slot="python-flask" />
+  <ReactRouterStep2 slot="react-router" />
   <RemixStep2 slot="remix" />
   <StrandsAgentsStep2 slot="strands-agents" />
   <SvelteKitStep2 slot="sveltekit" />
@@ -288,10 +342,14 @@ bucket is configured with a maximum capacity of 10 tokens and refills by 5
 tokens every 10 seconds. Each request consumes 5 tokens.
 
 <SlotByFramework>
+  <AstroStep3 slot="astro" />
   <BunStep3 slot="bun" />
   <ClaudeAgentSdkStep3 slot="claude-agent-sdk" />
   <ClaudeManagedAgentsStep3 slot="claude-managed-agents" />
+  <CloudflareThinkStep3 slot="cloudflare-think" />
   <CrewaiStep3 slot="crewai" />
+  <DenoStep3 slot="deno" />
+  <FastifyStep3 slot="fastify" />
   <GenkitStep3 slot="genkit" />
   <GoStep3 slot="go" />
   <GoogleAdkStep3 slot="google-adk" />
@@ -302,9 +360,11 @@ tokens every 10 seconds. Each request consumes 5 tokens.
   <NestJsStep3 slot="nest-js" />
   <NextJsStep3 slot="next-js" />
   <NodeJsStep3 slot="node-js" />
+  <NuxtStep3 slot="nuxt" />
   <OpenaiAgentsStep3 slot="openai-agents" />
   <PythonFastapiStep3 slot="python-fastapi" />
   <PythonFlaskStep3 slot="python-flask" />
+  <ReactRouterStep3 slot="react-router" />
   <RemixStep3 slot="remix" />
   <StrandsAgentsStep3 slot="strands-agents" />
   <SvelteKitStep3 slot="sveltekit" />
@@ -314,10 +374,14 @@ tokens every 10 seconds. Each request consumes 5 tokens.
 </SlotByFramework>
 
 <SlotByFramework>
+  <AstroStep4 slot="astro" />
   <BunStep4 slot="bun" />
   <ClaudeAgentSdkStep4 slot="claude-agent-sdk" />
   <ClaudeManagedAgentsStep4 slot="claude-managed-agents" />
+  <CloudflareThinkStep4 slot="cloudflare-think" />
   <CrewaiStep4 slot="crewai" />
+  <DenoStep4 slot="deno" />
+  <FastifyStep4 slot="fastify" />
   <GenkitStep4 slot="genkit" />
   <GoStep4 slot="go" />
   <GoogleAdkStep4 slot="google-adk" />
@@ -328,9 +392,11 @@ tokens every 10 seconds. Each request consumes 5 tokens.
   <NestJsStep4 slot="nest-js" />
   <NextJsStep4 slot="next-js" />
   <NodeJsStep4 slot="node-js" />
+  <NuxtStep4 slot="nuxt" />
   <OpenaiAgentsStep4 slot="openai-agents" />
   <PythonFastapiStep4 slot="python-fastapi" />
   <PythonFlaskStep4 slot="python-flask" />
+  <ReactRouterStep4 slot="react-router" />
   <RemixStep4 slot="remix" />
   <StrandsAgentsStep4 slot="strands-agents" />
   <SvelteKitStep4 slot="sveltekit" />

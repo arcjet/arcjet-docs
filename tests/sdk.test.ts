@@ -72,8 +72,8 @@ test.describe("retiredSdkDocAstroRedirects", () => {
   });
 
   test("sends unsupported SDKs to the unscoped page", () => {
-    expect(redirects["/sdk/nuxt/rate-limiting/quick-start"]).toBe(
-      "/rate-limiting/quick-start/",
+    expect(redirects["/sdk/nuxt/ai-protection/budget-control"]).toBe(
+      "/ai-protection/budget-control/",
     );
   });
 
