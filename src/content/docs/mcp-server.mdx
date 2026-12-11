@@ -200,6 +200,14 @@ lists the permissions it requires. Feature flags can affect which tools appear.
 - **`put-guard-policy`** – Creates or replaces a policy.
 - **`delete-guard-policy`** – Deletes a policy, immediately stopping it from being evaluated.
 - **`retry-guard-policy`** – Retries a failed publication.
+
+If the policy compiler doesn't answer in time, `validate-guard-policy`,
+`evaluate-guard-policy`, `put-guard-policy`, and `retry-guard-policy` return an
+error within about 17 seconds. The error says that nothing was saved and when
+to retry, and gives a request ID to send to Arcjet support if retries keep
+failing. `structuredContent` carries `retryAfterSeconds` and `requestId`, and
+the HTTP response carries a `Retry-After` header. The REST API answers the same
+case with `503 Service Unavailable` and `Retry-After: 5`.
 - **`get-governance-evidence`** – Returns a team's AI governance evidence against a framework, such as the NIST AI RMF: which requirements Arcjet has evidence for, each signal's value, and how live actors are enforced. It's evidence, not a statement of compliance.
 - **`list-governed-systems`** – Lists a team's actors and Discovery providers with each one's owner, purpose, review state, provider decision, and enforcement. Filters find gaps, such as no owner, a review due, or a prohibited provider still in use.
 
@@ -252,7 +260,10 @@ To investigate a provider, use `list-discovery-provider-usage` to find its ID.
 Pass it to `list-discovery-people`, then use a returned person ID with
 `list-discovery-person-devices`. Use `list-discovery-accounts` or
 `list-discovery-usage` to inspect the underlying attribution. Keep the same
-filters when using a cursor from `pageInfo`. Including inactive people in
+filters when using a cursor from `pageInfo`. A cursor is valid for an hour. If
+a later page fails with a `409` because the rows changed while paging, or with
+`discovery cursor expired`, request the first page again without a cursor.
+Including inactive people in
 `list-discovery-people` requires team-admin access.
 
 ### Console analytics
