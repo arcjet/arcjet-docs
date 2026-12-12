@@ -111,8 +111,7 @@ prompt-injection and other inbound rules in the application before
 
 Use `client.guard({ label, rules, ...langgraphAgentContext(...) })` to
 screen the prompt before you invoke the graph. A required check that cannot
-finish denies the call. If you support an older SDK, also check
-`decision.hasFailedOpen()` before passing the prompt to the graph.
+finish denies the call.
 
 On `DENY`, don't call `graph.invoke`. `guardTool` and `guardToolNode` already
 default to fail closed. You don't need this extra check on wrapped tools.
@@ -130,7 +129,7 @@ const decision = await arcjet.guard({
   ...langgraphAgentContext(config),
 });
 
-if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
+if (decision.conclusion !== "ALLOW") {
   throw new Error("message blocked");
 }
 
@@ -352,7 +351,7 @@ worked policies, see
 ## Common patterns
 
 - **Prompt injection before invoke:** Direct `guard()` with
-  `detectPromptInjection()(userText)` and a `hasFailedOpen()` check.
+  `detectPromptInjection()(userText)`, running the graph only on `ALLOW`.
 - **Rate limit plus PII on an authored tool:** `guardTool` with `tokenBucket`
   and `localDetectSensitiveInfo()` on a free-text `note`.
 - **MCP or unwrapped tools:** `guardToolNode` on the same `ToolNode` instance

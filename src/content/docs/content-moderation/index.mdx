@@ -136,7 +136,7 @@ const decision = await arcjet.guard({
   rules: [moderate(userMessage)],
 });
 
-if (decision.reason === "ERROR" || decision.hasFailedOpen()) {
+if (decision.reason === "ERROR") {
   console.warn("Moderation did not complete", decision.id, decision.errorResults().map((result) => result.code));
   throw new Error("Content check could not complete");
 }
@@ -169,7 +169,7 @@ decision = await arcjet.guard(
     rules=[moderate(text)],
 )
 
-if decision.reason == "ERROR" or decision.has_failed_open():
+if decision.reason == "ERROR":
     raise RuntimeError("Content check could not complete")
 if decision.conclusion != "ALLOW":
     raise RuntimeError("Message blocked by policy")
@@ -206,7 +206,7 @@ if err != nil {
 // Deny harmful content, text over 128 KiB, and checks that Arcjet couldn't
 // complete. Arcjet moderates the first 60 KB and adds an AJ1142 warning to
 // decision.Warnings for longer text. To moderate all of it, split it up.
-if decision.HasFailedOpen() || decision.Reason == arcjet.ReasonError {
+if decision.Reason == arcjet.ReasonError {
 	return errors.New("content check could not complete")
 }
 if !decision.IsAllowed() {

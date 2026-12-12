@@ -389,7 +389,7 @@ export async function runAgent(
     ...googleAdkContext(appContext),
   });
 
-  if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
+  if (decision.conclusion !== "ALLOW") {
     throw new Error("message blocked");
   }
 
@@ -485,7 +485,7 @@ async def run_agent(conversation_id: str, user_text: str):
         rules=[inbound(user_text)],
         correlation_id=derived.correlation_id,
     )
-    if decision.conclusion != "ALLOW" or decision.has_failed_open():
+    if decision.conclusion != "ALLOW":
         raise RuntimeError("message blocked")
 
     def plugin_rules(call):
@@ -923,7 +923,7 @@ worked policies, see
 ## Common patterns
 
 - **Prompt injection before the run:** a direct guard call with the
-  prompt injection rule and a failed-open check.
+  prompt injection rule, running the agent only on `ALLOW`.
 - **Rate limit per trusted identifier:** key the bucket on a value
   you own, such as an order number. Don't key it on free-text user
   input.

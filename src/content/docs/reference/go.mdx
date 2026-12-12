@@ -487,9 +487,9 @@ It groups counters. For more information about rate limiting, see
 <Link.Page href="/rate-limiting">Rate limiting</Link.Page>.
 
 The guard doesn't run for a label that the server can't match: the call
-returns `ALLOW`, and `HasFailedOpen()` is false. If you build a label at
-runtime, check it with `ValidateGuardLabel`. `Capture` still sends an event
-with such a label, and adds the `AJ1023` warning.
+returns `DENY` with reason `ERROR`. If you build a label at runtime, check it
+with `ValidateGuardLabel`. `Capture` still sends an event with such a label,
+and adds the `AJ1023` warning.
 
 Every Guard rule constructor requires `Mode`, either `ModeLive` or
 `ModeDryRun`, and returns `ErrInvalidMode` when it's empty. Go can't mark a
@@ -617,7 +617,7 @@ decision, err := guard.Guard(ctx, arcjet.GuardRequest{
 // Deny harmful content, text over 128 KiB, and checks that Arcjet couldn't
 // complete. Arcjet moderates the first 60 KB and adds an AJ1142 warning to
 // decision.Warnings for longer text. To moderate all of it, split it up.
-if err != nil || decision.HasFailedOpen() || decision.Reason == arcjet.ReasonError {
+if err != nil || decision.Reason == arcjet.ReasonError {
 	return errors.New("content check could not complete")
 }
 if !decision.IsAllowed() {

@@ -41,7 +41,7 @@ func FetchPages(ctx context.Context, userID string, urls []string) ([]string, er
 	}
 
 	// Treat a check that didn't complete as a denial for this tool.
-	if !decision.IsAllowed() || decision.HasFailedOpen() ||
+	if !decision.IsAllowed() ||
 		decision.PolicyEvaluation == nil || decision.PolicyEvaluation.Status != arcjet.GuardPolicyStatusApplied {
 		return nil, errBlocked
 	}

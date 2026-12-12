@@ -289,8 +289,7 @@ There is no inbound hook and no inbound helper. Put prompt-injection and other
 inbound rules in the application before you call the agent.
 
 Check the user’s text before calling `agent.invoke` or `agent.stream`, and
-start the agent only after an explicit allow. If you support older SDKs,
-check the failed-open flag before starting the run. The tool wrapper and
+start the agent only after an explicit allow. The tool wrapper and
 hooks provider handle incomplete checks for the calls they wrap.
 
 <Tabs syncKey="language">
@@ -360,7 +359,7 @@ export async function runAgent(conversationId: string, userText: string) {
     ...strandsAgentContext({ invocationState }),
   });
 
-  if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
+  if (decision.conclusion !== "ALLOW") {
     throw new Error("message blocked");
   }
 
@@ -397,7 +396,7 @@ async def run_agent(conversation_id: str, user_text: str):
         rules=[inbound(user_text)],
         correlation_id=derived.correlation_id,
     )
-    if decision.conclusion != "ALLOW" or decision.has_failed_open():
+    if decision.conclusion != "ALLOW":
         raise RuntimeError("message blocked")
 
     agent = Agent(
@@ -813,7 +812,7 @@ worked policies, see
 ## Common patterns
 
 - **Prompt injection before the run:** a direct guard call with the prompt
-  injection rule and a failed-open check.
+  injection rule, running the agent only on `ALLOW`.
 - **Rate limit per trusted identifier:** key the bucket on a value you own,
   such as an order number. Don't key it on free-text user input.
 - **Scan a free-text note:** run the local sensitive information rule on a

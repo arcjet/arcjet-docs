@@ -49,7 +49,7 @@ export async function runAgent(conversationId: string, userText: string) {
     ...genkitContext({ context: appContext }),
   });
 
-  if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
+  if (decision.conclusion !== "ALLOW") {
     throw new Error("Message blocked");
   }
 

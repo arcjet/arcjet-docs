@@ -42,7 +42,7 @@ def run_crew(crew, user_text: str) -> str:
         label="message.received",
         rules=[inbound(user_text)],
     )
-    if decision.conclusion != "ALLOW" or decision.has_failed_open():
+    if decision.conclusion != "ALLOW":
         raise RuntimeError("Message blocked")
 
     return str(crew.kickoff(inputs={"request": user_text}))

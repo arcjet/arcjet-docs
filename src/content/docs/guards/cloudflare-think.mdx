@@ -247,7 +247,7 @@ export async function screenInbound(
     ...cloudflareThinkContext({ context: appContext }),
   });
 
-  if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
+  if (decision.conclusion !== "ALLOW") {
     throw new Error("message blocked");
   }
 }
@@ -263,8 +263,7 @@ the Think turn starts (`chat()`, a messenger reply, or
 Direct
 Call `client.guard({ label, rules, ...cloudflareThinkContext({ context }) })`
 before starting the Think turn. A required check that cannot finish denies
-the turn. If you accept decisions from an older client, also check
-`decision.hasFailedOpen()` before passing the prompt to the agent. The
+the turn. The
 `guardHooks` helper applies the same default at the tool boundary.
 
 On `DENY`, don't start the Think turn.
@@ -283,7 +282,7 @@ const decision = await arcjet.guard({
   ...cloudflareThinkContext({ context: appContext }),
 });
 
-if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
+if (decision.conclusion !== "ALLOW") {
   throw new Error("message blocked");
 }
 ```

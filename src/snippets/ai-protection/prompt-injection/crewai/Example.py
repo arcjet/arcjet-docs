@@ -14,7 +14,7 @@ def screen_prompt(user_text: str) -> None:
     )
     # Deny detected prompt injections, text over 128 KiB, and checks that
     # Arcjet couldn't complete.
-    if decision.conclusion != "ALLOW" or decision.has_failed_open():
+    if decision.conclusion != "ALLOW":
         raise RuntimeError(
             "Prompt did not pass the security check"
         )

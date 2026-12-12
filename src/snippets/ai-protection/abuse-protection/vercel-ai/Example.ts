@@ -28,7 +28,7 @@ export async function runAgent(userId: string, prompt: string) {
     rules: [inbound(prompt)],
   });
 
-  if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
+  if (decision.conclusion !== "ALLOW") {
     throw new Error("Message blocked");
   }
 

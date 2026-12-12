@@ -18,7 +18,6 @@ export async function fetchPages(userId: string, urls: string[]) {
   // Treat a check that didn't complete as a denial for this tool.
   if (
     decision.conclusion !== "ALLOW" ||
-    decision.hasFailedOpen() ||
     decision.policyEvaluation?.status !== "APPLIED"
   ) {
     throw new Error("Destination blocked");
