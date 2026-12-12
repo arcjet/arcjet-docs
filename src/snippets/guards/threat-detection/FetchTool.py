@@ -22,7 +22,6 @@ async def fetch_pages(user_id: str, urls: list[str]) -> list[str]:
     # Treat a check that didn't complete as a denial for this tool.
     if (
         decision.conclusion != "ALLOW"
-        or decision.has_failed_open()
         or decision.policy_evaluation is None
         or decision.policy_evaluation.status != "APPLIED"
     ):

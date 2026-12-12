@@ -147,9 +147,8 @@ prompt-injection and other inbound rules in the application before
 `crew.kickoff()`.
 
 Screen the prompt before calling `crew.kickoff()` and start the crew only
-after an explicit allow. Keep `decision.has_failed_open()` if you support an
-older SDK. The registered `PRE_TOOL_CALL` hook handles incomplete checks
-when the crew invokes tools.
+after an explicit allow. The registered `PRE_TOOL_CALL` hook handles
+incomplete checks when the crew invokes tools.
 
 On `DENY`, don't call `kickoff()`.
 
@@ -163,7 +162,7 @@ decision = arcjet.guard(
     label="message.received",
     rules=[inbound(user_text)],
 )
-if decision.conclusion != "ALLOW" or decision.has_failed_open():
+if decision.conclusion != "ALLOW":
     raise RuntimeError("message blocked")
 
 crew.kickoff(inputs={"request": user_text})

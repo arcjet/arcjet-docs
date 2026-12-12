@@ -221,9 +221,7 @@ When Guard is unavailable and `onGuardError` is `"deny"`, the model receives
 ## Screen inbound text before `generateText`
 
 Check inbound text with `guard()` before passing it to `generateText`. The
-current SDK returns a denial if a required check cannot finish. If your
-application also accepts decisions from older SDKs, check
-`decision.hasFailedOpen()` before calling the model.
+current SDK returns a denial if a required check cannot finish.
 
 ```ts
 import { detectPromptInjection } from "@arcjet/guard";
@@ -239,7 +237,7 @@ const decision = await arcjet.guard({
   correlationId: context.correlationId,
 });
 
-if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
+if (decision.conclusion !== "ALLOW") {
   throw new Error("message blocked");
 }
 ```

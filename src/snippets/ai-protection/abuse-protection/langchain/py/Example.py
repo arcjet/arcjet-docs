@@ -45,7 +45,7 @@ async def run_agent(user_id: str, prompt: str):
         actor=user_id,
         rules=[inbound(prompt)],
     )
-    if decision.conclusion != "ALLOW" or decision.has_failed_open():
+    if decision.conclusion != "ALLOW":
         raise RuntimeError("Message blocked")
 
     return await agent.ainvoke(

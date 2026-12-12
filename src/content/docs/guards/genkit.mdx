@@ -195,7 +195,7 @@ export async function runAgent(conversationId: string, userText: string) {
     ...genkitContext({ context: appContext }),
   });
 
-  if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
+  if (decision.conclusion !== "ALLOW") {
     throw new Error("message blocked");
   }
 
@@ -219,10 +219,8 @@ text.
 
 Before you call `ai.generate()` or `chat.send()`, check the prompt with
 `client.guard({ label, rules, ...genkitContext({ context }) })`. The current
-SDK denies a call if a required check cannot finish. If you accept decisions
-from an older SDK, also check `decision.hasFailedOpen()` before passing the
-prompt to Genkit. `guardTool` and `guardMiddleware` apply the blocking
-default for tool calls.
+SDK denies a call if a required check cannot finish. `guardTool` and
+`guardMiddleware` apply the blocking default for tool calls.
 
 On `DENY`, don't call `generate()` / `send()`.
 
@@ -240,7 +238,7 @@ const decision = await arcjet.guard({
   ...genkitContext({ context: appContext }),
 });
 
-if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
+if (decision.conclusion !== "ALLOW") {
   throw new Error("message blocked");
 }
 ```

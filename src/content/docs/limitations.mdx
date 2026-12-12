@@ -47,11 +47,11 @@ dry run mode reports the same code without blocking, so you can see the effect
 before you enforce it.
 
 Service issues are handled differently. When Arcjet can't complete a check, for
-example because of a timeout, the rule fails open and the decision reports the
-error. This keeps a temporary service issue from blocking your users. To fail
-closed instead, check `decision.hasFailedOpen()` with `guard()` or
-`decision.isErrored()` with `protect()`, and deny the request yourself. A live
-rule in an <Link.Page href="/guards/remote-policies">agent guard policy</Link.Page> fails closed when it can't be evaluated.
+example because of a timeout, `guard()` fails closed: it returns `DENY` with
+reason `ERROR`. `protect()` fails open by default: the decision reports the
+error instead of denying, so a temporary service issue doesn't block your
+users. To fail closed with `protect()`, check `decision.isErrored()` and deny
+the request yourself.
 
 ## Detection input limits
 

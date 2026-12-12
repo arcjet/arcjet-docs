@@ -27,7 +27,7 @@ export class SupportAgent extends Think<Env> {
       ...cloudflareThinkContext({ context: { sessionId: conversationId } }),
     });
 
-    if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
+    if (decision.conclusion !== "ALLOW") {
       throw new Error("Message did not pass content moderation");
     }
 

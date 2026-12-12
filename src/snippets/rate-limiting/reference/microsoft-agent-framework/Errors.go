@@ -35,7 +35,7 @@ func check(ctx context.Context, userID string) error {
 	if decision.IsDenied() && decision.Reason != arcjet.ReasonError {
 		return errDenied
 	}
-	if err != nil || !decision.IsAllowed() || decision.HasFailedOpen() {
+	if err != nil || !decision.IsAllowed() {
 		log.Printf("guard check incomplete: decision=%s error=%v", decision.ID, err)
 		return errUnavailable
 	}

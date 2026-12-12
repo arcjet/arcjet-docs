@@ -293,8 +293,7 @@ not Guard. They intercept the model call, not user text. Policy sits on
 
 Check the user’s text with `client.guard({ label, rules,
 ...langchainContext(config) })` before invoking the agent. Start the run
-only when Guard allows it. If you still accept decisions from an older SDK,
-check `decision.hasFailedOpen()` as well. For tool calls, `guardTool` and
+only when Guard allows it. For tool calls, `guardTool` and
 `guardMiddleware` already block when a required check cannot finish.
 
 ```ts
@@ -311,7 +310,7 @@ const decision = await arcjet.guard({
   ...langchainContext(config),
 });
 
-if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
+if (decision.conclusion !== "ALLOW") {
   throw new Error("message blocked");
 }
 ```

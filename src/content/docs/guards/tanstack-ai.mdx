@@ -196,7 +196,7 @@ export async function runAgent(
     ...tanstackAiContext({ context: appContext }),
   });
 
-  if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
+  if (decision.conclusion !== "ALLOW") {
     throw new Error("message blocked");
   }
 
@@ -239,7 +239,7 @@ only.
 Direct
 Use `client.guard({ label, rules, ...tanstackAiContext({ context }) })`
 before you call `chat()`. If a required check cannot finish, Guard denies
-the call. Keep `decision.hasFailedOpen()` for decisions from older SDKs.
+the call.
 `guardMiddleware` already applies the blocking default to tool calls.
 
 On `DENY`, don't call `chat()`.
@@ -258,7 +258,7 @@ const decision = await arcjet.guard({
   ...tanstackAiContext({ context: appContext }),
 });
 
-if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
+if (decision.conclusion !== "ALLOW") {
   throw new Error("message blocked");
 }
 ```

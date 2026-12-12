@@ -28,7 +28,7 @@ async def handle_tool_call(user_id: str, message: str) -> str:
         metadata={"user_id": user_id},
     )
 
-    if decision.reason == "ERROR" or decision.has_failed_open():
+    if decision.reason == "ERROR":
         raise RuntimeError("Arcjet could not complete the security check")
 
     if decision.conclusion != "ALLOW":

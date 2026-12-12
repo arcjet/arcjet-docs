@@ -96,8 +96,8 @@ export async function screen(label: string, userId: string, text: string) {
     rules: [promptScan(text)],
   });
 
-  // Fail closed when Arcjet couldn't complete the check.
-  if (decision.conclusion === "DENY" || decision.hasFailedOpen()) {
+  // A check Arcjet couldn't complete also returns DENY.
+  if (decision.conclusion === "DENY") {
     throw new Error("Content blocked");
   }
 }
@@ -164,7 +164,7 @@ const decision = await arcjet.guard({
   rules: [detectPii(prompt)],
 });
 
-if (decision.conclusion === "DENY" || decision.hasFailedOpen()) {
+if (decision.conclusion === "DENY") {
   throw new Error("Remove personal data from your message");
 }
 ```
@@ -228,7 +228,6 @@ export async function issueRefund(
   if (
     // Refund only on an explicit ALLOW, never on a held or denied action.
     decision.conclusion !== "ALLOW" ||
-    decision.hasFailedOpen() ||
     // Refuse unless Arcjet fully evaluated a published policy.
     decision.policyEvaluation?.status !== "APPLIED"
   ) {
@@ -320,7 +319,7 @@ for (const doc of pendingDocuments) {
     rules: [promptScan(doc.text), detectPii(doc.text)],
   });
 
-  if (decision.conclusion === "DENY" || decision.hasFailedOpen()) {
+  if (decision.conclusion === "DENY") {
     await rejectDocument(doc.id);
     continue;
   }
@@ -370,7 +369,7 @@ const decision = await arcjet.guard({
   ],
 });
 
-if (decision.conclusion === "DENY" || decision.hasFailedOpen()) {
+if (decision.conclusion === "DENY") {
   throw new Error("Token budget exhausted");
 }
 ```
@@ -437,7 +436,6 @@ const decision = await arcjet.guard({
 
 if (
   decision.conclusion === "DENY" ||
-  decision.hasFailedOpen() ||
   // Without the policy, nothing screened the completion for SECRET.
   decision.policyEvaluation?.status !== "APPLIED"
 ) {
@@ -488,7 +486,6 @@ for (const chunk of chunks) {
 
   if (
     decision.conclusion === "DENY" ||
-    decision.hasFailedOpen() ||
     // Without the policy, nothing screened the chunk for SECRET.
     decision.policyEvaluation?.status !== "APPLIED"
   ) {

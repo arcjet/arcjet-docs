@@ -998,7 +998,7 @@ decision = await aj.guard(
 # Deny harmful content, text over 128 KiB, and checks that Arcjet couldn't
 # complete. Arcjet moderates the first 60 KB and adds an AJ1142 warning to
 # decision.warnings for longer text. To moderate all of it, split it up.
-if decision.conclusion == "DENY" or decision.has_failed_open():
+if decision.conclusion == "DENY":
     raise RuntimeError("Harmful content detected")
 
 result = moderate.result(decision)
@@ -1087,8 +1087,8 @@ labels stay greppable and the dashboard groups by them. Pass `metadata`
 whenever you have useful auditing context – nested objects and arrays are
 accepted, and it shows up in the dashboard.
 
-A label the service will not match reads as `ALLOW` with `has_failed_open()`
-false, so the guard does not run. Adapter factories raise
+The guard does not run for a label the service will not match: the call
+returns `DENY` with reason `ERROR`. Adapter factories raise
 `ArcjetInvalidLabelError` (`arcjet` >= 1.2.0). `capture()` warns `AJ1023` and
 still sends. Check a label you build yourself with `validate_guard_label`.
 

@@ -42,7 +42,7 @@ export async function runAgent(
     ...langgraphAgentContext(config),
   });
 
-  if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
+  if (decision.conclusion !== "ALLOW") {
     throw new Error("Message blocked");
   }
 

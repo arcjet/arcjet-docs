@@ -376,7 +376,7 @@ registerArcjet(arcjet);
 import { capture, guard } from "@arcjet/guard";
 
 const decision = await guard({ label: "refund", rules: [limit(input)] });
-if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
+if (decision.conclusion !== "ALLOW") {
   throw new Error("Refund did not pass the security check");
 }
 await issueRefund(id);

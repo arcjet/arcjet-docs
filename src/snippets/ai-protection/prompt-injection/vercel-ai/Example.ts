@@ -13,7 +13,7 @@ export async function runAgent(userId: string, prompt: string) {
 
   // Deny detected prompt injections, text over 128 KiB, and checks that
   // Arcjet couldn't complete.
-  if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
+  if (decision.conclusion !== "ALLOW") {
     throw new Error("Prompt did not pass the security check");
   }
 

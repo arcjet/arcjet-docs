@@ -39,7 +39,7 @@ async def run_agent(conversation_id: str, user_text: str):
         rules=[inbound(user_text)],
         correlation_id=derived.correlation_id,
     )
-    if decision.conclusion != "ALLOW" or decision.has_failed_open():
+    if decision.conclusion != "ALLOW":
         raise RuntimeError("Message blocked")
 
     agent = Agent(tools=[guarded_lookup])

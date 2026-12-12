@@ -47,7 +47,7 @@ export async function runAgent(conversationId: string, userText: string) {
     ...openaiAgentsContext({ context: appContext, conversationId }),
   });
 
-  if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
+  if (decision.conclusion !== "ALLOW") {
     throw new Error("Message blocked");
   }
 

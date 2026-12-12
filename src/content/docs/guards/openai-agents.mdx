@@ -234,8 +234,7 @@ There is no inbound hook and no inbound helper. Put prompt-injection and other
 inbound rules in the application before the runner starts.
 
 The direct call protects the prompt before the agent starts. Wait for an
-explicit allow before calling `run()` or `Runner.run`, and keep the
-failed-open check if you still accept decisions from older SDKs. The
+explicit allow before calling `run()` or `Runner.run`. The
 wrapped tool applies the same blocking default when the agent calls it.
 
 <Tabs syncKey="language">
@@ -260,7 +259,7 @@ const decision = await arcjet.guard({
   ...openaiAgentsContext({ context: appContext, conversationId }),
 });
 
-if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
+if (decision.conclusion !== "ALLOW") {
   throw new Error("message blocked");
 }
 
@@ -290,7 +289,7 @@ decision = await arcjet.guard(
     rules=[inbound(user_text)],
     correlation_id=derived.correlation_id,
 )
-if decision.conclusion != "ALLOW" or decision.has_failed_open():
+if decision.conclusion != "ALLOW":
     raise RuntimeError("message blocked")
 
 await Runner.run(agent, user_text, context=app_context)
@@ -650,7 +649,7 @@ worked policies, see
 ## Common patterns
 
 - **Prompt injection before the run:** a direct guard call with the prompt
-  injection rule and a failed-open check.
+  injection rule, running the agent only on `ALLOW`.
 - **Rate limit plus PII on a tool:** a token bucket keyed on a trusted
   identifier you own, plus the local sensitive information rule on a free-text
   note. Don't key the bucket on free-text user input, and don't pass an opaque
