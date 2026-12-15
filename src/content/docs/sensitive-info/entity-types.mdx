@@ -56,8 +56,11 @@ Each entry shows what the type matches, then the following:
     backend, both detect every version 1 type in your process. Without a
     backend, the analyzer bundled with the SDK detects `EMAIL`,
     `PHONE_NUMBER`, `IP_ADDRESS`, and `CREDIT_CARD_NUMBER`. The JavaScript
-    SDK also detects the five PHI types, with or without Rampart, when a
-    `deny` list names them. The Python and Go SDKs don't detect the PHI types. For which types Rampart
+    SDK's `sensitiveInfo` rule and Guard's `localDetectSensitiveInfo`, when
+    you configure them in your code, also detect the five PHI types, with or
+    without Rampart, if a `deny` list names them. The Python and Go SDKs don't
+    detect the PHI types. A detector in a remote (agent guard) policy that
+    lists PHI types still runs on the server. For which types Rampart
     matches with a validated pattern and which it leaves to its model, see
     <Link.Page href="/sensitive-info/reference#structured-type-matching">Structured type matching</Link.Page>.
   - **Server** is the server-side sensitive information detector in an agent

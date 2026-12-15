@@ -169,11 +169,12 @@ if (decision.conclusion === "DENY") {
 }
 ```
 
-Two kinds of sensitive information need Arcjet's server-side detector, which
-you declare in an agent guard policy over a `SERVER` input. The first is PHI,
-such as the `MEDICAL_RECORD_NUMBER` type. The second is secrets: the `SECRET`
-type covers API keys, access tokens, and private keys. For their configuration,
-see
+The JavaScript SDK detects five rule-based PHI types locally, such as
+`MEDICAL_RECORD_NUMBER`, when a `deny` list names them. Arcjet's server-side
+detector, which you declare in an agent guard policy over a `SERVER` input,
+covers the rest: PHI in other SDK languages and in remote policies, and
+secrets. The `SECRET` type covers API keys, access tokens, and private keys.
+For their configuration, see
 <Link.Page href="/sensitive-info/phi">Detect protected health information (PHI)</Link.Page>
 and <Link.Page href="/sensitive-info/secrets">Detect secrets and API keys</Link.Page>.
 For every entity type and where Arcjet detects it, see

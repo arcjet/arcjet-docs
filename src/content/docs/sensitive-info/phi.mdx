@@ -83,8 +83,8 @@ on it. Put new rules in dry run first, as described in
 PHI detection runs in the following places:
 
 - **The JavaScript SDK.** The `sensitiveInfo` rule and Guard's
-  `localDetectSensitiveInfo` detect the five PHI types in your process, with
-  no call to Arcjet. For more information, see
+  `localDetectSensitiveInfo`, which you configure in your code, detect the five
+  PHI types in your process, with no call to Arcjet. For more information, see
   [Detect PHI in the JavaScript SDK](#detect-phi-in-the-javascript-sdk).
 - **The server-side detector.** The detector in an agent guard policy reads a
   `SERVER` policy input on Arcjet's servers. The Python and Go SDKs detect the
@@ -108,9 +108,11 @@ Arcjet secures its platform, see
 
 ## Detect PHI in the JavaScript SDK
 
-The JavaScript SDK's `sensitiveInfo` rule and Guard's `localDetectSensitiveInfo`
-detect the five PHI types with the same rules as the server-side detector. The
-text stays in your process. The Python and Go SDKs don't have these types yet.
+The JavaScript SDK's `sensitiveInfo` rule and Guard's `localDetectSensitiveInfo`,
+configured in your code, detect the five PHI types with the same rules as the
+server-side detector. The text stays in your process. A detector in a remote
+policy that lists PHI types still runs on the server. For more information, see
+<Link.Page href="/guards/remote-policies#detectors">Detectors</Link.Page>. The Python and Go SDKs don't have these types yet.
 
 PHI detection is opt-in and works only in a `deny` list. The rules run when
 `deny` names at least one PHI type, and an `allow` list never runs them.
