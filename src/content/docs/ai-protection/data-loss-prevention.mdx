@@ -158,10 +158,12 @@ AI provider. The server-side sensitive information detector in an
 <Link.Page href="/guards/remote-policies#detectors">agent guard policy</Link.Page>
 and <Link.Page href="/coding-agents">coding agent hooks</Link.Page> screen text
 on Arcjet's side instead. Use the server-side detector for text longer than the
-SDK scans, and to detect
+SDK scans, to detect
 <Link.Page href="/sensitive-info/phi">protected health information (PHI)</Link.Page>
-and <Link.Page href="/sensitive-info/secrets">secrets such as API keys</Link.Page>,
-which on-device detection doesn't cover.
+in the Python and Go SDKs, and to detect
+<Link.Page href="/sensitive-info/secrets">secrets such as API keys</Link.Page>,
+which on-device detection doesn't cover. The JavaScript SDK detects PHI
+on-device when a `deny` list names a PHI type.
 
 ## Configure detection
 
@@ -452,7 +454,8 @@ with the other AI protection layers, each of which covers a different risk:
   keeps the raw string in the SDK while reporting policy evidence to Arcjet.
 - <Link.Page href="/sensitive-info/phi">Protected health information (PHI) detection</Link.Page>
   finds medical record numbers, health plan member IDs, and vehicle and device
-  identifiers with the server-side detector in an agent guard policy.
+  identifiers locally in the JavaScript SDK or with the server-side detector in
+  an agent guard policy.
 
 ## Learn more
 

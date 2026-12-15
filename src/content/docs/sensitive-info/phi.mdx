@@ -1,6 +1,6 @@
 ---
 title: "Detect protected health information (PHI)"
-description: "Detect medical record numbers, health plan numbers, vehicle identifiers, and device identifiers with Arcjet's server-side sensitive information detector, and combine them with names, addresses, and contact details to cover HIPAA identifiers."
+description: "Detect medical record numbers, health plan numbers, vehicle identifiers, and device identifiers locally in the JavaScript SDK or with Arcjet's server-side sensitive information detector, and combine them with names, addresses, and contact details to cover HIPAA identifiers."
 ---
 
 import { Aside } from "@astrojs/starlight/components";
@@ -80,9 +80,17 @@ on it. Put new rules in dry run first, as described in
 
 ## Where PHI detection runs
 
-PHI detection runs in the server-side sensitive information detector of an
-agent guard policy. Arcjet reads the value on its own servers, so the detector
-reads a `SERVER` policy input. You can use it in the following places:
+PHI detection runs in the following places:
+
+- **The JavaScript SDK.** The `sensitiveInfo` rule and Guard's
+  `localDetectSensitiveInfo` detect the five PHI types in your process, with
+  no call to Arcjet. For more information, see
+  [Detect PHI in the JavaScript SDK](#detect-phi-in-the-javascript-sdk).
+- **The server-side detector.** The detector in an agent guard policy reads a
+  `SERVER` policy input on Arcjet's servers. The Python and Go SDKs detect the
+  PHI types only this way.
+
+The server-side detector is available in the following places:
 
 - **Agent guard policies.** A `guard()` call in your application passes the
   text as a server input, and the policy denies the call when the detector
@@ -92,21 +100,72 @@ reads a `SERVER` policy input. You can use it in the following places:
   and tool results with the same detector. For the starter policies, see
   <Link.Page href="/coding-agents/policies">Coding agent policies</Link.Page>.
 
-The SDK-local options don't detect the PHI types. The `sensitiveInfo` HTTP
-rule and the SDK-local detector in a policy run in your process with
-<Link.Page href="/sensitive-info/reference#on-device-detection-with-rampart">Rampart</Link.Page>
-and detect the version 1 types.
-
 A server input sends its raw value to Arcjet. For what Arcjet receives and how
 long it keeps it, see <Link.Page href="/privacy">Privacy</Link.Page>. For how
 Arcjet secures its platform, see
 <Link.Page href="/security">Arcjet security</Link.Page> and the
 [Arcjet Trust Center](https://trust.arcjet.com).
 
+## Detect PHI in the JavaScript SDK
+
+The JavaScript SDK's `sensitiveInfo` rule and Guard's `localDetectSensitiveInfo`
+detect the five PHI types with the same rules as the server-side detector. The
+text stays in your process. The Python and Go SDKs don't have these types yet.
+
+PHI detection is opt-in and works only in a `deny` list. The rules run when
+`deny` names at least one PHI type, and an `allow` list never runs them.
+Listing a PHI type in `allow` is a configuration error:
+
+```text
+`sensitiveInfo` options error: "MEDICAL_RECORD_NUMBER" is a PHI type and can only be listed in `deny`.
+```
+
+The following rule denies a request that carries a labeled medical record
+number, member ID, or license plate, or a VIN or device identifier:
+
+```ts
+import arcjet, { sensitiveInfo } from "arcjet";
+
+const aj = arcjet({
+  key: process.env.ARCJET_KEY!,
+  rules: [
+    sensitiveInfo({
+      mode: "LIVE",
+      deny: [
+        "MEDICAL_RECORD_NUMBER",
+        "HEALTH_PLAN_BENEFICIARY_NUMBER",
+        "LICENSE_PLATE_NUMBER",
+        "VEHICLE_IDENTIFICATION_NUMBER",
+        "DEVICE_IDENTIFIER",
+      ],
+    }),
+  ],
+});
+```
+
+The <Link.Page href="/sensitive-info/reference#on-device-detection-with-rampart">Rampart</Link.Page>
+backend forwards PHI types in `deny` to the same rules, so the rule works with
+`backend: rampart()` too. Rampart's model doesn't detect these types.
+
+A medical record number, member ID, or license plate must follow its label
+directly, such as `MRN:`, `Member ID:`, or `License plate:`. An IMEI or a VIN
+without a valid check digit needs a label, such as `IMEI:` or `VIN:`, within 40
+bytes before it. A MAC address, an IMEI, or a VIN with a valid check digit is
+recognized from its format. The rules also read text that is percent-encoded or
+has invisible characters in it, and report positions in the original text. For
+example, they detect `00482913` in `MRN: 00482913`.
+
+The `PHONE_NUMBER` type also matches many digit runs that look like a medical
+record number, so a rule that denies `PHONE_NUMBER` can already deny some
+labeled records. List `MEDICAL_RECORD_NUMBER` to detect them by their label.
+
+For the options, see
+<Link.Page href="/sensitive-info/reference#phi-types">PHI types</Link.Page> in the
+sensitive information reference.
+
 ## Long text
 
-PHI detection always runs on Arcjet's servers, so long text follows the
-server-side detector's limits:
+The server-side detector follows these limits for long text:
 
 - **Up to about 100&nbsp;KB per value.** Split longer text into parts and
   screen each part in its own `guard()` call.

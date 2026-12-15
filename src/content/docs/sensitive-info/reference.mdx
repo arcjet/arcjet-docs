@@ -64,6 +64,8 @@ ajToc:
   - text: "Entity types"
     anchor: "entity-types"
     children:
+      - text: "PHI types"
+        anchor: "phi-types"
       - text: "Structured type matching"
         anchor: "structured-type-matching"
   - text: "Custom entity detection"
@@ -169,7 +171,9 @@ Set `backend` to the [Rampart backend](#on-device-detection-with-rampart):
 `rampart.New` in Go.
 
 Without a `backend`, the rule runs the analyzer bundled with the SDK, which
-detects `EMAIL`, `PHONE_NUMBER`, `IP_ADDRESS`, and `CREDIT_CARD_NUMBER` only.
+detects `EMAIL`, `PHONE_NUMBER`, `IP_ADDRESS`, and `CREDIT_CARD_NUMBER`. In
+JavaScript, it also detects the [PHI types](#phi-types) that you list in
+`deny`.
 Listing any other type without a backend that supports it, or a
 [custom `detect` function](#custom-entity-detection) that identifies it, is a
 configuration error.
@@ -580,9 +584,9 @@ the following options:
   screen each part in its own `guard()` call. Each call screens up to two
   `SERVER` inputs longer than 2&nbsp;KB.
 
-To detect protected health information (PHI), always use the server-side
-detector. On-device detection doesn't detect the PHI types. For more
-information, see
+The JavaScript SDK detects the [PHI types](#phi-types) locally. To detect PHI
+in Python or Go, or in text longer than the limit, use the server-side
+detector. For more information, see
 <Link.Page href="/sensitive-info/phi">Detect protected health information (PHI)</Link.Page>.
 
 In JavaScript and Python, the model loads on first use and is reused for every
@@ -723,6 +727,40 @@ The SDK detects the version 1 types with Rampart. List any of them in `allow` or
 
 To list every type at once, use `rampartEntities` (JS), `rampart_entities`
 (Python), or `rampart.Entities()` (Go).
+
+### PHI types
+
+The JavaScript SDK detects five protected health information (PHI) types
+locally, with or without the Rampart backend and with no call to Arcjet:
+`MEDICAL_RECORD_NUMBER`, `HEALTH_PLAN_BENEFICIARY_NUMBER`,
+`LICENSE_PLATE_NUMBER`, `VEHICLE_IDENTIFICATION_NUMBER`, and
+`DEVICE_IDENTIFIER`. The Python and Go SDKs don't detect them. They use the
+same rules as the server-side detector, so a medical record number, a member
+ID, or a license plate is recognized from the label next to it, such as `MRN:`,
+and a VIN, an IMEI, or a MAC address from its format.
+
+PHI detection is opt-in and works only in a `deny` list. It runs when `deny`
+names at least one PHI type. A rule with an `allow` list never runs it, so
+adding PHI text to an existing `allow` configuration doesn't change its result.
+Listing a PHI type in `allow` is a configuration error, and `sensitiveInfo`
+throws:
+
+```text
+`sensitiveInfo` options error: "MEDICAL_RECORD_NUMBER" is a PHI type and can only be listed in `deny`.
+```
+
+The following rule denies a request that carries a medical record number or a
+member ID, and works with or without `backend: rampart()`:
+
+```ts
+sensitiveInfo({
+  mode: "LIVE",
+  deny: ["MEDICAL_RECORD_NUMBER", "HEALTH_PLAN_BENEFICIARY_NUMBER"],
+});
+```
+
+For the HIPAA identifiers that these types cover, see
+<Link.Page href="/sensitive-info/phi">Detect protected health information (PHI)</Link.Page>.
 
 ### Structured type matching
 
