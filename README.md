@@ -14,8 +14,6 @@ running in your organization, enforce policy across every action, prompt, and
 tool call, and keep the evidence to prove what happened. Detect prompt
 injection, authorize agent tool calls, redact PII, and block bots and abuse.
 
-Try an Arcjet protected app live at [https://example.arcjet.com][example-url].
-
 ## Support
 
 [Join our Discord server][discord-invite] or [reach out for support][support].
@@ -39,6 +37,5 @@ the [Apache License, Version 2.0](./LICENSE-CODE).
 [astro]: https://astro.build
 [starlight]: https://starlight.astro.build
 [arcjet-security]: https://docs.arcjet.com/security
-[example-url]: https://example.arcjet.com
 [discord-invite]: https://arcjet.com/discord
 [support]: https://docs.arcjet.com/support
