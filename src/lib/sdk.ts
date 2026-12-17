@@ -1591,12 +1591,5 @@ export function legacyFrameworkVercelRedirects(): VercelLegacyFrameworkRedirect[
     }
   }
 
-  redirects.push({
-    source: "/sdk/:path*",
-    has: [{ type: "query", key: "f" }],
-    destination: "/sdk/:path*",
-    permanent: true,
-  });
-
   return redirects;
 }

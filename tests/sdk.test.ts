@@ -608,16 +608,12 @@ test.describe("legacyFrameworkVercelRedirects", () => {
     ).toBeDefined();
   });
 
-  test("strips ?f= from SDK routes", () => {
+  // Vercel keeps the query string on a redirect, so a rule whose destination
+  // is its own source answers every matching request with a redirect to
+  // itself.
+  test("never redirects a URL to itself", () => {
     const redirects = legacyFrameworkVercelRedirects();
-    expect(
-      redirects.some(
-        (r) =>
-          r.source === "/sdk/:path*" &&
-          r.has[0]?.key === "f" &&
-          !r.has[0]?.value,
-      ),
-    ).toBe(true);
+    expect(redirects.filter((r) => r.source === r.destination)).toEqual([]);
   });
 
   test("does not redirect guard frameworks on HTTP-only pages", () => {
