@@ -111,8 +111,9 @@ them work within the following limits:
   make application behavior depend on a capture call. For more information, see
   <Link.Page href="/guards/capture#delivery">Delivery</Link.Page>.
 - **OpenTelemetry ingest uses HTTP.** Arcjet accepts the `http/protobuf` and
-  `http/json` OTLP protocols. It doesn't accept OTLP over gRPC. For more
-  information, see
+  `http/json` OTLP protocols, uncompressed or compressed with `gzip`,
+  `deflate`, `br`, or `zstd`. It doesn't accept OTLP over gRPC. One export can
+  hold at most 4&nbsp;MiB once decompressed. For more information, see
   <Link.Page href="/observe#send-opentelemetry-data-to-arcjet">Send OpenTelemetry data to Arcjet</Link.Page>.
 - **A Sequence is built from capture events.** A Sequence is the capture events
   that share a correlation ID. Decisions with that correlation ID appear on the
