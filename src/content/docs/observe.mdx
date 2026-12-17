@@ -1,6 +1,6 @@
 ---
 title: "Observe agent activity"
-description: "Discover which AI agents run in your organization by sending OpenTelemetry data to Arcjet or connecting the Claude Compliance API."
+description: "Discover which AI agents run in your organization by sending OpenTelemetry data from Claude Code, the Claude API, or the Anthropic SDK to Arcjet, or by connecting the Claude Compliance API."
 ---
 
 import { Aside } from "@astrojs/starlight/components";
@@ -13,8 +13,9 @@ activity without a code change, through three paths:
 - **Coding agent hooks**, where Claude Code, GitHub Copilot, Muse Code, OpenAI Codex, or Cursor calls Arcjet at
   each lifecycle event. This is the only path that can also refuse a tool
   call. For more information, see <Link.Page href="/coding-agents">Secure coding agents</Link.Page>.
-- **OpenTelemetry**, where a client you already run exports to Arcjet. It
-  pushes with low latency and carries host metadata and token usage.
+- **OpenTelemetry**, where Claude Code, the Claude API, the Anthropic SDK, or
+  another client you already run exports to Arcjet. It pushes with low latency
+  and carries host metadata and token usage.
 - **The Claude Compliance API**, where you paste one key and Arcjet polls
   Anthropic for your organization's activity and session transcripts. It needs
   no client configuration and covers clients you never configured.
@@ -24,18 +25,21 @@ activity is context, not enforcement: it records what an agent did. To decide
 whether an action runs, add an enforcement point with
 <Link.Page href="/guards">agent guards</Link.Page> or install the hooks.
 
-<Aside type="caution">
-  Don't run more than one path against the same project. Each session is
-  ingested twice, under different identifiers, with no way to correlate the
-  copies. Where you run hooks, keep the other paths as a backstop on a separate
-  project to find sessions the hooks didn't reach.
+<Aside type="note">
+  If you run more than one path against the same project, each path records a
+  session under its own identifiers, so the session appears once per path.
+  Arcjet links the records of one tool call instead: the details of a tool
+  call's capture event list the other paths' records of the same call, from up
+  to 24 hours either side. Prompts and other activity without a tool call
+  don't link.
 </Aside>
 
 ## Send OpenTelemetry data to Arcjet
 
 Arcjet accepts OpenTelemetry (OTLP) exports over HTTP at
-`https://decide.arcjet.com` and records each record as an Arcjet capture event.
-Point any OTLP exporter at it.
+`https://decide.arcjet.com` and records each log record and span as an Arcjet
+capture event. Point any OTLP exporter at it. The following sections cover the
+three Anthropic senders: Claude Code, the Claude API, and the Anthropic SDK.
 
 ### Export from Claude Code
 
@@ -95,12 +99,100 @@ The same managed settings file can carry the
 <Link.Page href="/coding-agents/claude-code">coding agent hooks</Link.Page>,
 but use one or the other for a given project.
 
+### Export from the Claude API
+
+The Claude API can send a span for each Messages API request, model request,
+server tool, MCP connector tool call, and Managed Agents turn in your
+organization. It needs no code change: an admin adds Arcjet as a telemetry
+destination in the Claude Console. The spans cover every client that calls the
+API, including clients you don't control.
+
+To add Arcjet as a destination, you need the admin role in the Claude Console
+organization. Then do the following:
+
+1. In the Claude Console, open the
+   [OpenTelemetry settings page](https://platform.claude.com/settings/opentelemetry)
+   and click **Add destination**.
+2. In the **Provider** list, select **Custom**.
+3. In the **OTLP endpoint URL** field, enter `https://decide.arcjet.com`. Don't
+   add `/v1/traces`, because the Claude API adds it.
+4. In **Request headers**, add a header named `Authorization` with the value
+   `Bearer ARCJET_KEY`.
+
+   Replace `ARCJET_KEY` with the project key from your project's
+   **Configuration** tab in the Arcjet Console.
+5. In the **Traces** section, set **Span content** to **Metadata only**. To
+   send prompts and responses as well, select **Full content**, then under
+   **Advanced** set **Maximum content size in MB** to `0.03`.
+6. In **Workspaces**, select the workspaces whose activity you want in Arcjet.
+7. Click **Add destination**.
+8. On the destination's page, click **Send test**. The test span appears on the
+   project's **Activity** tab as `anthropic.test`.
+
+To manage destinations as code, use the
+[telemetry destinations Admin API](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#admin-api-and-cli)
+with the same endpoint and header.
+
+The content limit matters because Arcjet keeps at most 32&nbsp;KiB of each
+attribute value and accepts at most 4&nbsp;MiB of decompressed spans in one
+export. A larger export gets a `413` response, and the Claude API doesn't retry
+a `413`, so those spans are lost.
+
+The Claude API delivers spans with these properties:
+
+- **Compressed.** Each export is gzip-compressed, and Arcjet decompresses it.
+- **At least once.** A retried delivery can repeat a span. Each capture event
+  keeps the span's `trace_id` and `span_id` in its metadata, so you can tell
+  the copies apart.
+- **Best effort.** The Claude API can lose a span before delivery and doesn't
+  resend it. It also skips the spans of a request whose `traceparent` header
+  has the sampled flag off.
+- **Disabled on persistent failure.** If every delivery fails for 24 hours, the
+  Claude API disables the destination and drops its spans until you enable it
+  again. A `401` from Arcjet, for example from a revoked key, counts as a
+  failure.
+
+For more information about destinations, see
+[Set up OpenTelemetry with the Claude API](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api).
+
+### Export Anthropic SDK spans
+
+The Anthropic SDK emits spans from inside your application: one client span per
+API request, one span per client tool that the tool runner runs, and spans for
+Managed Agents session requests. These spans cover what the Claude API can't
+see, such as your own tools. They use your application's OpenTelemetry tracer
+provider, so you export them with your application's own OTLP trace exporter.
+
+To send them to Arcjet, configure your application's trace exporter with the
+following environment variables:
+
+```sh
+export OTEL_TRACES_EXPORTER=otlp
+export OTEL_EXPORTER_OTLP_TRACES_PROTOCOL=http/protobuf
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=https://decide.arcjet.com/v1/traces
+export OTEL_EXPORTER_OTLP_TRACES_HEADERS="Authorization=Bearer ARCJET_KEY"
+```
+
+Replace `ARCJET_KEY` with the project key from your project's
+**Configuration** tab in the Arcjet Console. The signal-specific variables send
+only traces to Arcjet, so your other telemetry keeps its existing backend.
+
+When you set up both the SDK and a Claude API destination, use the same Arcjet
+project for both. The SDK sends the W3C `traceparent` header with each request,
+so the SDK spans and the Claude API spans share a trace ID, and Arcjet joins
+them in one Sequence. If your application sets `user.id` in W3C baggage, the
+Claude API copies it onto its spans, and Arcjet records it in the metadata.
+
+For more information about the SDK's tracing options, including its content
+mode, see
+[Set up OpenTelemetry with the Anthropic SDK](https://platform.claude.com/docs/en/manage-claude/opentelemetry/sdk).
+
 ### What Arcjet records
 
 | Signal  | Path               | What happens                                                   |
 | ------- | ------------------ | -------------------------------------------------------------- |
 | Logs    | `POST /v1/logs`    | The primary signal. Each log record becomes one capture event. |
-| Traces  | `POST /v1/traces`  | Each span becomes a capture event, best effort.                |
+| Traces  | `POST /v1/traces`  | Each span becomes one capture event.                           |
 | Metrics | `POST /v1/metrics` | Authenticated and acknowledged, but not recorded.              |
 
 Arcjet acknowledges metrics rather than rejecting them so that an exporter
@@ -108,16 +200,20 @@ also sending metrics to another backend doesn't error. Aggregate counters
 aren't discrete auditable events, so there's nothing to record.
 
 Both OTLP wire formats work: `http/protobuf` and `http/json`. gRPC on port 4317
-doesn't.
+doesn't. A request body can be compressed with `gzip`, `deflate`, `br`, or
+`zstd`, set in the `Content-Encoding` header. Arcjet answers any other encoding
+with `415`.
 
 Each record maps onto a capture event:
 
 | OTLP                  | Capture event                                                                                           |
 | --------------------- | ------------------------------------------------------------------------------------------------------- |
-| Event name            | `action`, verbatim. Claude Code sends names like `claude_code.tool_decision`.                           |
-| `session.id`          | `correlationId`, which joins the activity in one session.                                               |
+| Event or span name    | `action`. Claude Code sends names like `claude_code.tool_decision`. For Anthropic tool spans, Arcjet drops the tool name, so `anthropic.mcp_tool_use list_issues` becomes `anthropic.mcp_tool_use` with the tool in `gen_ai.tool.name`. |
+| Session or trace      | `correlationId`, which joins the activity in one session. Arcjet uses the first of `session.id`, `anthropic.session.id`, `gen_ai.conversation.id`, and the trace ID. |
+| MCP server and tool   | The capture event's MCP server and tool. Claude API spans carry them in `anthropic.mcp.server.name` and `gen_ai.tool.name`. |
 | Every other attribute | `metadata`, with types preserved. A duration stays a number and a tool argument object stays an object. |
-| `service.name`        | The sender identity. Claude Code reports `claude-code`.                                                 |
+| Span kind, status, and timing | `metadata`, as `otel.span.kind`, `otel.status_code`, and `duration_ms`. |
+| `service.name`        | The sender identity. Claude Code reports `claude-code`, and the Claude API reports `claude-platform`. |
 
 Metadata limits follow OpenTelemetry conventions: 128 keys, 32 KiB per
 serialized value, and a depth of 10. Past the cap, Arcjet keeps the
@@ -126,6 +222,9 @@ truncated event is never silently truncated.
 
 Ingest is fire and forget. A `200` means Arcjet received the export, not that
 it's queryable yet.
+
+Usage that you count from Claude API spans can be incomplete, because their
+delivery is best effort. For billing totals, use Anthropic's usage reports.
 
 ## Connect the Claude Compliance API
 
@@ -264,8 +363,10 @@ event is what a client said happened, not something Arcjet adjudicated.
 
 Session transcripts carry raw prompts, source code, and any credential someone
 pasted into a session. Neither Anthropic nor Arcjet masks that content at
-ingest. Prompt and tool-detail capture is opt-in on the OpenTelemetry path,
-through `OTEL_LOG_USER_PROMPTS` and `OTEL_LOG_TOOL_DETAILS`. On the Compliance
+ingest. Prompt and tool-detail capture is opt-in on the OpenTelemetry path:
+through `OTEL_LOG_USER_PROMPTS` and `OTEL_LOG_TOOL_DETAILS` for Claude Code,
+and through the **Full content** mode for the Claude API and the Anthropic SDK.
+On the Compliance
 API path it arrives organization-wide with no per-client opt-in, which is worth
 weighing before you connect it.
 
