@@ -25,11 +25,13 @@ activity is context, not enforcement: it records what an agent did. To decide
 whether an action runs, add an enforcement point with
 <Link.Page href="/guards">agent guards</Link.Page> or install the hooks.
 
-<Aside type="caution">
-  Don't run more than one path against the same project. Each session is
-  ingested twice, under different identifiers, with no way to correlate the
-  copies. Where you run hooks, keep the other paths as a backstop on a separate
-  project to find sessions the hooks didn't reach.
+<Aside type="note">
+  If you run more than one path against the same project, each path records a
+  session under its own identifiers, so the session appears once per path.
+  Arcjet links the records of one tool call instead: the details of a tool
+  call's capture event list the other paths' records of the same call, from up
+  to 24 hours either side. Prompts and other activity without a tool call
+  don't link.
 </Aside>
 
 ## Send OpenTelemetry data to Arcjet
