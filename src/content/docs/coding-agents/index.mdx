@@ -1,6 +1,6 @@
 ---
 title: "Secure coding agents"
-description: "Arcjet checks Claude Code, Cursor, GitHub Copilot, OpenAI Codex, and Muse Code tool calls and prompts against your policies before the agent acts, using the hooks each agent already fires. No SDK and no code change."
+description: "Arcjet checks Claude Code, Grok Build (formerly Cursor), GitHub Copilot, OpenAI Codex, and Muse Code tool calls and prompts against your policies before the agent acts, using the hooks each agent already fires. No SDK and no code change."
 ---
 
 import { CardGrid } from "@astrojs/starlight/components";
@@ -11,7 +11,7 @@ checks each tool call and prompt against your policies before the agent acts,
 and it records the whole session so that you can see what every agent did.
 
 A coding agent runs shell commands, edits files, fetches URLs, and calls MCP
-servers with a developer's credentials. Claude Code, Cursor, GitHub Copilot,
+servers with a developer's credentials. Claude Code, Grok Build, GitHub Copilot,
 OpenAI Codex, and Muse Code fire hooks as they work, including before a tool
 call runs. Arcjet connects to those hooks, so there's no SDK to install and no code to
 change. You write a policy once in the Arcjet Console, and it applies to every
@@ -77,7 +77,7 @@ from the Console and adjust.
 
 1. You install the Arcjet hooks through the agent's managed settings, MDM, or
    a repository file. Claude Code and Copilot post
-   each event to Arcjet over HTTP. Codex, Cursor, and Muse Code run hooks as
+   each event to Arcjet over HTTP. Codex, Grok Build, and Muse Code run hooks as
    commands, so the install adds a small wrapper script that posts the event
    with `curl`.
 2. When the agent fires a hook, Arcjet runs every policy attached to that
@@ -128,7 +128,7 @@ starters, and how to write your own, see
 | Agent                                                              | Hook type       | Tool call | Prompt        | Model switch  | If Arcjet doesn't answer |
 | ------------------------------------------------------------------ | --------------- | --------- | ------------- | ------------- | ------------------------ |
 | <Link.Page href="/coding-agents/claude-code">Claude Code</Link.Page> | HTTP            | Enforced  | Enforced      | Enforced      | Fails open; a model switch fails closed |
-| <Link.Page href="/coding-agents/cursor">Cursor</Link.Page>         | Command wrapper | Enforced  | Enforced      | Not available | Fails closed             |
+| <Link.Page href="/coding-agents/cursor">Grok Build</Link.Page>         | Command wrapper | Enforced  | Enforced      | Not available | Fails closed             |
 | <Link.Page href="/coding-agents/copilot">GitHub Copilot</Link.Page> | HTTP            | Enforced  | Recorded only | Not available | Fails open               |
 | <Link.Page href="/coding-agents/muse-code">Muse Code</Link.Page>   | Command wrapper | Enforced  | Enforced      | Not available | Fails closed             |
 | <Link.Page href="/coding-agents/codex">OpenAI Codex</Link.Page>    | Command wrapper | Enforced  | Enforced      | Not available | Fails closed             |
@@ -136,9 +136,9 @@ starters, and how to write your own, see
 Copilot drops hook output on a prompt, so Arcjet records a prompt denial but
 Copilot doesn't apply it. Copilot enforcement covers the Copilot CLI and the
 cloud coding agent, because VS Code agent hooks don't support the HTTP hook
-type. Cursor cloud agents run tool-call hooks but not prompt hooks.
+type. Grok Build cloud agents run tool-call hooks but not prompt hooks.
 
-Codex and Cursor don't fire a model switch hook. Instead, an allowed-models
+Codex and Grok Build don't fire a model switch hook. Instead, an allowed-models
 policy refuses their prompts and tool calls while a disallowed model is
 selected. For coverage by agent, see
 <Link.Page href="/coding-agents/hooks#allowed-models">Allowed models</Link.Page>.
@@ -146,7 +146,7 @@ selected. For coverage by agent, see
 ## Limitations
 
 - Claude Code and Copilot HTTP hooks fail open on a timeout or an error, so
-  enforcement depends on Arcjet answering in time. The Codex, Cursor, and Muse
+  enforcement depends on Arcjet answering in time. The Codex, Grok Build, and Muse
   Code wrappers fail closed: if Arcjet can't be reached or the key is wrong,
   the agent's prompts and tool calls are denied.
 - Arcjet can't block what a tool returns. A poisoned web page or MCP response
@@ -176,7 +176,7 @@ in dry run.
     description="Install the hooks through managed settings, MDM, server-managed settings, or a repository, and reach cloud sessions."
   />
   <Link.Card
-    title="Cursor"
+    title="Grok Build"
     href="/coding-agents/cursor"
     description="Install the command wrapper for the IDE, CLI, and cloud agents, and lock it for a team or enterprise."
   />
@@ -218,6 +218,6 @@ in dry run.
   <Link.Card
     title="Block personal accounts"
     href="/coding-agents/block-personal-accounts"
-    description="Keep personal Claude Code, Codex, Copilot, and Cursor accounts off managed networks."
+    description="Keep personal Claude Code, Codex, Copilot, and Grok Build accounts off managed networks."
   />
 </CardGrid>

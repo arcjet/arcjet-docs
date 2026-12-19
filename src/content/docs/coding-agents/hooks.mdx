@@ -48,11 +48,11 @@ or Muse Code, and that's intended. It isn't an INCOMPLETE policy.
 The following table maps each enforced event to the hook name each agent uses,
 and shows which agents honor a denial on it.
 
-| `event`                 | Claude Code           | Copilot               | Codex               | Cursor                                                                 | Muse Code           | Denial honored             |
+| `event`                 | Claude Code           | Copilot               | Codex               | Grok Build (formerly Cursor)                                                                 | Muse Code           | Denial honored             |
 | ----------------------- | --------------------- | --------------------- | ------------------- | ---------------------------------------------------------------------- | ------------------- | -------------------------- |
 | `pre-tool-use`          | `PreToolUse`          | `preToolUse`          | `PreToolUse`        | `preToolUse` (aliases: `beforeShellExecution`, `beforeMCPExecution`, `beforeReadFile`) | `PreToolUse`        | All                        |
 | `permission-request`    | `PermissionRequest`   | `permissionRequest`   | `PermissionRequest` | No such hook                                                           | `PermissionRequest` | Claude Code, Copilot, Codex, Muse Code |
-| `user-prompt-submit`    | `UserPromptSubmit`    | `userPromptSubmitted` | `UserPromptSubmit`  | `beforeSubmitPrompt`                                                   | `UserPromptSubmit`  | Claude Code, Codex, Cursor, Muse Code |
+| `user-prompt-submit`    | `UserPromptSubmit`    | `userPromptSubmitted` | `UserPromptSubmit`  | `beforeSubmitPrompt`                                                   | `UserPromptSubmit`  | Claude Code, Codex, Grok Build, Muse Code |
 | `user-prompt-expansion` | `UserPromptExpansion` | –                     | –                   | –                                                                      | –                   | Claude Code only           |
 | `pre-model-switch`      | `PreModelSwitch`      | –                     | –                   | –                                                                      | –                   | Claude Code only           |
 
@@ -61,7 +61,7 @@ and shows which agents honor a denial on it.
 Arcjet records every event in the following table but can't enforce a policy
 on any of them. Only the events in the preceding section are enforceable.
 
-| `event`                   | Claude Code          | Copilot                 | Codex            | Cursor                                                              | Muse Code            | What it carries                            |
+| `event`                   | Claude Code          | Copilot                 | Codex            | Grok Build                                                              | Muse Code            | What it carries                            |
 | ------------------------- | -------------------- | ----------------------- | ---------------- | ------------------------------------------------------------------- | -------------------- | ------------------------------------------ |
 | `post-model-switch`       | `PostModelSwitch`    | –                       | –                | –                      | –                    | The model the session is now using         |
 | `post-tool-use`           | `PostToolUse`        | `postToolUse`           | `PostToolUse`    | `postToolUse` (aliases: `afterShellExecution`, `afterMCPExecution`, `afterFileEdit`) | `PostToolUse`        | What the tool returned                     |
@@ -91,7 +91,7 @@ on any of them. Only the events in the preceding section are enforceable.
 ## Responses
 
 An allow is always `{}`. Arcjet never answers `permissionDecision: "allow"` or
-Cursor's `permission: "allow"`, because both are grants that skip the agent's
+Grok Build's `permission: "allow"`, because both are grants that skip the agent's
 own permission flow. Codex can also rewrite the call when an allow carries
 `updatedInput`.
 
@@ -118,7 +118,7 @@ the Console. The reason also has the following variations:
 
 The reason never includes a rule's description.
 
-| Event                   | Claude Code / Codex / Muse Code                        | Copilot                                         | Cursor                                              |
+| Event                   | Claude Code / Codex / Muse Code                        | Copilot                                         | Grok Build                                              |
 | ----------------------- | ------------------------------------------------------ | ----------------------------------------------- | --------------------------------------------------- |
 | `pre-tool-use`          | `hookSpecificOutput.permissionDecision: "deny"`        | Flat `permissionDecision` and the nested object | `{ permission: "deny", user_message, agent_message }` |
 | `permission-request`    | `hookSpecificOutput.decision: {behavior, message}`     | Flat `behavior` / `message`                     | No such hook                                        |
@@ -138,8 +138,8 @@ the shape needs more detail.
 | `pre-tool-use`          | Muse Code   | `hookSpecificOutput.hookEventName` is `PreToolUse`, `permissionDecision` is `deny`, `permissionDecisionReason` is the denial reason. |
 | `permission-request`    | Muse Code   | `hookSpecificOutput.decision.behavior` is `deny`, `message` is the denial reason. |
 | `user-prompt-submit`    | Muse Code   | Top-level `{decision: "block", reason}`. `reason` is the denial reason. |
-| `pre-tool-use`          | Cursor      | `{permission: "deny", user_message, agent_message}`. Both messages are the denial reason. Arcjet doesn't send `ask`: Cursor accepts it on this event and doesn't enforce it. |
-| `user-prompt-submit`    | Cursor      | `{continue: false, user_message}`. `user_message` is the denial reason. This is `beforeSubmitPrompt`. |
+| `pre-tool-use`          | Grok Build      | `{permission: "deny", user_message, agent_message}`. Both messages are the denial reason. Arcjet doesn't send `ask`: Grok Build accepts it on this event and doesn't enforce it. |
+| `user-prompt-submit`    | Grok Build      | `{continue: false, user_message}`. `user_message` is the denial reason. This is `beforeSubmitPrompt`. |
 
 ## Enforcement limitations
 
@@ -148,19 +148,19 @@ the shape needs more detail.
   exception: a timeout there blocks the switch. The default timeout is
   30&nbsp;seconds, and the install sets `timeout: 30` on that entry, so a slow
   response can block a legitimate switch.
-- **Codex, Cursor, and Muse Code fail closed.** None of them has an HTTP hook
+- **Codex, Grok Build, and Muse Code fail closed.** None of them has an HTTP hook
   type, so the install uses a wrapper script that posts the raw stdin to the
   vendor's URL and prints the response body. On any transport failure,
   non-2xx, or non-JSON 2xx, the wrapper writes the vendor's denial shape to
   stdout and exits 2. Codex and Muse Code treat exit 2 as a deny on
-  `PreToolUse` and `UserPromptSubmit`. Cursor is configured with
+  `PreToolUse` and `UserPromptSubmit`. Grok Build is configured with
   `failClosed: true`, so a crash, timeout, or invalid JSON also denies. A
-  wrong key denies every Codex, Cursor, and Muse Code prompt and tool call.
-- **Cursor has no `permission-request` hook.** A tool-call policy still runs
+  wrong key denies every Codex, Grok Build, and Muse Code prompt and tool call.
+- **Grok Build has no `permission-request` hook.** A tool-call policy still runs
   on `preToolUse`.
 - **Copilot can't honor a prompt denial.** It drops hook output on
   `userPromptSubmitted`. Arcjet records the decision and marks it as not
-  enforced. Claude Code, Codex, Cursor, and Muse Code honor a prompt denial.
+  enforced. Claude Code, Codex, Grok Build, and Muse Code honor a prompt denial.
 - **Codex hosted tools skip `PreToolUse`.** `WebSearch` and other hosted tools
   don't use Codex's local function-tool hook path, so a tool-call policy never
   sees them.
@@ -178,7 +178,7 @@ the shape needs more detail.
   <Link.Page href="/observe">OpenTelemetry or Compliance API ingest</Link.Page>
   to find sessions with no hook decisions.
 - **Personal accounts don't reach Arcjet.** A personal Claude, ChatGPT,
-  Copilot, or Cursor login on a corporate laptop uses the same product domains
+  Copilot, or Grok Build login on a corporate laptop uses the same product domains
   as the enterprise tier. Hooks and Compliance don't see that session. Refuse
   it at the network or device with
   <Link.Page href="/coding-agents/block-personal-accounts">account restrictions</Link.Page>.
@@ -195,7 +195,7 @@ A rule over `model` does different things depending on which agent fired the
 hook and which Execute on options you selected:
 
 - On Claude Code, it refuses a switch onto a model that isn't in the list.
-- On Codex and Cursor, it refuses the prompt and the tool call while a model
+- On Codex and Grok Build, it refuses the prompt and the tool call while a model
   that isn't in the list is selected.
 - Copilot and Muse Code aren't covered.
 
@@ -203,12 +203,12 @@ hook and which Execute on options you selected:
 | --- | --- | --- | --- | --- |
 | Claude Code | Yes. `PreModelSwitch`. | No. Those payloads have no model. | No. Same reason. | HTTP entry, same as the other Claude hooks. |
 | Codex | No. There is no switch hook. | Yes. `UserPromptSubmit` carries `model` and honors `decision: "block"`. | Yes. `PreToolUse` and `PermissionRequest` carry `model` and honor a deny. | Command wrapper. Codex has command and MCP-tool hooks, not HTTP. |
-| Cursor | No. There is no switch hook. | Yes, in the IDE. `beforeSubmitPrompt` carries `model` / `model_id` and honors `continue: false`. | Yes. `preToolUse` carries the same fields and honors `permission: "deny"`. | Command wrapper. Cursor hooks are command-only. |
+| Grok Build | No. There is no switch hook. | Yes, in the IDE. `beforeSubmitPrompt` carries `model` / `model_id` and honors `continue: false`. | Yes. `preToolUse` carries the same fields and honors `permission: "deny"`. | Command wrapper. Grok Build hooks are command-only. |
 | Muse Code | No. There is no switch hook. | No. Official hook docs don't publish a model field. | No. Same reason. | Command wrapper. Muse Code hooks are command-only. |
 | Copilot | No. | No. | No. | Not this policy. Copilot hook payloads have no model field. |
 
 A session that opened on a disallowed model and never switches is stopped on
-Codex and Cursor at the next prompt and every tool call. It isn't stopped on
+Codex and Grok Build at the next prompt and every tool call. It isn't stopped on
 Claude Code or Muse Code. Claude Code still needs the vendor's own org default
 or banned-model setting for that case.
 
@@ -218,7 +218,7 @@ Cloud agents behave as follows:
   block applies there.
 - Codex managed hooks from `requirements.toml`, MDM, or cloud config are
   trusted and can't be disabled. The wrapper applies wherever those hooks run.
-- Cursor cloud agents run `preToolUse` and don't run `beforeSubmitPrompt`.
+- Grok Build cloud agents run `preToolUse` and don't run `beforeSubmitPrompt`.
   Tool calls are refused; the prompt itself isn't, because it was submitted
   before the VM existed. Enterprise team hooks reach cloud agents. User-level
   `~/.cursor/hooks.json` doesn't.
@@ -226,10 +226,10 @@ Cloud agents behave as follows:
   `managed_hooks_path` apply to the terminal and `muse exec`.
 
 `auto`, `default`, `inherit`, and a blank model aren't members of any
-allowlist unless you listed that exact token. On Cursor they're real selector
+allowlist unless you listed that exact token. On Grok Build they're real selector
 states, and a blank result is the token `unknown`. On Claude Code, Copilot,
 and Muse Code the field is absent, which is a different case: an optional
-input that's absent doesn't make the binding incomplete. A Cursor session on
+input that's absent doesn't make the binding incomplete. A Grok Build session on
 Auto is denied unless you listed `auto`. That's a deliberate edit, not a
 default.
 
@@ -248,6 +248,6 @@ For where each agent fills `model`, see
 - <Link.Page href="/coding-agents/claude-code">Secure Claude Code</Link.Page>
 - <Link.Page href="/coding-agents/copilot">Secure GitHub Copilot</Link.Page>
 - <Link.Page href="/coding-agents/codex">Secure OpenAI Codex</Link.Page>
-- <Link.Page href="/coding-agents/cursor">Secure Cursor</Link.Page>
+- <Link.Page href="/coding-agents/cursor">Secure Grok Build</Link.Page>
 - <Link.Page href="/coding-agents/muse-code">Secure Muse Code</Link.Page>
 - <Link.Page href="/coding-agents/block-personal-accounts">Block personal coding agent accounts</Link.Page>

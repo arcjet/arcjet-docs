@@ -61,7 +61,7 @@ const codingAgents = [
   },
   {
     key: "cursor",
-    label: "Cursor",
+    label: "Grok Build",
     href: "/coding-agents/cursor",
     icon: <IconCursor />,
   },

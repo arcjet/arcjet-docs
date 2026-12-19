@@ -20,7 +20,7 @@ export const main = [
         link: "/coding-agents/claude-code",
       },
       {
-        label: "Cursor",
+        label: "Grok Build (formerly Cursor)",
         link: "/coding-agents/cursor",
       },
       {
