@@ -94,8 +94,8 @@ test.describe("SDK link migration", () => {
 
     expect(labels).toEqual([
       "Claude Code",
-      "Cursor",
       "GitHub Copilot",
+      "Grok Build",
       "Muse Code",
       "OpenAI Codex",
     ]);

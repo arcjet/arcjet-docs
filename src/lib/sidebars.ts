@@ -20,12 +20,12 @@ export const main = [
         link: "/coding-agents/claude-code",
       },
       {
-        label: "Grok Build (formerly Cursor)",
-        link: "/coding-agents/cursor",
-      },
-      {
         label: "GitHub Copilot",
         link: "/coding-agents/copilot",
+      },
+      {
+        label: "Grok Build (formerly Cursor)",
+        link: "/coding-agents/cursor",
       },
       {
         label: "Muse Code",
