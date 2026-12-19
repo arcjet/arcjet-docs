@@ -1,13 +1,13 @@
 ---
-title: "Secure Cursor"
-description: "Install Arcjet hooks for Cursor in the IDE, CLI, and cloud agents, lock them for a team or enterprise, and verify."
+title: "Secure Grok Build (formerly Cursor)"
+description: "Install Arcjet hooks for Grok Build in the IDE, CLI, and cloud agents, lock them for a team or enterprise, and verify."
 ---
 
 import { Aside, Steps } from "@astrojs/starlight/components";
 import { Link } from "@/components/link";
 import WhatIsArcjet from "/src/components/WhatIsArcjet.astro";
 
-Cursor already fires hooks for prompts and tool calls. Arcjet uses those
+Grok Build already fires hooks for prompts and tool calls. Arcjet uses those
 hooks to enforce your policies and record the session. You don't change
 how developers work.
 
@@ -26,21 +26,21 @@ configuration management.
   (`ajkey_`).
 </Aside>
 
-Cursor runs hooks as commands, not as native HTTP handlers. The install is a
+Grok Build runs hooks as commands, not as native HTTP handlers. The install is a
 small script that reads the hook payload from standard input, posts it to
 Arcjet, and writes Arcjet's response to standard output. The machine that
-runs Cursor needs `curl`.
+runs Grok Build needs `curl`.
 
 ## Choose where to deploy
 
-Cursor loads hooks from several sources. When responses conflict,
+Grok Build loads hooks from several sources. When responses conflict,
 [higher-priority sources win](https://cursor.com/docs/hooks): Enterprise,
 then Team, then Project, then User.
 
 | Mechanism | Where the files go | Reaches | Removable by a developer |
 | --------- | ------------------ | ------- | ------------------------ |
 | Enterprise (MDM) | `/Library/Application Support/Cursor/hooks.json` (macOS), `/etc/cursor/hooks.json` (Linux, WSL), `C:\ProgramData\Cursor\hooks.json` (Windows), plus scripts beside that file | That device: Agent Chat, Cmd+K, and the CLI | Local administrator only |
-| Team hooks | Cursor dashboard, Enterprise plan | Members of the team, including [cloud agents](#cloud-agents) | Only from the dashboard |
+| Team hooks | Grok Build dashboard, Enterprise plan | Members of the team, including [cloud agents](#cloud-agents) | Only from the dashboard |
 | Project hooks | `.cursor/hooks.json`, committed | Sessions in that repository, including cloud agents | Yes |
 | User hooks | `~/.cursor/hooks.json` | That developer's local IDE and CLI | Yes |
 
@@ -186,15 +186,15 @@ try {
 `https://decide.arcjet.com/v1/agent-hooks/<vendor>?event=<event>` with
 `Authorization: Bearer $ARCJET_KEY`, prints the body, and exits 0. On
 failure it prints the denial shape for that vendor and event and exits 2.
-Cursor is configured with `failClosed: true`, so a crash, timeout, or
-invalid JSON denies as well. A wrong key denies every Cursor prompt and
+Grok Build is configured with `failClosed: true`, so a crash, timeout, or
+invalid JSON denies as well. A wrong key denies every Grok Build prompt and
 tool call. The script does not log the body.
 
 ## Install the hooks
 
 This template is a complete setup. Put this file in the repository as
 `.cursor/hooks.json`. It installs every enforcement point plus the recorded
-events worth keeping. It omits `matcher`, so Arcjet sees every tool Cursor
+events worth keeping. It omits `matcher`, so Arcjet sees every tool Grok Build
 reports on `preToolUse`.
 
 IDE sessions run both `preToolUse` and `beforeSubmitPrompt`. Cloud agents
@@ -203,7 +203,7 @@ because it was submitted before the VM existed. Enterprise team hooks
 reach cloud agents. User-level `~/.cursor/hooks.json` does not. A
 repository file on the default branch is what cloud agents load.
 
-Cursor has no model-switch hook. A model-list policy refuses the prompt
+Grok Build has no model-switch hook. A model-list policy refuses the prompt
 and the tool call while a model that isn't in the list is selected. For
 more information about writing the list, see
 <Link.Page href="/coding-agents/hooks#allowed-models">Allowed models</Link.Page>.
@@ -289,32 +289,32 @@ directory.
 
 ### What the hooks do
 
-Cursor runs every matching hook for an event, so these entries add one
+Grok Build runs every matching hook for an event, so these entries add one
 request of latency (typically a few tens of milliseconds).
 
 - The wrapper posts to `https://decide.arcjet.com/v1/agent-hooks/cursor`
-  with `event` as a query parameter. Policy inputs identify Cursor as
+  with `event` as a query parameter. Policy inputs identify Grok Build as
   `agent_vendor: cursor` and `agent_product: cursor`.
 - `preToolUse` runs on **Tool call**. The wrapper sends
-  `event=pre-tool-use`. Cursor fires it for `Shell`, `Read`, `Write`,
+  `event=pre-tool-use`. Grok Build fires it for `Shell`, `Read`, `Write`,
   MCP, `Task`, and the other agent tools. `beforeSubmitPrompt` runs on
-  **Prompt** (`event=user-prompt-submit`). Cursor honors a prompt
-  denial. Cursor has no permission-request or prompt-expansion hook.
-- Cursor also has `beforeShellExecution`, `beforeMCPExecution`, and
+  **Prompt** (`event=user-prompt-submit`). Grok Build honors a prompt
+  denial. Grok Build has no permission-request or prompt-expansion hook.
+- Grok Build also has `beforeShellExecution`, `beforeMCPExecution`, and
   `beforeReadFile`. They alias onto `pre-tool-use` and fire in addition
   to `preToolUse`. This template uses `preToolUse` so one entry covers
   every tool without posting the same call twice. The matching after
   hooks (`afterShellExecution`, `afterMCPExecution`, `afterFileEdit`)
   alias onto `post-tool-use`. Don't install those either.
-- Cursor reports `Shell`, `Read`, `Write`, `Grep`, `Delete`, and `Task`.
+- Grok Build reports `Shell`, `Read`, `Write`, `Grep`, `Delete`, and `Task`.
   Arcjet maps those to `shell`, `file_read`, `file_write`, and `agent`.
-  That list is the tools Cursor reports today. A name that isn't in it
+  That list is the tools Grok Build reports today. A name that isn't in it
   is `tool_kind: other`, so a rule over the kind never matches it. A
   specialized before-hook that omits `tool_name` is inferred as
   `Shell`, `Read`, or `Write`.
 - Omit `matcher`. A matcher that lists only `Shell` or `Write` leaves
   reads, MCP tools, and Task calls outside the policy.
-- `failClosed: true` on the two enforcement entries. Cursor's default is
+- `failClosed: true` on the two enforcement entries. Grok Build's default is
   fail-open: a crash, a timeout, or invalid JSON lets the action through.
 - `timeout` on every entry. Five seconds is a sensible ceiling for a
   policy decision.
@@ -331,7 +331,7 @@ request of latency (typically a few tens of milliseconds).
 
 ### What Arcjet answers
 
-The wrapper prints Arcjet's JSON to standard output. Cursor reads that as
+The wrapper prints Arcjet's JSON to standard output. Grok Build reads that as
 the hook result. Echo the body as-is.
 
 | Event                | Denial body | Honored |
@@ -339,14 +339,14 @@ the hook result. Echo the body as-is.
 | `pre-tool-use`       | `{ "permission": "deny", "user_message": "REASON", "agent_message": "REASON" }` | Yes |
 | `user-prompt-submit` | `{ "continue": false, "user_message": "REASON" }` | Yes |
 
-An allow is `{}`. Cursor treats `permission: "allow"` as a grant that
+An allow is `{}`. Grok Build treats `permission: "allow"` as a grant that
 skips its own permission flow. `REASON` is the denial reason. It names the
 rule IDs that fired, the denying policy's label and decision ID, and a link
 to report an error (a false positive or a false negative). It never includes a rule's description.
 
 ## Supply the Arcjet key
 
-The script reads `ARCJET_KEY` from the environment. Export it where Cursor
+The script reads `ARCJET_KEY` from the environment. Export it where Grok Build
 runs, or inject it through your configuration-management tooling. Never
 commit a literal key.
 
@@ -356,17 +356,17 @@ Activity's Actor column comes from `X-Arcjet-Principal`. That value is
 **untrusted**: it is an assertion from the same configuration that holds
 the API key, not proof of identity, and it never becomes the Guard actor.
 
-Cursor also sends `user_email` on the hook payload when the developer is
+Grok Build also sends `user_email` on the hook payload when the developer is
 signed in. Arcjet reads the asserted principal from the header, not from
 that field.
 
 The install script picks the principal in this order:
 
-1. `CURSOR_USER_EMAIL` – injected by Cursor in local signed-in IDE and
+1. `CURSOR_USER_EMAIL` – injected by Grok Build in local signed-in IDE and
    CLI sessions; unset on cloud agent VMs
 2. `ARCJET_PRINCIPAL` – an explicit override you inject (MDM, secrets
    managers, or a cloud agent environment)
-3. `GIT_AUTHOR_EMAIL`, then `GIT_AUTHOR_NAME` – the git author Cursor
+3. `GIT_AUTHOR_EMAIL`, then `GIT_AUTHOR_NAME` – the git author Grok Build
    injects on some cloud agents
 4. The Cloud Agent socket – `CURSOR_AGENT_SOCKET`. The wrapper
    requests `turn/user-email` (who submitted the current turn), then
@@ -378,7 +378,7 @@ The install script picks the principal in this order:
 5. `$USER`, then `$USERNAME` – the OS account, only when the value is
    not `ubuntu`. Empty is better than a misleading Actor.
 
-The script does not read `git config`. Cursor sets that to
+The script does not read `git config`. Grok Build sets that to
 `Cursor Agent` on cloud VMs, which is the bot.
 
 Cloud agent VMs run as `ubuntu` and do not set `CURSOR_USER_EMAIL`.
@@ -402,7 +402,7 @@ from the repository. Commit `.cursor/hooks.json` and
 `.cursor/hooks/arcjet-hook.sh` so the cloud VM can execute them.
 
 The template prefers `CURSOR_USER_EMAIL`, then `ARCJET_PRINCIPAL`,
-then the git author Cursor injects, then the Cloud Agent socket
+then the git author Grok Build injects, then the Cloud Agent socket
 (`CURSOR_AGENT_SOCKET`, turn email then owner email). Cloud agent
 VMs run as `ubuntu` and do not set `CURSOR_USER_EMAIL`; some also
 leave the git author unset. The wrapper skips `ubuntu` rather than
@@ -458,4 +458,4 @@ add `decide.arcjet.com` to the allowlist for **Default + allowlist** or
 - <Link.Page href="/coding-agents/copilot">Secure GitHub Copilot</Link.Page>
 - <Link.Page href="/coding-agents/codex">Secure OpenAI Codex</Link.Page>
 - <Link.Page href="/coding-agents/muse-code">Secure Muse Code</Link.Page>
-- <Link.Page href="/coding-agents/block-personal-accounts">Block personal coding agent accounts</Link.Page> – keep personal Cursor and other agents off the managed network
+- <Link.Page href="/coding-agents/block-personal-accounts">Block personal coding agent accounts</Link.Page> – keep personal Grok Build and other agents off the managed network

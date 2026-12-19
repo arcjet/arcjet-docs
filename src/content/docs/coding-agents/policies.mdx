@@ -1,6 +1,6 @@
 ---
 title: "Coding agent policies"
-description: "The fixed input contract a coding agent policy reads, the starter policies for Claude Code, GitHub Copilot, Muse Code, OpenAI Codex, and Cursor, and how to write and roll out your own."
+description: "The fixed input contract a coding agent policy reads, the starter policies for Claude Code, GitHub Copilot, Muse Code, OpenAI Codex, and Grok Build (formerly Cursor), and how to write and roll out your own."
 ---
 
 import { Aside, Steps } from "@astrojs/starlight/components";
@@ -81,7 +81,7 @@ Arcjet builds every input from the hook payload. Read a value in Rego as
 | `session`         | String      | The agent's session ID, which also correlates the recorded activity        |
 | `principal`       | String      | The asserted developer identity from `X-Arcjet-Principal`. Untrusted       |
 | `cwd`             | String      | The agent's working directory                                              |
-| `permission_mode` | String      | The agent's own permission mode, when it reports one. Claude Code sends `default`, `plan`, `acceptEdits`, `auto`, `dontAsk`, or `bypassPermissions` (Manual arrives as `default`). Codex sends `default`, `plan`, `acceptEdits`, `dontAsk`, or `bypassPermissions` (no `auto`). Empty for Copilot, Cursor, and Muse Code, which do not report a mode on the hook payload. |
+| `permission_mode` | String      | The agent's own permission mode, when it reports one. Claude Code sends `default`, `plan`, `acceptEdits`, `auto`, `dontAsk`, or `bypassPermissions` (Manual arrives as `default`). Codex sends `default`, `plan`, `acceptEdits`, `dontAsk`, or `bypassPermissions` (no `auto`). Empty for Copilot, Grok Build, and Muse Code, which do not report a mode on the hook payload. |
 | `tool_name`       | String      | The tool about to be called, verbatim                                      |
 | `tool_kind`       | String      | `shell`, `file_read`, `file_write`, `web`, `mcp`, `agent`, or `other`      |
 | `command`         | String      | The shell command text, for a shell call                                   |
@@ -102,7 +102,7 @@ They are not inputs.
 
 ### Where `model` is filled
 
-| Execute on | Claude Code | Codex | Cursor | Muse Code | Copilot |
+| Execute on | Claude Code | Codex | Grok Build | Muse Code | Copilot |
 | --- | --- | --- | --- | --- | --- |
 | **Model switch** | `to_model` | event does not fire | event does not fire | event does not fire | event does not fire |
 | **Prompt** | absent | `model` on `UserPromptSubmit` | `model_id`, else `model`, on `beforeSubmitPrompt` | absent | absent |
@@ -115,7 +115,7 @@ A required input that is absent does. That is why `model` is required only on
 required on Tool call or Prompt would deny every Claude Code, Copilot,
 and Muse Code call.
 
-On Cursor, `model_id` if it is a non-blank string, otherwise `model`,
+On Grok Build, `model_id` if it is a non-blank string, otherwise `model`,
 lowercased. The tokens `auto`, `default`, and `inherit` are kept as those
 tokens. A blank result is the token `unknown`. On Codex, missing or blank is
 treated as absent, not as `unknown`. On Claude Code, Copilot, and Muse
@@ -129,7 +129,7 @@ any id that happens to include those letters.
 
 The agents spell their tools differently so Arcjet normalizes them to a consistent `tool_kind`. Matching is case-insensitive. Muse Code also accepts the Claude Code names. A name that isn't in this table is `tool_kind: other`, so a rule over the kind never matches it.
 
-| `tool_kind`  | Claude Code and Copilot                                    | Copilot CLI                                   | Codex                                                          | Cursor                          | Muse Code                                  |
+| `tool_kind`  | Claude Code and Copilot                                    | Copilot CLI                                   | Codex                                                          | Grok Build                          | Muse Code                                  |
 | ------------ | ---------------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------- | ------------------------------- | ------------------------------------------ |
 | `shell`      | `Bash`, `BashOutput`, `KillShell`                          | `powershell`                                  | `Bash`, `exec_command`                                         | `Shell`                         | `bash`                                     |
 | `file_read`  | `Read`, `Glob`, `Grep`, `NotebookRead`                     | `view`, `rg`                                  | `Read`, `Glob`, `Grep`, `NotebookRead`                         | `Read`, `Grep`                  |                                            |
@@ -254,9 +254,9 @@ Arcjet will run every policy attached to the specific event in one round trip so
 | `coding-agent.egress-allowlist` | Fetches to hosts outside a list written into the policy |
 | `coding-agent.destination-threat` | A destination whose IP threat risk is high or critical |
 | `coding-agent.sensitive-info` | Card numbers and Social Security numbers in a prompt |
-| `coding-agent.model-allowlist` | A model switch, prompt, or tool call whose model is outside the list the author wrote in Rego. Claude Code denies the switch only; Codex and Cursor deny the prompt and the tool call; Copilot and Muse Code are not covered. |
+| `coding-agent.model-allowlist` | A model switch, prompt, or tool call whose model is outside the list the author wrote in Rego. Claude Code denies the switch only; Codex and Grok Build deny the prompt and the tool call; Copilot and Muse Code are not covered. |
 | `coding-agent.session-analysis` | Risky follow-up calls once Arcjet flags the session, such as after a confirmed prompt injection or offensive security activity. See <Link.Page href="/coding-agents/session-analysis">Session analysis</Link.Page> |
-| `coding-agent.no-auto-mode` | Tool calls while `permission_mode` is `auto`, `bypassPermissions`, or `dontAsk` (Claude Code and Codex; Copilot, Cursor, and Muse Code do not report a mode) |
+| `coding-agent.no-auto-mode` | Tool calls while `permission_mode` is `auto`, `bypassPermissions`, or `dontAsk` (Claude Code and Codex; Copilot, Grok Build, and Muse Code do not report a mode) |
 | `coding-agent.aws-access` | The AWS CLI (including `/…/aws`), AWS API hosts in `destinations`, and AWS credential paths / env-name markers |
 | `coding-agent.offensive-tooling` | Installing or running offensive security tools, such as `nmap`, `impacket`, and `mimikatz`, however the command is written. A dry-run rule records commands whose program Arcjet can't read |
 | `coding-agent.unpinned-packages` | Dry run only: package runners that fetch a package without an exact version, and containers run without an image digest |
@@ -385,14 +385,14 @@ three rules:
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
 | `mcp-config-write`       | A file tool that writes a configuration file, or an `apply_patch` sent through the shell that targets one                     |
 | `mcp-config-shell-write` | A shell command that writes a configuration file: a `>` redirect, `cp`, `mv`, `ln`, `install`, or `rsync` into it, `tee`, `sed -i`, or `dd of=` |
-| `mcp-add-command`        | An agent command that registers a server, such as `claude mcp add`, `codex mcp add`, or `npx … mcp add`, and `code --add-mcp` or the same flag on Cursor or Windsurf |
+| `mcp-add-command`        | An agent command that registers a server, such as `claude mcp add`, `codex mcp add`, or `npx … mcp add`, and `code --add-mcp` or the same flag on Grok Build or Windsurf |
 
 The starter knows the configuration files of the common coding agents and
 editors:
 
 - `.mcp.json`, `.claude.json`, `.claude/settings.json`, and
   `.claude/settings.local.json` for Claude Code
-- `.cursor/mcp.json` for Cursor, `.vscode/mcp.json` for VS Code, and
+- `.cursor/mcp.json` for Grok Build, `.vscode/mcp.json` for VS Code, and
   `.copilot/mcp-config.json` for Copilot CLI
 - `.codex/config.toml` for Codex, `.gemini/settings.json` for Gemini CLI, and
   `.kiro/settings/mcp.json` for Kiro
@@ -539,20 +539,20 @@ when it runs: **Tool call**, **Prompt**, and **Model switch**. The hook file
 does not name the policy.
 
 A model switch, prompt, or tool call whose model is outside the list in the
-policy. Claude Code denies the switch only; Codex and Cursor deny the
+policy. Claude Code denies the switch only; Codex and Grok Build deny the
 prompt and the tool call; Copilot and Muse Code are not covered.
 
 Selecting all three Execute on options is how you get that coverage. A
 policy that reads `model` and is attached only to Tool call refuses Codex
-and Cursor tools and never sees a Claude Code switch. Clearing Model
+and Grok Build tools and never sees a Claude Code switch. Clearing Model
 switch leaves Claude Code unenforced. Clearing Tool call and Prompt
-leaves Codex and Cursor unenforced. Muse Code has no switch hook and no
+leaves Codex and Grok Build unenforced. Muse Code has no switch hook and no
 published model field, so this starter does not cover it.
 
 The set in the example is a placeholder. The three ids are one per vendor
 we enforce, so you can see that the list is not Claude-only. Replace it
 with the ids you allow before the rule goes live. `auto` is not in the
-list, so a Cursor session on Auto is denied unless you listed `auto`.
+list, so a Grok Build session on Auto is denied unless you listed `auto`.
 That is a deliberate edit, not a default.
 
 ```rego
@@ -567,7 +567,7 @@ deny contains "disallowed-model" if {
 `input.values.model` is false when the input is absent or `""`, so Claude
 Code, Copilot, and Muse Code prompt and tool events do not match. Claude
 Code `pre-model-switch` always has the input, so an id outside the list
-matches. Codex and Cursor match whenever the translated id is outside
+matches. Codex and Grok Build match whenever the translated id is outside
 the list.
 
 The denial reason sent to the agent names the rule ID `disallowed-model`,
@@ -640,10 +640,10 @@ prompts.
 
 Publish `coding-agent.no-auto-mode` on **Tool call** to refuse those modes
 and allow tool calls when the mode is `default`, `plan`, or `acceptEdits`
-(or when the vendor does not report a mode). Copilot, Cursor, and Muse
+(or when the vendor does not report a mode). Copilot, Grok Build, and Muse
 Code leave `permission_mode` empty on the hook payload Arcjet receives, so
 this starter does not deny their calls from mode alone. Copilot's Bypass
-Approvals / Autopilot settings and Cursor's Run Modes are separate product
+Approvals / Autopilot settings and Grok Build's Run Modes are separate product
 controls; enforce tool and destination policies for those agents instead.
 
 ```rego
@@ -941,7 +941,7 @@ after injection or sensitive-information findings earlier in the session.
 - <Link.Page href="/coding-agents/copilot">Secure GitHub Copilot</Link.Page>
 - <Link.Page href="/coding-agents/muse-code">Secure Muse Code</Link.Page>
 - <Link.Page href="/coding-agents/codex">Secure OpenAI Codex</Link.Page>
-- <Link.Page href="/coding-agents/cursor">Secure Cursor</Link.Page>
+- <Link.Page href="/coding-agents/cursor">Secure Grok Build</Link.Page>
 - <Link.Page href="/coding-agents/block-personal-accounts">Block personal coding agent accounts</Link.Page>
 - <Link.Page href="/guards/threat-detection">Threat detection</Link.Page> – Arcjet threat intel signals, allowlist bypass, and limits
 - <Link.Page href="/guards/rego">Write policies in Rego</Link.Page> – the language, the profile, and its exclusions

@@ -60,16 +60,16 @@ const codingAgents = [
     icon: <IconClaudeAgentSdk />,
   },
   {
-    key: "cursor",
-    label: "Cursor",
-    href: "/coding-agents/cursor",
-    icon: <IconCursor />,
-  },
-  {
     key: "github-copilot",
     label: "GitHub Copilot",
     href: "/coding-agents/copilot",
     icon: <IconGitHub />,
+  },
+  {
+    key: "cursor",
+    label: "Grok Build",
+    href: "/coding-agents/cursor",
+    icon: <IconCursor />,
   },
   {
     key: "muse-code",

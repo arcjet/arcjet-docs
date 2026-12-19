@@ -1,6 +1,6 @@
 ---
 title: "Deploy the endpoint agent"
-description: "Install Arcjet Discovery on a Mac, approve its network extension, enroll it in your project, and verify reporting before an MDM rollout."
+description: "Install the Arcjet Discovery endpoint agent on macOS and Windows devices, enroll them in your project, and verify reporting before an MDM rollout."
 ---
 
 import { Link } from "@/components/link";
@@ -13,12 +13,11 @@ connections to AI services to your Arcjet project.
 The agent runs in the background as a system service, so it keeps reporting
 without anyone opening an app. For more information about what it reports, see <Link.Page href="/shadow-ai/data-collected">What Discovery collects</Link.Page>.
 
-The procedures on this page cover the Mac installer. Start with one pilot Mac,
-then use your MDM tool for a wider rollout. You can also install on one Mac
-without MDM, with a local administrator approving the macOS permissions.
-For Windows devices, contact <Link.Page href="/support">Arcjet support</Link.Page> for deployment guidance.
+The agent monitors AI connections on every managed device, and it blocks new
+connections to AI providers that you prohibit. Start with one pilot device,
+then use your MDM tool for a wider rollout. For Windows PCs, see <Link.Page href="/shadow-ai/deploy#deploy-on-windows">Deploy on Windows</Link.Page>.
 
-## Before you begin
+## Before you begin on macOS
 
 Make sure that you have the following:
 
@@ -87,17 +86,17 @@ removal.
 3. In Console's **Manual install** tab, enter a **Mac name**, choose a token
    expiry, and select **Generate enrollment token**. This token enrolls one
    Mac and is shown only once. Create it close to installation time.
-4. In Terminal on that Mac, run:
+4. In Terminal on that Mac, run the installed app in your own desktop
+   session, without `sudo`:
 
    ```sh
-   sudo /bin/bash \
-     "/Library/Application Support/Arcjet/enroll-managed.sh" \
-     --interactive
+   /Applications/Arcjet.app/Contents/MacOS/Arcjet enroll
    ```
 
-   Enter your administrator password, paste the token at the hidden prompt,
-   and enter the same Mac name. Use letters, numbers, spaces, dots,
-   underscores, or hyphens. The token doesn't enter shell history.
+   Approve the administrator dialog, then paste the token at the hidden
+   prompt. Follow the prompts to turn on the network extension and content
+   filter. The token doesn't enter shell history. The package also installs
+   this command as `arcjetctl enroll`.
 
 5. Return to Arcjet. Setup progresses through **Installed**, **Extension
    approved**, **Enrolled**, and **Reporting**. Then follow <Link.Page href="/shadow-ai/deploy#verify-the-local-installation">the local installation checks</Link.Page> and <Link.Page href="/shadow-ai/deploy#confirm-that-devices-are-reporting">reporting checks</Link.Page>.
@@ -133,17 +132,19 @@ unattended deployment, install the device profile before the package.
    - `ENROLLMENT_TOKEN`: the token shown once in Console.
    - `MAC_NAME`: the name that identifies this Mac in your inventory.
 
-   Run the installed wrapper as root:
+   Run the installed app as root, with its full path, because an MDM job's
+   `PATH` may not include `/usr/local/bin`:
 
    ```sh
-   /bin/bash "/Library/Application Support/Arcjet/enroll-managed.sh"
+   /Applications/Arcjet.app/Contents/MacOS/Arcjet enroll --stdin
    ```
 
    Configure secret redaction in the MDM job and keep shell tracing disabled.
    Don't embed the token in a script, command argument, profile, package, or
-   log. The wrapper pauses a running service for enrollment and restores it
-   even if enrollment fails. A service that an administrator deliberately
-   stopped stays stopped.
+   log. The command enrolls through the running service, so leave the service
+   running. If the job times out, rerun the same job. Scripts that ran
+   `enroll-managed.sh` need this command instead, because current packages
+   don't install that script.
 
 5. Confirm the pilot Mac's local installation and reporting before adding
    devices. Verify reporting after closing app windows, restarting the service
@@ -160,19 +161,17 @@ Run these commands as a local administrator, or as root through MDM without
 `sudo`:
 
 ```sh
+/Applications/Arcjet.app/Contents/MacOS/Arcjet status --json
 sudo /Applications/Arcjet.app/Contents/MacOS/ArcjetService \
   verify-install
-sudo /Applications/Arcjet.app/Contents/MacOS/ArcjetService \
-  status
 ```
 
 `verify-install` checks that the service and filter are running the installed
 version and build. Exit code `0` means the local check passed; `75` means a
 restart is still required. Investigate other failures before continuing.
 
-In the status output, check `filterRunning`, `isConfigured`, `needsAttention`,
-and the service and filter release information. A successful local check
-doesn't establish that Arcjet received a report.
+In the status output, check the project and device name. A successful local
+check doesn't establish that Arcjet received a report.
 
 ## Confirm that devices are reporting
 
@@ -230,16 +229,176 @@ installing an older package is a supported rollback.
    from revoking the enrollment token.
 2. For an MDM deployment, remove the Arcjet configuration profile and wait for
    the Mac to acknowledge removal. A forced policy prevents local deactivation.
-3. As a local administrator, run the installed uninstaller, or run it as root
-   through MDM without `sudo`:
+3. Run the installed app in the logged-in user's Terminal, or as root through
+   MDM:
 
    ```sh
-   sudo /bin/bash \
-     "/Library/Application Support/Arcjet/uninstall-managed.sh" \
-     --confirm
+   /Applications/Arcjet.app/Contents/MacOS/Arcjet uninstall
    ```
 
-   If the command exits with `75`, restart the Mac and run it again. The
-   uninstaller deactivates the extension, stops the service, removes the local
-   reporting credential, and removes the app. Previously reported activity
-   remains in Arcjet.
+   The command removes the content filter, deactivates the network extension,
+   stops the service, and removes the reporting credential, local data, and
+   app. Exit code `0` means removal succeeded. If the output says
+   `Network extension: removed at next restart`, Discovery is already off and
+   macOS finishes removal at the next restart. Exit code `77` means macOS needs
+   interactive approval, so run the command in the logged-in user's Terminal.
+   Previously reported activity remains in Arcjet.
+
+## Deploy on Windows
+
+The Windows agent runs as the **Arcjet Agent** background service, with an
+Arcjet app in the notification area. It reports connections from every
+account on the PC, including after people sign out.
+
+### Before you begin on Windows
+
+Make sure that you have the following:
+
+- An Arcjet team administrator who can select the project and create
+  enrollment tokens.
+- A PC running x64 or ARM64 Windows, and a local administrator, or
+  permission to deploy Win32 apps and scripts in the system context through
+  your MDM tool, such as Microsoft Intune.
+- The signed Arcjet MSI for each architecture in your fleet. Get it from
+  <Link.Page href="/support">Arcjet support</Link.Page>. Deploy the x64 MSI to
+  x64 PCs and the ARM64 MSI to ARM64 PCs.
+- Network access to `api.arcjet.com` for enrollment and `decide.arcjet.com`
+  for reporting, over HTTPS. Detection updates also use `detections.arcjet.com`.
+
+### Install on one PC
+
+1. Open the signed MSI and approve the Windows administrator prompt. Arcjet
+   opens when installation finishes. If it doesn't, open **Arcjet** from
+   **Start**.
+2. In the [Arcjet Console](https://console.arcjet.com), open your project's
+   **Discovery > Deploy Arcjet**, select **Windows** and **Manual install**,
+   and generate a one-device enrollment token.
+3. On the PC, open 64-bit PowerShell in your desktop session and run:
+
+   ```powershell
+   & "$env:ProgramFiles\Arcjet\Agent\ArcjetAgent.exe" enroll
+   ```
+
+   Approve the Windows administrator prompt, then paste the token at the
+   hidden prompt. To set a device name other than the PC's name, add
+   `--name "DEVICE_NAME"`. The command restarts the service, waits up to 90
+   seconds for the first report, then prints `Discovery and reporting are
+   working` and a link to the PC in the Console.
+
+To connect your own PC without a token, open **Arcjet** from **Start**,
+choose **Sign in to Arcjet**, and choose your organization and project. The
+Windows account that signs in needs local administrator rights.
+
+### Deploy through Intune or another MDM tool
+
+1. Deploy the MSI as a Win32 app in the system context, with this silent
+   install command. Replace `MSI_PATH` with the path to the MSI in your
+   deployment.
+
+   ```cmd
+   msiexec /i "MSI_PATH" /qn /norestart
+   ```
+
+   The MSI installs and starts the **Arcjet Agent** service. Exit code `3010`
+   means the PC needs a restart. On an ARM64 PC, the x64 MSI stops before it
+   changes anything and exits with `1603`. For other MDM tools, run the same
+   command in an administrator context. For more information, see
+   [Microsoft's Intune Win32 app guide](https://learn.microsoft.com/en-us/intune/app-management/deployment/add-win32).
+
+2. In the Console, open **Discovery > Deploy Arcjet**, select **Windows** and
+   **MDM rollout**. Enter a rollout name, set the token expiry and maximum
+   number of devices, then select **Generate enrollment token**.
+3. After the MSI finishes installing, run an enrollment script in the system
+   context, such as an Intune PowerShell script. Use your MDM's protected
+   secret delivery to supply this JSON to the script at runtime as
+   `$enrollmentJson`:
+
+   ```json
+   { "token": "ENROLLMENT_TOKEN", "deviceName": "DEVICE_NAME" }
+   ```
+
+   Replace the following:
+
+   - `ENROLLMENT_TOKEN`: the token shown once in the Console.
+   - `DEVICE_NAME`: the name that identifies this PC in your inventory.
+
+   In 64-bit PowerShell, send the JSON to the agent and return its exit code
+   to your MDM:
+
+   ```powershell
+   $ErrorActionPreference = 'Stop'
+   $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+   $enrollmentJson | & "$env:ProgramFiles\Arcjet\Agent\ArcjetAgent.exe" enroll --stdin
+   exit $LASTEXITCODE
+   ```
+
+   Keep the token out of the MSI, the script source, command arguments, and
+   logs. Exit code `0` means enrollment succeeded. If the script exits with `5`
+   or `7`, retry with the same token and device name. Exit code `3` means the
+   script didn't run with administrator rights, and `6` means Arcjet rejected
+   the token.
+
+4. Confirm the pilot PC's status and reporting before you add devices.
+
+A silent install doesn't open the app. Arcjet opens in the notification area
+when each person next signs in to Windows.
+
+### Check a Windows PC
+
+Run the agent in a desktop terminal, or as SYSTEM from your MDM. It doesn't
+need administrator rights.
+
+```powershell
+& "$env:ProgramFiles\Arcjet\Agent\ArcjetAgent.exe" status --json
+```
+
+`enrollment.state` is `enrolled` after enrollment succeeds and `revoked`
+after Arcjet rejects the PC's access. `reporting.state` describes uploads.
+Then open an AI app or website on the PC, and confirm fresh activity for it in
+**Discovery > Devices**. A heartbeat alone doesn't verify connection capture.
+
+To replace a managed PC's access key without enrolling it again, run
+`ArcjetAgent.exe rotate-access-key` as SYSTEM or from an elevated terminal.
+Discovery pauses for a few seconds while the service restarts, and unsent
+activity is kept.
+
+### Update the Windows agent
+
+Deploy the newer MSI over the current installation with the same silent
+install command. With Intune supersedence, let the MSI upgrade the old
+version in place. The upgrade keeps the enrollment, unsent connections, and
+local history. Schedule a restart if Windows Installer returns `3010`.
+
+### Remove the Windows agent
+
+1. Revoke the PC from **Discovery > Devices** in the Console.
+2. Run the installed agent as SYSTEM from your MDM, or in an elevated
+   terminal:
+
+   ```powershell
+   & "$env:ProgramFiles\Arcjet\Agent\ArcjetAgent.exe" uninstall
+   ```
+
+   The command waits up to 2 minutes for the service to see the revocation,
+   then removes the app, the **Arcjet Agent** service, and
+   `%ProgramData%\Arcjet\Agent`, which holds the reporting credential and
+   unsent connections. To remove Arcjet from a PC that can't reach Arcjet,
+   add `--force`, then revoke the PC in the Console when you can.
+
+To uninstall with `msiexec /x "MSI_PATH" /qn /norestart` instead, first clear
+enrollment by running `ArcjetAgent.exe unenroll` as SYSTEM, and add
+`ARCJET_REMOVE_DATA=1` to delete the local data. Activity already reported to
+Arcjet stays in your project.
+
+## Block AI providers
+
+Local provider governance is off by default. When you turn it on and mark a
+provider as prohibited in the Console, the agent on each managed macOS and
+Windows device blocks new connections to that provider, records each blocked
+attempt, and notifies the person. The Arcjet app shows the provider as
+**Prohibited**. Approving a provider records the decision; your other network
+controls still apply.
+
+Blocking matches the provider's hosts, so it can't separate a personal account
+from a company account at the same provider. On macOS, opt-in HTTPS inspection
+can allow only your organization's workspace at OpenAI and Anthropic.

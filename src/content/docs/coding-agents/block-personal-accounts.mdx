@@ -1,6 +1,6 @@
 ---
 title: "Block personal coding agent accounts"
-description: "Keep personal Claude Code, Codex, Copilot, and Cursor accounts off managed networks so only the approved tenant reaches Arcjet hooks and Compliance."
+description: "Keep personal Claude Code, Codex, Copilot, and Grok Build (formerly Cursor) accounts off managed networks so only the approved tenant reaches Arcjet hooks and Compliance."
 tableOfContents:
   minHeadingLevel: 2
   maxHeadingLevel: 2
@@ -10,7 +10,7 @@ import { Aside, Steps, Tabs, TabItem } from "@astrojs/starlight/components";
 import { Link } from "@/components/link";
 
 Arcjet hooks and Claude Compliance see sessions that authenticate to your
-approved tenant. They don't see a personal Claude, ChatGPT, Copilot, or Cursor
+approved tenant. They don't see a personal Claude, ChatGPT, Copilot, or Grok Build
 account on the same laptop. Those products share domains with the enterprise
 tier, so a hostname allowlist doesn't separate them.
 
@@ -45,7 +45,7 @@ uses one. Don't append a second copy.
 | Codex | Header overwrite, plus local Codex requirements | chatgpt.com | `ChatGPT-Allowed-Workspace-Id` |
 | Copilot | Plan-based DNS allow and block | `*.business.githubcopilot.com`, `*.enterprise.githubcopilot.com`, `*.individual.githubcopilot.com` | Copilot plan endpoints |
 | Copilot (EMU) | Header overwrite | github.com, api.github.com, `*.githubcopilot.com` | `sec-GitHub-allowed-enterprise` |
-| Cursor | MDM policy on the device | Cursor editor | `AllowedTeamId` |
+| Grok Build | MDM policy on the device | Grok Build editor | `AllowedTeamId` |
 
 <Tabs>
 <TabItem label="Claude Code">
@@ -326,14 +326,14 @@ Then install
 on the approved client.
 
 </TabItem>
-<TabItem label="Cursor">
+<TabItem label="Grok Build">
 
-Cursor has no tenant-restriction HTTP header. Personal accounts are
-refused on the device: MDM sets `AllowedTeamId`, and Cursor logs out any
-other team ID. Cursor also asks you to exclude its domains from SSL
+Grok Build has no tenant-restriction HTTP header. Personal accounts are
+refused on the device: MDM sets `AllowedTeamId`, and Grok Build logs out any
+other team ID. Grok Build also asks you to exclude its domains from SSL
 inspection, so don't invent a header on that traffic.
 
-You need a Cursor Enterprise team and an MDM channel (Jamf, Intune, Group
+You need a Grok Build Enterprise team and an MDM channel (Jamf, Intune, Group
 Policy, or Linux policy JSON). Find the team ID by opening
 [cursor.com/dashboard](https://cursor.com/dashboard) and selecting the team
 name.
@@ -361,18 +361,18 @@ Linux policy file `~/.cursor/policy.json`:
 Replace `TEAM_ID` with your team ID. A personal login is logged out and
 can't retry until an allowed team is used.
 
-For platform files and the full profile, see Cursor
+For platform files and the full profile, see Grok Build
 [Identity and access management](https://cursor.com/docs/enterprise/identity-and-access-management)
 and
 [Deployment patterns](https://cursor.com/docs/enterprise/deployment-patterns).
 
-`AllowedTeamId` governs editor sign-in. A Cursor CLI session that uses
+`AllowedTeamId` governs editor sign-in. A Grok Build CLI session that uses
 `CURSOR_API_KEY` is a separate credential path.
 
 ### Verify
 
 On a managed device, sign in with the approved team. Then sign in with a
-personal Cursor account and confirm Cursor logs the session out.
+personal Grok Build account and confirm Grok Build logs the session out.
 
 </TabItem>
 </Tabs>
@@ -386,8 +386,8 @@ personal Cursor account and confirm Cursor logs the session out.
   request. Nothing is sent to Arcjet.
 - Netskope may show no block event for Claude. It inserts a header;
   Anthropic returns the `403`.
-- Codex API keys and Cursor CLI API keys can bypass a ChatGPT workspace
-  header or Cursor team login. Pin login methods on the device, or treat
+- Codex API keys and Grok Build CLI API keys can bypass a ChatGPT workspace
+  header or Grok Build team login. Pin login methods on the device, or treat
   those keys as a separate allowlist.
 - This complements
   <Link.Page href="/coding-agents">Arcjet coding agent hooks</Link.Page>
@@ -406,8 +406,8 @@ personal Cursor account and confirm Cursor logs the session out.
   hooks for the approved Copilot client
 - <Link.Page href="/coding-agents/codex">Secure OpenAI Codex</Link.Page> –
   managed requirements and hooks for the approved Codex client
-- <Link.Page href="/coding-agents/cursor">Secure Cursor</Link.Page> –
-  MDM hooks for the approved Cursor client
+- <Link.Page href="/coding-agents/cursor">Secure Grok Build</Link.Page> –
+  MDM hooks for the approved Grok Build client
 - <Link.Page href="/coding-agents/muse-code">Secure Muse Code</Link.Page> –
   managed hooks for the approved Muse Code client
 - <Link.Page href="/observe">Observe agent activity</Link.Page> – OpenTelemetry
